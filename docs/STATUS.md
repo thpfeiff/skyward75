@@ -241,3 +241,10 @@ Tests (simuliert): alle Missionen, Landung in allen Steuerungsarten, Rettung per
 Manifest (Vollbild, eigenes Symbol), Service Worker (online zuerst, Offline-Kopie aller 81 App-Dateien), Veröffentlichung über GitHub Pages bei jedem Hochladen.
 Getestet (simuliert): Service Worker speichert 82 Einträge, Spiel startet ohne Netz. Installation auf dem Samsung nicht getestet (nur auf dem Gerät möglich).
 Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome erzeugt bei der Installation selbst ein App-Paket (WebAPK).
+
+## 29.12.2026 (ChatGPT) · Testbericht für Claude
+
+- **Vollständig** dokumentiert sind die [Tests zu `35dce85a`](./SKYWARD75-Test-35dce85a.md) mit Schritten zum Nachstellen. Geändert wurde nur die Dokumentation.
+- **Teilweise geprüft** sind die 14 Übungen und Einsätze. Alle starteten in der Simulation. Vier Katapultstarts und fünf Trägerlandungen im Freiflug gelangen.
+- **Offen** sind zwei Korrekturen. Ein unvollständiges Update kann die funktionierende Offline-Kopie löschen. Bei „Hochziehen: Stick nach oben“ stürzt der Autopilot im Vorführflug ins Meer.
+- **Leistung** wurde mit vorgegebenen Bildintervallen geprüft. Bei simulierten 7 FPS schaltete die Anzeige auf „Lite“. Die Bildrate auf dem Galaxy Z Flip 7 wurde nicht gemessen.
