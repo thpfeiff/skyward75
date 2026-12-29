@@ -87,3 +87,12 @@ Einsätze automatisch durchspielen, z. B. mit Playwright.
 | V, 1, 2 | Kamera, linke und rechte Cockpit-Anzeige |
 | N, P/Esc | Musik, Pause |
 | E halten | Schleudersitz; danach Leertaste Aktion, Z Zeitraffer, S Signal, O Notruf, X Rauch, K Lampe, Q Floß |
+
+## Als App auf dem Handy (installierbare Web-App)
+Adresse: **https://thpfeiff.github.io/skyward75/** (GitHub Pages, Repository `thpfeiff/skyward75`).
+1. Auf dem Handy in Chrome die Adresse öffnen, warten bis das Menü erscheint.
+2. Menü ⋮ → **App installieren** (oder „Zum Startbildschirm hinzufügen“ → Installieren).
+3. SKYWARD 75 erscheint mit eigenem Symbol und startet im Vollbild.
+Aktualisierung: Jede Änderung, die ins Repository hochgeladen wird, veröffentlicht GitHub automatisch (Ablauf „Veröffentlichen“ in `.github/workflows/pages.yml`).
+Die App lädt mit Verbindung immer die neueste Fassung; ohne Verbindung startet sie aus der gespeicherten Kopie (Service Worker `sw.js`, erzeugt von `tools/build_sw.py`).
+Einmalig einzurichten auf GitHub: Repository auf öffentlich stellen, unter Settings → Pages als Quelle „GitHub Actions“ wählen.

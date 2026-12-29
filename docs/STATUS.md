@@ -236,3 +236,8 @@ Simuliert getestet: 2 Minuten Qualifikation, 3–6 englische Funksprüche und al
 Leistung (simuliert, Dreiecke/Zeichenaufrufe): Mobil Deck 97.775/130 (+13.692/+1), Stadt 164.984/61 (+24.080/−1), Golden Gate 203.083/63 (+24.080/−1);
 Mobil Lite unverändert bis auf das Deck; Hoch Deck +6 Zeichenaufrufe. Echte Bildraten nicht gemessen.
 Tests (simuliert): alle Missionen, Landung in allen Steuerungsarten, Rettung per Boot, Hubschrauber mit Winde, Fahrzeug an Land und U-Boot.
+
+# Stufe 8 – Installierbare Web-App (29.12.2026)
+Manifest (Vollbild, eigenes Symbol), Service Worker (online zuerst, Offline-Kopie aller 81 App-Dateien), Veröffentlichung über GitHub Pages bei jedem Hochladen.
+Getestet (simuliert): Service Worker speichert 82 Einträge, Spiel startet ohne Netz. Installation auf dem Samsung nicht getestet (nur auf dem Gerät möglich).
+Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome erzeugt bei der Installation selbst ein App-Paket (WebAPK).
