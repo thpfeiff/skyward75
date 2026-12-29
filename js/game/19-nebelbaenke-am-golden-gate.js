@@ -50,17 +50,29 @@ let sunDir=V(0,1,0);
 function env(n){const e=ENV[n];G.env=n;const sd=V(...(e.sky||e.dir)).normalize();sunDir=V(...(e.dir||e.sky)).normalize();
   skyS.visible=skyE.visible=!e.fog;fogSky.visible=fogE.visible=!!e.fog;stars.visible=true;G.night=!!e.night;G.fd=e.fd;
   if(!e.fog){SU.sunPosition.value.copy(sd);SU.turbidity.value=e.tb;SU.rayleigh.value=e.ry;SU.mieCoefficient.value=e.mie;SU.mieDirectionalG.value=e.mg}
-  R.toneMappingExposure=e.ex;for(const m of[mat,matP,matJet,landMat])m.envMapIntensity=e.night?.3:1;sun.color.set(e.sun);sun.intensity=e.l;amb.intensity=e.a;
-  const wu=water.material.uniforms;wu.sunDirection.value.copy(sunDir);wu.sunColor.value.set(e.sun).multiplyScalar(e.night?.35:e.fog?.4:1);wu.waterColor.value.set(e.night?0x02121a:e.fog?0x2a5458:0x0a3440);seaLo.material.color.set(e.night?0x041820:e.fog?0x3d6669:0x0e4652);
-  cloudTop.color.set(e.night?'#1c2333':n==='abend'?'#ffd6b8':n==='morgen'?'#fff0e0':'#ffffff');cloudBot.color.copy(cloudTop.color).multiplyScalar(.72);
+  R.toneMappingExposure=e.ex;for(const m of[mat,matP,matJet,landMat])m.envMapIntensity=e.envI??(e.night?.3:1);sun.color.set(e.sun);sun.intensity=e.l;amb.intensity=e.a;
+  const wu=water.material.uniforms;wu.sunDirection.value.copy(sunDir);wu.sunColor.value.set(e.sun).multiplyScalar(e.wsun??(e.night?.35:e.fog?.4:1));wu.waterColor.value.set(e.wcol??(e.night?0x02121a:e.fog?0x2a5458:0x0a3440));seaLo.material.color.set(e.scol??(e.night?0x041820:e.fog?0x3d6669:0x0e4652));
+  cloudTop.color.set(e.cloud||(e.night?'#1c2333':n==='abend'?'#ffd6b8':n==='morgen'?'#fff0e0':'#ffffff'));cloudBot.color.copy(cloudTop.color).multiplyScalar(.72);
   if(envRT)envRT.dispose();envRT=pm.fromScene(envS,.02);S.environment=envRT.texture;
   /* Dunstfarbe = Himmel am Horizont */
   const pc=new T.PerspectiveCamera(8,1,.1,100),ps=new T.Scene(),gl=R.getContext(),px=new Uint8Array(4),acc=[0,0,0];
   const pm2=new T.Mesh(e.fog?fogSky.geometry:skyS.geometry,e.fog?fogSky.material:skyS.material);pm2.scale.setScalar(e.fog?1/600:50);ps.add(pm2);
-  if(R.setScissorTest){
-   const pr=R.getPixelRatio();R.setScissor(Math.max(0,gl.drawingBufferWidth/(2*pr)-4),Math.max(0,gl.drawingBufferHeight/(2*pr)-4),8,8);R.setScissorTest(true)
-  }
-  for(let k=0;k<8;k++){const a=k*Math.PI/4;pc.lookAt(Math.sin(a),.012,-Math.cos(a));pc.updateMatrixWorld();R.render(ps,pc);gl.readPixels(gl.drawingBufferWidth>>1,gl.drawingBufferHeight>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);for(let j=0;j<3;j++)acc[j]+=px[j]/255/8}
-  if(R.setScissorTest){R.setScissorTest(false);R.setScissor(0,0,W,Hh)}S.fog=new T.FogExp2(0,e.fd);S.fog.color.setRGB(...acc)}
+  /* acht Blickrichtungen in acht nebeneinanderliegende Bildpunkte zeichnen und nur einmal auslesen (ein einziger Halt der Grafikkarte statt acht) */
+  {const pr=R.getPixelRatio(),bw=gl.drawingBufferWidth,bh=gl.drawingBufferHeight,x0=Math.max(0,(bw>>1)-4),y0=bh>>1,px8=new Uint8Array(32);
+   R.setScissorTest(true);
+   for(let k=0;k<8;k++){const a=k*Math.PI/4;pc.lookAt(Math.sin(a),.012,-Math.cos(a));pc.updateMatrixWorld();R.setViewport((x0+k)/pr,y0/pr,1/pr,1/pr);R.setScissor((x0+k)/pr,y0/pr,1/pr,1/pr);R.render(ps,pc)}
+   const async=FOGQ.async&&gl.fenceSync&&S.fog;FOGQ.async=false;
+   if(async){/* im Flug: Auslesen ohne Warten (Pixelpuffer + Fence), Ergebnis kommt ein paar Bilder später in fogPoll() */
+    if(FOGQ.buf)gl.deleteBuffer(FOGQ.buf);if(FOGQ.sync)gl.deleteSync(FOGQ.sync);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,buf);gl.bufferData(gl.PIXEL_PACK_BUFFER,32,gl.STREAM_READ);gl.readPixels(x0,y0,8,1,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+    FOGQ.buf=buf;FOGQ.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
+   else{gl.readPixels(x0,y0,8,1,gl.RGBA,gl.UNSIGNED_BYTE,px8);for(let k=0;k<8;k++)for(let j=0;j<3;j++)acc[j]+=px8[k*4+j]/255/8}
+   R.setScissorTest(false);R.setScissor(0,0,W,Hh);R.setViewport(0,0,W,Hh);
+   if(async){S.fog.density=e.fd;return}}
+  S.fog=new T.FogExp2(0,e.fd);S.fog.color.setRGB(...acc)}
+const FOGQ={async:false,buf:null,sync:null};
+function fogPoll(){if(!FOGQ.sync)return;const gl=R.getContext(),st=gl.clientWaitSync(FOGQ.sync,0,0);if(st!==gl.ALREADY_SIGNALED&&st!==gl.CONDITION_SATISFIED)return;
+  const px=new Uint8Array(32),acc=[0,0,0];gl.bindBuffer(gl.PIXEL_PACK_BUFFER,FOGQ.buf);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,px);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  gl.deleteBuffer(FOGQ.buf);gl.deleteSync(FOGQ.sync);FOGQ.buf=FOGQ.sync=null;for(let k=0;k<8;k++)for(let j=0;j<3;j++)acc[j]+=px[k*4+j]/255/8;if(S.fog)S.fog.color.setRGB(...acc)}
 
 

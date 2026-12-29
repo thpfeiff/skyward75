@@ -102,3 +102,6 @@ Nach dem Abschuss einer eigenen Rakete zeigt ein kleines Fenster oben links den 
 
 ### Grafikbibliothek
 Three.js 0.188.0 (MIT-Lizenz), lokal eingebunden unter `js/vendor/three188/`. Zur Sicherheit startet `…/index.html?three=128` die frühere Fassung r128.
+
+### Tageszeit
+In den Einstellungen „Tageszeit“ wählen: wie Einsatz, jetzt (echte Uhrzeit in San Francisco) oder eine feste Uhrzeit. Der Sonnenstand wird für San Francisco berechnet; die Sonne wandert im Flug weiter.

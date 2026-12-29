@@ -1,5 +1,5 @@
 /* ---------- Eingabe ---------- */
-$('o-wx').onclick=()=>{opt.wx=WXL[(WXL.indexOf(opt.wx||'auto')+1)%WXL.length];save();opts()};
+$('o-tz').onclick=()=>{opt.tz=TZL[(TZL.indexOf(opt.tz||'einsatz')+1)%TZL.length];save();opts()};$('o-wx').onclick=()=>{opt.wx=WXL[(WXL.indexOf(opt.wx||'auto')+1)%WXL.length];save();opts()};
 $('o-fps').onclick=()=>{opt.fps=opt.fps===false;save();opts()};
 const TILT={x:0,y:0,p0:null,on:false};
 function tiltEv(e){if(e.beta==null||!opt.tilt)return;const b=e.beta*D,g=e.gamma*D,dx=Math.sin(g)*Math.cos(b),dy=-Math.sin(b),dz=-Math.cos(g)*Math.cos(b),a=((screen.orientation&&screen.orientation.angle)??window.orientation??0)*D,qx=dx*Math.cos(a)-dy*Math.sin(a),qy=dx*Math.sin(a)+dy*Math.cos(a),roll=Math.atan2(qx,Math.hypot(qy,dz)),th=Math.atan2(-qy,-dz);

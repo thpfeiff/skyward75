@@ -161,7 +161,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
   <header><h1>SKYWARD 75</h1><p class="sub">PACIFIC INTERCEPTOR</p><p class="tag">One Carrier. One Mission. Millions to Protect.</p><p>Du fliegst eine F/A-18 von der USS Harry S. Truman (CVN 75). Starten, Auftrag erfüllen, heil wieder landen.</p><button id="tourButton">Bucht ansehen</button><button id="mapButton">Kartendaten</button><button id="quickGq">Mobil Lite wählen</button></header>
   <section id="sheet"><p id="rank"></p>
     <div id="list"></div>
-    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-keys">Tasten</button><button id="o-mouse" hidden></button><button id="o-pip"></button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
+    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-keys">Tasten</button><button id="o-mouse" hidden></button><button id="o-pip"></button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-tz"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
     <p id="o-own" hidden></p>
     <p id="keys">Tastatur: Pfeile steuern, R/F Schub, N Musik, Enter Katapult, Leertaste Kanone, M Rakete oder Abwurf, C Täuschkörper, G Fahrwerk, T Ziel, V Sicht, P Pause.</p>
   <div id="mapAttribution" hidden><span id="mapOSM" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · Grundrisse unter „Kartendaten“ erhältlich. </span><span id="mapDEM" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles</a> · Mapzen / Tilezen · AWS Open Data. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.</span></div></section>
@@ -6753,18 +6753,30 @@ let sunDir=V(0,1,0);
 function env(n){const e=ENV[n];G.env=n;const sd=V(...(e.sky||e.dir)).normalize();sunDir=V(...(e.dir||e.sky)).normalize();
   skyS.visible=skyE.visible=!e.fog;fogSky.visible=fogE.visible=!!e.fog;stars.visible=true;G.night=!!e.night;G.fd=e.fd;
   if(!e.fog){SU.sunPosition.value.copy(sd);SU.turbidity.value=e.tb;SU.rayleigh.value=e.ry;SU.mieCoefficient.value=e.mie;SU.mieDirectionalG.value=e.mg}
-  R.toneMappingExposure=e.ex;for(const m of[mat,matP,matJet,landMat])m.envMapIntensity=e.night?.3:1;sun.color.set(e.sun);sun.intensity=e.l;amb.intensity=e.a;
-  const wu=water.material.uniforms;wu.sunDirection.value.copy(sunDir);wu.sunColor.value.set(e.sun).multiplyScalar(e.night?.35:e.fog?.4:1);wu.waterColor.value.set(e.night?0x02121a:e.fog?0x2a5458:0x0a3440);seaLo.material.color.set(e.night?0x041820:e.fog?0x3d6669:0x0e4652);
-  cloudTop.color.set(e.night?'#1c2333':n==='abend'?'#ffd6b8':n==='morgen'?'#fff0e0':'#ffffff');cloudBot.color.copy(cloudTop.color).multiplyScalar(.72);
+  R.toneMappingExposure=e.ex;for(const m of[mat,matP,matJet,landMat])m.envMapIntensity=e.envI??(e.night?.3:1);sun.color.set(e.sun);sun.intensity=e.l;amb.intensity=e.a;
+  const wu=water.material.uniforms;wu.sunDirection.value.copy(sunDir);wu.sunColor.value.set(e.sun).multiplyScalar(e.wsun??(e.night?.35:e.fog?.4:1));wu.waterColor.value.set(e.wcol??(e.night?0x02121a:e.fog?0x2a5458:0x0a3440));seaLo.material.color.set(e.scol??(e.night?0x041820:e.fog?0x3d6669:0x0e4652));
+  cloudTop.color.set(e.cloud||(e.night?'#1c2333':n==='abend'?'#ffd6b8':n==='morgen'?'#fff0e0':'#ffffff'));cloudBot.color.copy(cloudTop.color).multiplyScalar(.72);
   if(envRT)envRT.dispose();envRT=pm.fromScene(envS,.02);S.environment=envRT.texture;
   /* Dunstfarbe = Himmel am Horizont */
   const pc=new T.PerspectiveCamera(8,1,.1,100),ps=new T.Scene(),gl=R.getContext(),px=new Uint8Array(4),acc=[0,0,0];
   const pm2=new T.Mesh(e.fog?fogSky.geometry:skyS.geometry,e.fog?fogSky.material:skyS.material);pm2.scale.setScalar(e.fog?1/600:50);ps.add(pm2);
-  if(R.setScissorTest){
-   const pr=R.getPixelRatio();R.setScissor(Math.max(0,gl.drawingBufferWidth/(2*pr)-4),Math.max(0,gl.drawingBufferHeight/(2*pr)-4),8,8);R.setScissorTest(true)
-  }
-  for(let k=0;k<8;k++){const a=k*Math.PI/4;pc.lookAt(Math.sin(a),.012,-Math.cos(a));pc.updateMatrixWorld();R.render(ps,pc);gl.readPixels(gl.drawingBufferWidth>>1,gl.drawingBufferHeight>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);for(let j=0;j<3;j++)acc[j]+=px[j]/255/8}
-  if(R.setScissorTest){R.setScissorTest(false);R.setScissor(0,0,W,Hh)}S.fog=new T.FogExp2(0,e.fd);S.fog.color.setRGB(...acc)}
+  /* acht Blickrichtungen in acht nebeneinanderliegende Bildpunkte zeichnen und nur einmal auslesen (ein einziger Halt der Grafikkarte statt acht) */
+  {const pr=R.getPixelRatio(),bw=gl.drawingBufferWidth,bh=gl.drawingBufferHeight,x0=Math.max(0,(bw>>1)-4),y0=bh>>1,px8=new Uint8Array(32);
+   R.setScissorTest(true);
+   for(let k=0;k<8;k++){const a=k*Math.PI/4;pc.lookAt(Math.sin(a),.012,-Math.cos(a));pc.updateMatrixWorld();R.setViewport((x0+k)/pr,y0/pr,1/pr,1/pr);R.setScissor((x0+k)/pr,y0/pr,1/pr,1/pr);R.render(ps,pc)}
+   const async=FOGQ.async&&gl.fenceSync&&S.fog;FOGQ.async=false;
+   if(async){/* im Flug: Auslesen ohne Warten (Pixelpuffer + Fence), Ergebnis kommt ein paar Bilder später in fogPoll() */
+    if(FOGQ.buf)gl.deleteBuffer(FOGQ.buf);if(FOGQ.sync)gl.deleteSync(FOGQ.sync);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,buf);gl.bufferData(gl.PIXEL_PACK_BUFFER,32,gl.STREAM_READ);gl.readPixels(x0,y0,8,1,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+    FOGQ.buf=buf;FOGQ.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
+   else{gl.readPixels(x0,y0,8,1,gl.RGBA,gl.UNSIGNED_BYTE,px8);for(let k=0;k<8;k++)for(let j=0;j<3;j++)acc[j]+=px8[k*4+j]/255/8}
+   R.setScissorTest(false);R.setScissor(0,0,W,Hh);R.setViewport(0,0,W,Hh);
+   if(async){S.fog.density=e.fd;return}}
+  S.fog=new T.FogExp2(0,e.fd);S.fog.color.setRGB(...acc)}
+const FOGQ={async:false,buf:null,sync:null};
+function fogPoll(){if(!FOGQ.sync)return;const gl=R.getContext(),st=gl.clientWaitSync(FOGQ.sync,0,0);if(st!==gl.ALREADY_SIGNALED&&st!==gl.CONDITION_SATISFIED)return;
+  const px=new Uint8Array(32),acc=[0,0,0];gl.bindBuffer(gl.PIXEL_PACK_BUFFER,FOGQ.buf);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,px);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  gl.deleteBuffer(FOGQ.buf);gl.deleteSync(FOGQ.sync);FOGQ.buf=FOGQ.sync=null;for(let k=0;k<8;k++)for(let j=0;j<3;j++)acc[j]+=px[k*4+j]/255/8;if(S.fog)S.fog.color.setRGB(...acc)}
 
 
 
@@ -6805,6 +6817,60 @@ function wxUp(dt){if(TREE.U)TREE.U.uTT.value+=dt*clamp((G.windV||V(5,0,0)).lengt
   if(WXS.seq.length){WXS.fl+=dt;let i=0;for(const[t,k]of WXS.seq)if(WXS.fl>=t&&WXS.fl<t+.06)i=Math.max(i,k);BOLT.intensity=i*9;amb.intensity=(e.a||.6)+i*1.8;if(WXS.fl>.35){WXS.seq=[];BOLT.intensity=0;amb.intensity=e.a||.6}}}
 {const env0=env;env=function(n){const e=ENV[n]||{};fogSky.material.color.setScalar(e.rain>1?.42:e.rain?.62:1);env0(n);wetSet(e.rain?1:0);if(e.rain){cloudTop.color.set(e.rain>1?'#5e646c':'#8a9096');cloudBot.color.copy(cloudTop.color).multiplyScalar(.7)}}}
 
+
+/* ---------- Tageszeit mit echtem Sonnenstand über San Francisco ----------
+   Einstellung „Tageszeit“: wie Einsatz (bisherige feste Stimmungen) · jetzt (aktuelle Uhrzeit in San Francisco) · feste Uhrzeiten.
+   Aus Datum und Uhrzeit wird der Sonnenstand berechnet (Breite 37,79° N, Länge 122,42° W; Näherung nach NOAA, Fehler < 1°).
+   Himmel, Sonnenlicht, Umgebungslicht, Belichtung, Dunst, Wasser, Wolkenfarbe und Lampen gehen fließend
+   zwischen den bisherigen Stimmungen über (Nacht → Dämmerung → Abend-/Morgenrot → Tag).
+   Die Sonne wandert im Flug in Echtzeit weiter. Neu berechnet wird die Stimmung nur, wenn die Sonne um 0,8° gestiegen
+   oder gesunken ist (etwa alle 3–4 Minuten), damit es auf dem Handy keine Ruckler gibt.
+   Bei Nebel, Regen und Gewitter bleibt die Wetterstimmung wie bisher. */
+const TZ={on:false,base:0,t0:0,el:0,az:0,last:-999,chk:0,am:true};
+const TZL=['einsatz','jetzt','0630','0900','1230','1700','1900','2200'];
+const TZN={einsatz:'wie Einsatz',jetzt:'jetzt (Ortszeit SF)','0630':'06:30','0900':'09:00','1230':'12:30','1700':'17:00','1900':'19:00','2200':'22:00'};
+/* Abstand der Ortszeit San Francisco zu UTC in Stunden (Sommerzeit berücksichtigt) */
+function sfParts(ms){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date(ms)),g=t=>+p.find(x=>x.type===t).value;
+  const y=g('year'),mo=g('month'),d=g('day'),h=g('hour')%24,mi=g('minute');return{y,mo,d,h,mi,off:Math.round((Date.UTC(y,mo-1,d,h,mi)-Math.floor(ms/6e4)*6e4)/36e5)}}
+ catch(e){const d=new Date(ms-8*36e5);return{y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes(),off:-8}}}
+/* Sonnenhöhe el und Azimut az (von Nord im Uhrzeigersinn), beides im Bogenmaß */
+function sunCalc(ms){const dt=new Date(ms),doy=(ms-Date.UTC(dt.getUTCFullYear(),0,0))/864e5,B=2*Math.PI/365*(doy-81);
+ const decl=23.44*D*Math.sin(B),eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+ const utcMin=dt.getUTCHours()*60+dt.getUTCMinutes()+dt.getUTCSeconds()/60,ha=((utcMin+4*-122.42+eot)/4-180)*D,la=37.79*D;
+ const el=Math.asin(clamp(Math.sin(la)*Math.sin(decl)+Math.cos(la)*Math.cos(decl)*Math.cos(ha),-1,1));
+ const az=Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(decl)*Math.cos(la))+Math.PI;return{el,az}}
+/* Spielwelt: +x Osten, +y oben, +z Süden */
+const tzVec=(el,az)=>[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)];
+/* Stützpunkte nach Sonnenhöhe in Grad – die Werte bei −4°, 2,6°, 8,6° und 35° sind genau die bisherigen Stimmungen Nacht, Abend, Morgen, Mittag */
+const TZK=[
+ [-4, {tb:2,ry:4,mie:.005,mg:.7,ex:1.25,fd:7e-5,sun:'#bcd0ff',l:.5,a:.25,dk:1,fog:.4,cs:0,wave:.9,cloud:'#1c2333'}],
+ [-1, {tb:9,ry:3,mie:.005,mg:.7,ex:.75,fd:5.5e-5,sun:'#ff9a6a',l:1.3,a:.27,dk:.85,fog:.45,cs:.15,wave:1,cloud:'#9a8494'}],
+ [2.6,{tb:10,ry:3,mie:.005,mg:.7,ex:.5,fd:4e-5,sun:'#ffb070',l:2.4,a:.3,dk:.7,fog:.5,cs:.3,wave:1.05,cloud:'#ffd6b8'}],
+ [8.6,{tb:8,ry:2.5,mie:.005,mg:.75,ex:.55,fd:4.5e-5,sun:'#ffe2b8',l:2.6,a:.35,dk:.3,fog:.8,cs:.35,wave:.75,cloud:'#fff0e0'}],
+ [20, {tb:4,ry:2,mie:.004,mg:.77,ex:.52,fd:3.6e-5,sun:'#fff0dc',l:3,a:.38,dk:.08,fog:.5,cs:.42,wave:.9,cloud:'#ffffff'}],
+ [35, {tb:1.8,ry:1.6,mie:.003,mg:.78,ex:.5,fd:3e-5,sun:'#fff8ee',l:3.2,a:.4,dk:0,fog:.3,cs:.45,wave:1,cloud:'#ffffff'}]];
+const _ca=new T.Color(),_cb=new T.Color();
+function tzMix(h,am){let i=0;while(i<TZK.length-2&&h>TZK[i+1][0])i++;const[h0,a]=TZK[i],[h1,b]=TZK[i+1],f=clamp((h-h0)/(h1-h0),0,1),o={};
+ for(const k in a){if(typeof a[k]==='number')o[k]=a[k]+(b[k]-a[k])*f;else o[k]='#'+_ca.set(a[k]).lerp(_cb.set(b[k]),f).getHexString()}
+ /* am Abend kein Morgennebel und rötere Wolken, am Morgen weniger Rot */
+ if(!am&&h>2.6&&h<20){const g=1-clamp((h-8.6)/11.4,0,1);o.fog=o.fog-.3*g;o.cloud='#'+_ca.set(o.cloud).lerp(_cb.set('#ffd6b8'),g*.6).getHexString()}
+ if(am&&h>-1&&h<8.6){const g=clamp((h+1)/9.6,0,1);o.cloud='#'+_ca.set(o.cloud).lerp(_cb.set('#fff0e0'),g*.5).getHexString()}
+ return o}
+function tzNow(){return TZ.base+(G.t-TZ.t0)*1000}
+function tzBuild(){const s=sunCalc(tzNow()),h=s.el/D;TZ.el=s.el;TZ.az=s.az;TZ.am=s.az<Math.PI;const o=tzMix(h,TZ.am),dk=o.dk;
+ const sky=tzVec(Math.max(s.el,-4.5*D),s.az),light=s.el>-2*D?tzVec(Math.max(s.el,2*D),s.az):tzVec(22*D,s.az+Math.PI);
+ const night=h<-3;
+ ENV.zeit={sky,dir:light,tb:o.tb,ry:o.ry,mie:o.mie,mg:o.mg,ex:o.ex,fd:o.fd,sun:o.sun,l:o.l,a:o.a,night:night?1:0,
+  cloud:o.cloud,envI:1-.7*dk,wsun:1-.65*dk,wcol:'#'+_ca.set(0x0a3440).lerp(_cb.set(0x02121a),dk).getHexString(),scol:'#'+_ca.set(0x0e4652).lerp(_cb.set(0x041820),dk).getHexString()};
+ DK.zeit=dk;FOGD.zeit=o.fog;CSK.zeit=o.cs;WX_WAVE.zeit=o.wave;
+ const p=sfParts(tzNow());G.tzTxt=`Ortszeit ${String(p.h).padStart(2,'0')}:${String(p.mi).padStart(2,'0')}, Sonne ${h>=0?Math.round(h)+'° über':Math.round(-h)+'° unter'} dem Horizont.`;
+ TZ.last=s.el;env('zeit')}
+/* beim Einsatzstart: entscheidet, ob die Tageszeit gilt, sonst bisherige Stimmung */
+function envStart(n){const z=opt.tz||'einsatz';G.tzTxt='';TZ.on=false;
+ if(z==='einsatz'||!['morgen','mittag','abend','nacht'].includes(n)){env(n);return}
+ const now=Date.now();if(z==='jetzt')TZ.base=now;else{const p=sfParts(now);TZ.base=Date.UTC(p.y,p.mo-1,p.d,+z.slice(0,2),+z.slice(2))-p.off*36e5}
+ TZ.t0=G.t;TZ.on=true;tzBuild()}
+function tzUp(){fogPoll();if(!TZ.on||G.mode!=='fly')return;if(G.t<TZ.chk)return;TZ.chk=G.t+2;const s=sunCalc(tzNow());if(Math.abs(s.el-TZ.last)>.8*D){FOGQ.async=true;tzBuild()}}
 
 /* ---------- Ton ---------- */
 let AC,eng,engF,nb;
@@ -7158,10 +7224,10 @@ function logbook(){const L=opt.log||{},h=(L.time||0)/3600;panel('Flugbuch',`Rang
 function home(t){G.home=true;setTimeout(()=>say('Marshal',CS+', Marshal, mother is in sight, case one, signal charlie.'),2500);tgt=null;goal('Auf dem Träger landen');radio(t+' Fahrwerk raus nicht vergessen.',10);$('b-jump').hidden=false;beep(660,.12);}
 function tgtNext(){if(G.gates?.length)return tgt={pos:G.gates[0].position,vel:V(),kind:'gate'};if(G.boat)return tgt=G.boat;/* Feindliche, aufschaltbare Ziele zuerst; freundliche oder noch nicht identifizierte Maschinen danach */const L=[...foes.filter(f=>!f.calm&&!f.dive),...foes.filter(f=>f.calm||f.dive)],i=L.indexOf(tgt);tgt=L.length?L[(i+1)%L.length]:null;lock=0}
 
-function start(i){beginStats(MIS[i].demo);audio();music();TILT.p0=null;if(opt.fm==='easy'&&!(opt.log&&opt.log.easyHint>2)){LG2('easyHint');setTimeout(()=>G.mode==='fly'&&radio('Stick zur Seite = Kurve, loslassen = geradeaus. Daumen links aufsetzen.',8),2500)}if(opt.tilt&&!TILT.on)tiltOn();$('m-c').textContent='';surv=null;G.ff=false;G.cine=null;G.noCan=0;G.ejH=0;FLR.length=0;DEB.length=0;FX.length=0;flareL.intensity=0;clearScars();own.userData.canopy.visible=true;windInit();{const rn=(G.run||0)+1;setTimeout(()=>G.mode==='fly'&&G.run===rn&&radio('Wind '+G.windTxt+'.',4),4500)}for(const e of ESC){e.o.position.set(e.home[0],0,e.home[1]);e.o.rotation.y=e.home[2];e.o.userData.h=undefined}own.userData.abK=0;G.sx=G.sy=G.pr=0;for(const o of[...dyn])drop(o);foes=[];shots=[];msls=[];bits=[];tgt=null;lock=0;view=1;
+function start(i){beginStats(MIS[i].demo);audio();music();TILT.p0=null;if(opt.fm==='easy'&&!(opt.log&&opt.log.easyHint>2)){LG2('easyHint');setTimeout(()=>G.mode==='fly'&&radio('Stick zur Seite = Kurve, loslassen = geradeaus. Daumen links aufsetzen.',8),2500)}if(opt.tilt&&!TILT.on)tiltOn();$('m-c').textContent='';surv=null;G.ff=false;G.cine=null;G.noCan=0;G.ejH=0;FLR.length=0;DEB.length=0;FX.length=0;flareL.intensity=0;clearScars();own.userData.canopy.visible=true;windInit();{const rn=(G.run||0)+1;setTimeout(()=>G.mode==='fly'&&G.run===rn&&radio('Wind '+G.windTxt+'.'+(G.tzTxt?' '+G.tzTxt:''),5),4500)}for(const e of ESC){e.o.position.set(e.home[0],0,e.home[1]);e.o.rotation.y=e.home[2];e.o.userData.h=undefined}own.userData.abK=0;G.sx=G.sy=G.pr=0;for(const o of[...dyn])drop(o);foes=[];shots=[];msls=[];bits=[];tgt=null;lock=0;view=1;
   ciwsReset();ssReset();deckReset();pipStop();G.run=(G.run||0)+1;G.gk=1;Object.assign(G,{ap:null,scr:null,lead:null,man:null,blips:null,apph:0,fired:0,vip:null,rn:null,cs:null,f:null,sg:0,ct:8,ct2:0,lso:0,ball:0,mach:0,boomK:0,mode:'fly',i,m:MIS[i],t:0,home:false,gates:null,boat:null,packs:0,hits:0,shake:0});
   catSel();P={pos:V(CAT1.start.x,DECK+2.5,CAT1.start.z),q:new T.Quaternion().setFromAxisAngle(V(0,1,0),CAT1.yaw),v:0,thr:0,gear:true,st:'deck',hp:100,gun:500,msl:6,flr:10,cd:0,fuel:4900,eng:[1,1],brk:false,hookM:null,flapM:null,dmg:{ail:0,stab:0,wing:0,gearD:0,leak:0,roll:0,inst:0,fire:[0,0],smoke:[0,0]}};
-  LG2('start');env(wxPick(G.m.env));I={x:0,y:0,gun:false};$('menu').hidden=$('panel').hidden=true;$('ui').hidden=false;$('b-jump').hidden=true;camP.set(26,40,125);G.m.go();btns()}
+  LG2('start');TZ.chk=0;envStart(wxPick(G.m.env));I={x:0,y:0,gun:false};$('menu').hidden=$('panel').hidden=true;$('ui').hidden=false;$('b-jump').hidden=true;camP.set(26,40,125);G.m.go();btns()}
 function btns(){if(surv){const s=surv;$('b-cat').hidden=$('b-ej').hidden=true;for(const b of['b-gun','b-msl','b-flr'])$(b).hidden=false;$('b-msl').textContent=`Signal ${s.flr}`;$('b-flr').textContent=`Rauch ${s.smk}`;$('b-gun').textContent=`Pistole ${s.ammo}`;$('b-gear').textContent=s.raft?'Floß ✓':'Floß';$('b-flap').textContent='Lampe';$('b-hook').textContent='Funk';$('b-brk').textContent=`Hilfe ${s.kit}`;$('b-tgt').textContent=s.ph==='chute'?'Zeitraffer':'Aktion';$('b-jump').hidden=false;$('b-jump').textContent=G.ff?'Normale Zeit':'Zeitraffer ×4';for(const b of['b-gear','b-flap','b-hook','b-brk'])$(b).classList.remove('on');$('b-flap').classList.toggle('on',!!s.lampOn);return}
   $('b-flap').hidden=$('b-hook').hidden=opt.fm==='easy';$('b-jump').textContent='Zum Landeanflug';$('b-gear').textContent='Fahrwerk';$('b-flap').textContent='Klappen';$('b-hook').textContent='Haken';$('b-brk').textContent='Bremse';$('b-tgt').textContent='Ziel';const d=P.st==='deck';$('b-brk').classList.toggle('on',!!P.brk);$('b-hook').classList.toggle('on',P.st==='air'&&hookOn());$('b-flap').classList.toggle('on',P.st==='air'&&flapOn());$('b-ej').hidden=P.st!=='air'&&P.st!=='cat';$('b-cat').hidden=!d;for(const b of['b-gun','b-msl','b-flr'])$(b).hidden=d;$('b-gear').classList.toggle('on',P.gear);
   $('b-msl').textContent=G.m.drop?`Abwurf ${G.packs}`:`Rakete ${P.msl}`;$('b-flr').textContent=`Täusch ${P.flr}`;$('b-gun').textContent=`Kanone ${P.gun}`}
@@ -7173,7 +7239,7 @@ function panel(h,t,a,f){$('p-h').textContent=h;$('p-t').textContent=t;$('p-a').t
 function pause(){if(G.mode==='fly'){G.mode='pause';panel('Pause','Der Motor läuft im Leerlauf.','Weiterfliegen',pause)}else if(G.mode==='pause'){G.mode='fly';$('panel').hidden=true}}
 function menu(){G.mode='menu';ciwsReset();pipStop();surv=null;G.cine=null;clearScars();FX.length=0;FLR.length=0;DEB.length=0;flareL.intensity=0;{const u=own.userData;u.ck.visible=false;u.canopy.visible=u.seat.visible=u.body.visible=true;cam.near=1.5;cam.fov=60;cam.updateProjectionMatrix()}$('ui').hidden=$('panel').hidden=true;$('menu').hidden=false;for(const o of[...dyn])drop(o);foes=[];env('abend');own.position.set(0,DECK+2.5,60);own.quaternion.identity();own.visible=legs.visible=true;flame.visible=false;glide.visible=false;
   const nE=CHAIN.find(id=>!(opt.done||{})[id]);$('list').innerHTML=[['A','Ausbildung'],['E','Einsätze'],['W','Weitere Einsätze']].map(([sc,t])=>`<h2 class="sec">${t}${sc==='E'&&!opt.qual?' · nach bestandener Qualifikation':''}</h2>`+MIS.map((m,i)=>{if(m.sec!==sc)return'';const u=unlocked(m),dn=(opt.done||{})[m.id],nx=(sc==='E'&&m.id===nE&&u)||(!opt.qual&&m.id==='quali');return`<button data-i="${i}" class="${nx?'next':''}" ${u?'':'disabled'}><b>${m.n}${dn&&!m.demo?` · ${dn} Punkte`:''}</b>${u?m.d:'Gesperrt: vorherigen Einsatz erfüllen.'}</button>`}).join('')).join('');$('rank').textContent='Rang: '+rank()+' · Mond heute: '+PHN;opts()}
-function opts(){$('o-pip').textContent='Raketenkamera: '+(opt.pip===false?'aus':'an');$('o-mouse').textContent='Maussteuerung: '+(opt.mouse?'an (ins Bild klicken)':'aus');$('o-cat').textContent='Startkatapult: '+(opt.cat||1)+' ('+['Bug rechts','Bug links','Winkeldeck innen','Winkeldeck außen'][(opt.cat||1)-1]+')';$('quickGq').textContent=opt.gq==='mobil'?'Mobil Lite wählen':'Mobil wählen';$('o-fm').textContent='Steuerung: '+({easy:'Einfach',arcade:'Arcade',sim:'Simulation'}[opt.fm]||'Arcade');$('o-tilt').hidden=!('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches);$('o-tilt').textContent='Durch Neigen steuern: '+(opt.tilt?'an':'aus');$('o-assist').textContent=(opt.fm==='sim'?'Landeschub-Automatik: ':opt.fm==='easy'?'Landeschub-Automatik: ':'Stabilisierung und Landeschub: ')+(opt.assist?'an':'aus');$('o-shk').value=opt.shk??20;$('o-shkV').textContent=(opt.shk??20)+' %';$('o-ckl').value=opt.ckl??70;$('o-cklV').textContent=(opt.ckl??70)+' %';$('o-inv').textContent='Hochziehen: Stick '+(opt.inv?'nach oben':'nach unten');$('o-snd').textContent='Ton: '+(opt.snd?'an':'aus');$('o-hq').textContent='Grafik: '+((window.GQNAMES||{})[opt.gq]||'Hoch');$('o-wx').textContent='Wetter: '+(WXN[opt.wx||'auto']);$('o-fps').textContent='Bildrate anzeigen: '+(opt.fps===false?'aus':'an');$('o-mus').textContent='Musik: '+(opt.mus?'an':'aus');$('o-radio').textContent='Funk: '+(opt.radio?'an':'aus');$('o-style').textContent='Musik: '+({track:'Blue Water Seven',hero:'heldenhaft (Synthesizer)',orch:'ruhig (Synthesizer)'}[opt.mstyle]||'Blue Water Seven');$('b-mus').classList.toggle('off',!opt.mus);$('o-del').hidden=!ownName;$('o-own').hidden=!ownName;if(ownName)$('o-own').textContent='Eigene Musik: '+ownName+' (nur auf diesem Gerät gespeichert)'}
+function opts(){$('o-tz').textContent='Tageszeit: '+TZN[opt.tz||'einsatz'];$('o-pip').textContent='Raketenkamera: '+(opt.pip===false?'aus':'an');$('o-mouse').textContent='Maussteuerung: '+(opt.mouse?'an (ins Bild klicken)':'aus');$('o-cat').textContent='Startkatapult: '+(opt.cat||1)+' ('+['Bug rechts','Bug links','Winkeldeck innen','Winkeldeck außen'][(opt.cat||1)-1]+')';$('quickGq').textContent=opt.gq==='mobil'?'Mobil Lite wählen':'Mobil wählen';$('o-fm').textContent='Steuerung: '+({easy:'Einfach',arcade:'Arcade',sim:'Simulation'}[opt.fm]||'Arcade');$('o-tilt').hidden=!('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches);$('o-tilt').textContent='Durch Neigen steuern: '+(opt.tilt?'an':'aus');$('o-assist').textContent=(opt.fm==='sim'?'Landeschub-Automatik: ':opt.fm==='easy'?'Landeschub-Automatik: ':'Stabilisierung und Landeschub: ')+(opt.assist?'an':'aus');$('o-shk').value=opt.shk??20;$('o-shkV').textContent=(opt.shk??20)+' %';$('o-ckl').value=opt.ckl??70;$('o-cklV').textContent=(opt.ckl??70)+' %';$('o-inv').textContent='Hochziehen: Stick '+(opt.inv?'nach oben':'nach unten');$('o-snd').textContent='Ton: '+(opt.snd?'an':'aus');$('o-hq').textContent='Grafik: '+((window.GQNAMES||{})[opt.gq]||'Hoch');$('o-wx').textContent='Wetter: '+(WXN[opt.wx||'auto']);$('o-fps').textContent='Bildrate anzeigen: '+(opt.fps===false?'aus':'an');$('o-mus').textContent='Musik: '+(opt.mus?'an':'aus');$('o-radio').textContent='Funk: '+(opt.radio?'an':'aus');$('o-style').textContent='Musik: '+({track:'Blue Water Seven',hero:'heldenhaft (Synthesizer)',orch:'ruhig (Synthesizer)'}[opt.mstyle]||'Blue Water Seven');$('b-mus').classList.toggle('off',!opt.mus);$('o-del').hidden=!ownName;$('o-own').hidden=!ownName;if(ownName)$('o-own').textContent='Eigene Musik: '+ownName+' (nur auf diesem Gerät gespeichert)'}
 
 
 
@@ -7917,7 +7983,7 @@ if(surv&&G.mode!=='menu'&&surv.ph!=='dead'){survHud();return}if(G.mode==='menu'|
 
 
 /* ---------- Eingabe ---------- */
-$('o-wx').onclick=()=>{opt.wx=WXL[(WXL.indexOf(opt.wx||'auto')+1)%WXL.length];save();opts()};
+$('o-tz').onclick=()=>{opt.tz=TZL[(TZL.indexOf(opt.tz||'einsatz')+1)%TZL.length];save();opts()};$('o-wx').onclick=()=>{opt.wx=WXL[(WXL.indexOf(opt.wx||'auto')+1)%WXL.length];save();opts()};
 $('o-fps').onclick=()=>{opt.fps=opt.fps===false;save();opts()};
 const TILT={x:0,y:0,p0:null,on:false};
 function tiltEv(e){if(e.beta==null||!opt.tilt)return;const b=e.beta*D,g=e.gamma*D,dx=Math.sin(g)*Math.cos(b),dy=-Math.sin(b),dz=-Math.cos(g)*Math.cos(b),a=((screen.orientation&&screen.orientation.angle)??window.orientation??0)*D,qx=dx*Math.cos(a)-dy*Math.sin(a),qy=dx*Math.sin(a)+dy*Math.cos(a),roll=Math.atan2(qx,Math.hypot(qy,dz)),th=Math.atan2(-qy,-dz);
@@ -8418,7 +8484,7 @@ function performanceWindow(dt){
 function frame(dt){padPoll();mstickUp();
  const n=G.mode==='fly'?Math.max(1,Math.min(5,Math.ceil(dt/.0334))):1;
  for(let a=0;a<n;a++)step(dt/n);
- camera(dt);pipUp(dt);lamps();tuneScene();renderMain();pipRender();drawHud();fpsHud()
+ camera(dt);tzUp();pipUp(dt);lamps();tuneScene();renderMain();pipRender();drawHud();fpsHud()
 }
 function tick(t){
  if(!loop)return;
@@ -8437,7 +8503,7 @@ function tick(t){
 }
 
 size();menu();
-window.nordwacht={PIP,missile,graphicLevel,get msls(){return msls},GP,WND,EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
+window.nordwacht={TZ,FOGQ,sunCalc,sfParts,tzBuild,get ENVZ(){return ENV.zeit},PIP,missile,graphicLevel,get msls(){return msls},GP,WND,EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
 const h=window.claude?.hot;h?.snapshot(()=>({i:G.mode==='menu'?-1:G.i}));const boot=d=>{if(d&&d.i>=0)start(d.i);requestAnimationFrame(tick)};h?.ready?h.ready(boot):boot(h?.data);
 
 

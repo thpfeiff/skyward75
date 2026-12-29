@@ -315,3 +315,18 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Die Zeichenaufrufe sind gleich, z. B. Mobil-Deck 155/155 und Ultra-Deck 474/477.
   - Bildzeiten in SwiftShader schwanken zu stark für eine Aussage. **Echte FPS sind nicht gemessen.**
   - Es gab keine Fehler und keine Warnungen in der Konsole. Alle Einsätze, die Landetests, die Raketenkamera und die Einzeldatei laufen.
+
+## Schritt 4: Tageszeit mit echtem Sonnenstand
+
+- Neues Modul `js/game/19c-tageszeit.js` und eine neue Einstellung „Tageszeit“: wie Einsatz (Standard, bisherige Stimmungen unverändert) · jetzt (Ortszeit SF) · 06:30 · 09:00 · 12:30 · 17:00 · 19:00 · 22:00.
+- Der Sonnenstand wird für San Francisco (37,79° N, 122,42° W) aus Datum und Uhrzeit berechnet. Grundlage ist die NOAA-Näherung mit Deklination und Zeitgleichung.
+  - Kontrolle gegen bekannte Werte: 21.12. 12:00 PST ergibt 28,7° (erwartet etwa 28,8°), 21.6. 13:10 PDT ergibt 75,6°, Sonnenuntergang am 29.12. gegen 16:58 ergibt −0,5°.
+- Die Stimmung geht fließend über, sortiert nach Sonnenhöhe: Nacht (−4°), Dämmerung (−1°), Abendrot (2,6°), Morgen (8,6°), Vormittag (20°), Mittag (35°). Die Stützpunkte sind genau die bisherigen Stimmungen.
+  - Mitgeführt werden Himmel, Sonnenlicht (Farbe, Stärke, Richtung), Umgebungslicht, Belichtung, Dunst, Wasserfarbe, Wolkenfarbe, Wolkenschatten, Wellen und Lampen.
+  - Morgens und abends unterscheiden sich Dunst und Wolkenfarbe. Nachts kommt das Licht vom Mond.
+- Die Sonne wandert im Flug in Echtzeit. Die Stimmung wird neu berechnet, wenn die Sonne 0,8° weitergewandert ist, in der Dämmerung etwa alle 4 Minuten.
+  - Die Neuberechnung im Flug liest die Dunstfarbe ohne Warten aus (Pixelpuffer mit Fence). Gemessen in SwiftShader: vorher etwa 1 000 ms Halt, jetzt 4 bis 12 ms. **Auf echten Geräten ist das nicht gemessen.**
+  - Die Dunstfarbe wird jetzt mit einem einzigen Auslesen statt acht bestimmt. Das Ergebnis ist bei allen Stimmungen auf den Farbwert genau gleich.
+- Beim Start meldet der Funk zusammen mit dem Wind die Ortszeit und die Sonnenhöhe.
+- Bei Nebel, Regen und Gewitter bleibt die bisherige Wetterstimmung.
+- Den neuen Himmel aus Three.js 0.188 (mit eigenen Wolken) habe ich **nicht** übernommen. Das Spiel hat schon eigene Wolken, beide zusammen würden sich doppeln, und der bisherige Himmel ist auf dem Handy erprobt.
