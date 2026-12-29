@@ -18,8 +18,8 @@ from PIL import Image
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--zoom', type=int, default=12)
-ap.add_argument('--bbox', default='37.45,-122.75,38.05,-122.15', help='Süd,West,Nord,Ost')
-ap.add_argument('--res', type=float, default=40.0, help='Rasterweite in Metern')
+ap.add_argument('--bbox', default='37.45,-122.75,38.05,-122.0', help='Süd,West,Nord,Ost')
+ap.add_argument('--res', type=float, default=75.0, help='Rasterweite in Metern')
 ap.add_argument('--out', default=os.path.join(os.path.dirname(__file__), '..', 'data', 'dem.json'))
 a = ap.parse_args()
 def _mark():

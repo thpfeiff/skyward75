@@ -1,0 +1,23 @@
+# Lädt einmalig das echte Höhenmodell der Bucht (Terrain Tiles, USGS 3DEP/NED + NASA SRTM, gemeinfrei)
+# und legt es als data/dem.json ins Projekt. Start von Hand: Actions → „Geländedaten laden“ → Run workflow.
+name: Geländedaten laden
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pillow installieren
+        run: pip install pillow==11.3.0
+      - name: Höhenmodell laden (75 m Raster)
+        run: python3 tools/import_dem.py --zoom 12 --bbox 37.45,-122.75,38.05,-122.0 --res 75
+      - name: Ins Projekt übernehmen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data/dem.json data/optional.json
+          git commit -m "Höhenmodell der Bucht (Terrain Tiles: Mapzen/Tilezen, Daten: USGS, NASA SRTM)"
+          git push
