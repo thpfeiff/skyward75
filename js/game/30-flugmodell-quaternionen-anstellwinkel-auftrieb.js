@@ -15,16 +15,21 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   const gl=aer.dot(u)/9.81;P.gl=(P.gl??1)+(gl-(P.gl??1))*Math.min(1,dt*8);P.al=al;P.be=be;P.dec=Da;
   /* Höhenruder kommandiert das Lastvielfache, wie die Flugsteuerung der Hornet */
   const lu=ld.y,cg=Math.sqrt(Math.max(0,1-vh.y*vh.y)),nmax=sim?9:7.5,nmin=sim?-3:-2.4;
-  let nt=lu;if(stab&&lu>.3)nt=Math.min(2.6,cg*cg/lu);
+  let nt=lu;if(stab&&lu>.25)nt=Math.min(3.4,cg*cg/lu);
   let nc=sy>=0?nt+(nmax-nt)*sy:nt+(nt-nmin)*sy;nc=clamp(nc,nmin,nmax);
-  const easy=opt.fm==='easy'&&!D.lost,bk=Math.atan2(-r.y,u.y),gm=Math.asin(clamp(vh.y,-1,1));let lb=0;if(easy){const z=P.pos.z,hdg=Math.atan2(f.x,-f.z),ap=P.gear&&z>150&&z<9000&&Math.abs(P.pos.x)<2000&&Math.abs(hdg)<.6;G.ils=ap;let g0=0;if(ap){g0=clamp((PATH(z-60)-PATH(z))/60,-.12,0)+clamp((PATH(z)-P.pos.y)/(z*.04+25),-.06,.06);lb=clamp((clamp(-P.pos.x*.004,-.15,.15)-hdg)*2.5,-.3,.3)*(1-Math.min(1,Math.abs(sx)*3))}const dg=g0+sy*.6;nc=clamp((Math.abs(bk)<1.4?Math.cos(gm)/Math.max(.4,Math.cos(bk)):lu)+(dg-gm)*Math.max(v,60)*.8/9.81,-1.5,6.5)}
+  const easy=opt.fm==='easy'&&!D.lost,bk=Math.atan2(-r.y,u.y),gm=Math.asin(clamp(vh.y,-1,1));let lb=0;if(easy){const z=P.pos.z,hdg=Math.atan2(f.x,-f.z),ap=P.gear&&z>150&&z<9000&&Math.abs(P.pos.x)<2000&&Math.abs(hdg)<.6;G.ils=ap;let g0=0;if(ap){g0=clamp((PATH(z-60)-PATH(z))/60,-.12,0)+clamp((PATH(z)-P.pos.y)/(z*.04+25),-.06,.06);lb=clamp((clamp(-P.pos.x*.004,-.15,.15)-hdg)*2.5,-.3,.3)*(1-Math.min(1,Math.abs(sx)*3))}const dg=g0+sy*.6;nc=clamp((Math.abs(bk)<1.4?Math.cos(gm)/Math.max(.4,Math.cos(bk)):lu)+(dg-gm)*Math.max(v,60)*.8/9.81,-1.5,6.5);
+   /* Kurvenassistent (Einfach): ab etwa 15° Schräglage hält er die Höhe in der Kurve, Ziehen macht die Kurve enger statt zu steigen */
+   const tb=clamp((Math.abs(bk)-.26)/.26,0,1);if(tb>0&&!ap){const cb=Math.max(.17,Math.cos(Math.min(Math.abs(bk),1.4))),nl=Math.cos(gm)/cb+(0-gm)*Math.max(v,60)*.5/9.81,nT=sy>=0?nl+(7-nl)*sy:nl+sy*2;nc=nc+(clamp(nT,-1.5,7)-nc)*tb}}
   let ac=((nc*9.81-Ta*Math.sin(al))/Math.max(KL*dyn,1e-3)-fl*.35)/FMK.CLa;ac=clamp(ac,-.24,sim?(sy>.92?.72:.39):.34);
   const an=acc.dot(ld),wP=an/Math.max(v,18),kA=(sim?2.8:3.4)*Math.min(1,eff+.12)*(1-D.stab*.55);
   const wx=clamp(wP+(ac-al)*kA,-1.7,1.7);
   /* Querruder */
   if(D.lost){sx=sx*.2+.9;sy=sy*.25-.15}let wz=sx*3.5*clamp(eff*1.1,.12,1)*(1-D.ail*.65)+D.roll*.6;
-  if(stab&&Math.abs(sx)<.06&&Math.abs(f.y)<.85&&u.y>-.2){const b=Math.atan2(-r.y,u.y);wz=clamp(-b*1.3,-1.3,1.3)+D.roll*.6}
-  if(easy)wz=clamp((sx*1.3+lb-bk)*2.6,-2.3,2.3)*clamp(eff*1.2,.25,1)+D.roll*.6;
+  /* Lagehaltung: Stick los = Schräglage bleiben (wie die Hornet), nur unter 8° wird auf null ausgerichtet */
+  if(stab&&Math.abs(sx)<.06&&Math.abs(f.y)<.85&&u.y>-.2){if(P.bH==null)P.bH=Math.abs(bk)<.14?0:bk;wz=clamp(-(bk-P.bH)*2.6,-1.3,1.3)+D.roll*.6}else P.bH=null;
+  /* Kurvenassistent (Arcade): beim Ziehen steuert der Stick seitlich die Schräglage (bis 85°) statt endlos zu rollen – kein Überrollen in der Kurve */
+  if(stab&&!D.lost&&Math.abs(sx)>=.06&&u.y>-.1){const wb=clamp((sy-.08)/.15,0,1);if(wb>0){const wzB=clamp((Math.sign(sx)*Math.min(1,Math.pow(Math.abs(sx),.6))*1.48-bk)*4.2,-3.4,3.4)*clamp(eff*1.2,.25,1)+D.roll*.6;wz+=(wzB-wz)*wb}}
+  if(easy)wz=clamp((sx*1.4+lb-bk)*3.6,-2.8,2.8)*clamp(eff*1.2,.25,1)+D.roll*.6;
   const st=al>.42||al<-.32;P.stall=st;if(st&&sim){P.wd=P.wd||(Math.random()<.5?-1:1);wz+=P.wd*Math.min(1.1,(Math.abs(al)-.38)*3.2)}else P.wd=0;
   /* Seitenruder dämpft den Schiebewinkel, ein ausgefallenes Triebwerk giert */
   /* Seitenruder (P.rz, rechts = +1) giert gegen die Richtungsstabilität; Schiebewinkel rollt mit (V-Form-Effekt) */const rA=clamp(eff*1.2,.15,1)*(1-(D.stab||0)*.4);const wy=clamp(-be*2.6*Math.min(1,eff+.2)-(P.rz||0)*.38*rA+(P.eng[1]-P.eng[0])*.08*Ta/19,-1.2,1.2);wz+=-be*.9*Math.min(1,eff+.1);

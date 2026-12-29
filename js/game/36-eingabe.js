@@ -2,11 +2,17 @@
 $('o-tz').onclick=()=>{opt.tz=TZL[(TZL.indexOf(opt.tz||'einsatz')+1)%TZL.length];save();opts()};$('o-wx').onclick=()=>{opt.wx=WXL[(WXL.indexOf(opt.wx||'auto')+1)%WXL.length];save();opts()};
 $('o-fps').onclick=()=>{opt.fps=opt.fps===false;save();opts()};
 const TILT={x:0,y:0,p0:null,on:false};
+/* Touch-Stick → Steuerbefehl. Kreis wird auf ein Quadrat gestreckt (schräg = beide Achsen voll), sanftere Kennlinie als vorher,
+   und wer fast gerade zieht, rollt nicht versehentlich mit. */
+function stickMap(x,y){const l=Math.min(1,Math.hypot(x,y)),mx=Math.max(Math.abs(x),Math.abs(y));if(mx>1e-4){const k=l/mx;x*=k;y*=k}
+  if(Math.abs(y)>.2&&Math.abs(x)<.32*Math.abs(y))x*=clamp((Math.abs(x)/Math.abs(y)-.12)/.2,0,1);
+  const c=v=>{const a=Math.max(0,Math.abs(v)-.05)/.95;return Math.sign(v)*(opt.fm==='easy'?a:a*(.45+.55*a*a))};return [c(clamp(x,-1,1)),c(clamp(y,-1,1))]}
+window.stickMap=stickMap;
 function tiltEv(e){if(e.beta==null||!opt.tilt)return;const b=e.beta*D,g=e.gamma*D,dx=Math.sin(g)*Math.cos(b),dy=-Math.sin(b),dz=-Math.cos(g)*Math.cos(b),a=((screen.orientation&&screen.orientation.angle)??window.orientation??0)*D,qx=dx*Math.cos(a)-dy*Math.sin(a),qy=dx*Math.sin(a)+dy*Math.cos(a),roll=Math.atan2(qx,Math.hypot(qy,dz)),th=Math.atan2(-qy,-dz);
   if(TILT.p0==null)TILT.p0=th;const dz_=v=>Math.sign(v)*Math.max(0,Math.abs(v)-3*D);TILT.x=clamp(dz_(roll)/(26*D),-1,1);TILT.y=clamp(dz_(th-TILT.p0)/(20*D),-1,1)}
 function tiltOn(){const go=()=>{if(!TILT.on){addEventListener('deviceorientation',tiltEv);TILT.on=true}TILT.p0=null};const RP=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission;if(RP)RP.call(DeviceOrientationEvent).then(r=>{if(r==='granted')go();else{opt.tilt=false;save();opts()}}).catch(()=>{opt.tilt=false;save();opts()});else go()}
 
-{const st=$('stick'),kn=$('knob');let id=null;const mv=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/52,y=(e.clientY-r.top-r.height/2)/52;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}kn.style.transform=`translate(${x*43}px,${y*43}px)`;const c=v=>{const a=Math.max(0,Math.abs(v)-.05)/.95;return Math.sign(v)*(opt.fm==='easy'?a:a*(.3+.7*a*a))};I.x=c(x);I.y=c(y)};
+{const st=$('stick'),kn=$('knob');let id=null;const mv=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/52,y=(e.clientY-r.top-r.height/2)/52;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}kn.style.transform=`translate(${x*43}px,${y*43}px)`;const m=stickMap(x,y);I.x=m[0];I.y=m[1]};
  st.onpointerdown=e=>{id=e.pointerId;st.setPointerCapture(id);mv(e)};st.onpointermove=e=>e.pointerId===id&&mv(e);st.onpointerup=st.onpointercancel=e=>{if(e.pointerId!==id)return;id=null;I.x=I.y=0;I.st=0;kn.style.transform='';st.style.left=st.style.top=st.style.bottom='';st.classList.remove('fl')};
   const zn=$('zone');zn.onpointerdown=e=>{if(G.mode!=='fly')return;const w=st.offsetWidth;st.classList.add('fl');st.style.left=clamp(e.clientX-w/2,4,innerWidth-w-4)+'px';st.style.top=clamp(e.clientY-w/2,60,innerHeight-w-4)+'px';st.style.bottom='auto';id=e.pointerId;zn.setPointerCapture(id);I.st=1;mv(e)};zn.onpointermove=e=>e.pointerId===id&&mv(e);zn.onpointerup=zn.onpointercancel=st.onpointerup;st.addEventListener('pointerdown',()=>I.st=1)}
 {const th=$('thr');let on=false;const mv=e=>{const r=th.getBoundingClientRect();P.thr=clamp((r.bottom-8-e.clientY)/(r.height-16),0,1)};th.onpointerdown=e=>{on=true;th.setPointerCapture(e.pointerId);mv(e)};th.onpointermove=e=>on&&mv(e);th.onpointerup=th.onpointercancel=()=>on=false}

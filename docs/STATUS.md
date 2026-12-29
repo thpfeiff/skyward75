@@ -330,3 +330,26 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Beim Start meldet der Funk zusammen mit dem Wind die Ortszeit und die Sonnenhöhe.
 - Bei Nebel, Regen und Gewitter bleibt die bisherige Wetterstimmung.
 - Den neuen Himmel aus Three.js 0.188 (mit eigenen Wolken) habe ich **nicht** übernommen. Das Spiel hat schon eigene Wolken, beide zusammen würden sich doppeln, und der bisherige Himmel ist auf dem Handy erprobt.
+
+## Steuerung: schnellere, saubere Kurven
+
+- Problem (gemessen, simuliert): In „Arcade“ rollte die Maschine bei schräg gehaltenem Stick (rechts + ziehen) weiter bis auf den Rücken und spiralte nach unten; eine 90°-Kurve kam nie zustande. In „Einfach“ war die Schräglage auf etwa 52° begrenzt, Ziehen ließ die Maschine steigen statt enger zu kurven, und 90° dauerten 18 s.
+- Ursachen:
+  - Der Touch-Stick war rund; schräg erreichte jede Achse nur 71 %, und durch die starke Kennlinie blieben davon nur etwa 45 % übrig.
+  - Querruder kommandierten nur eine Rollrate, ohne Grenze.
+  - Bei losgelassenem Stick richtete die Stabilisierung die Flügel sofort wieder gerade aus.
+- Änderungen:
+  - **Touch-Stick:** Schräg sind beide Achsen voll, die Kennlinie ist sanfter (halber Ausschlag gibt 33 % statt 24 %). Wer fast gerade zieht, rollt nicht mehr versehentlich mit.
+  - **Arcade, Kurvenassistent:** Sobald gezogen wird, steuert der Stick seitlich die Schräglage statt einer Rollrate: voll bis 85°, halb etwa 40°. Ohne Ziehen sind freie Rollen weiter möglich.
+  - **Lagehaltung:** Stick los bedeutet, die Schräglage bleibt (wie bei der Flugsteuerung der Hornet); nur unter 8° wird gerade ausgerichtet. In Schräglage bis etwa 73° hält die Stabilisierung die Nase oben.
+  - **Einfach:** Schräglage bis 80°, schnelleres Einrollen. Ab etwa 15° Schräglage hält der Assistent die Höhe, und Ziehen macht die Kurve enger bis 7 G.
+  - Simulation: nur der neue Touch-Stick; das Flugmodell ist absichtlich ohne Hilfen.
+- Messung (simuliert, 3000 m, 740 km/h, Stick schräg rechts + ziehen):
+
+  | Modus | 90° vorher | 90° jetzt | 180° jetzt | größte Schräglage jetzt | Höhenänderung |
+  |---|---|---|---|---|---|
+  | Arcade | nie (Spirale) | 4,6 s | 10,5 s | 91° | −176 m |
+  | Einfach | 18,1 s | 4,9 s | 11,6 s | 85° | +81 m |
+
+  Mit halbem Ausschlag in Arcade geht es bis 69° Schräglage, 180° in 11,4 s, ohne Überrollen.
+- Vorführflug, Manöverschau, Training, Einsätze und Landetests laufen wie vorher.
