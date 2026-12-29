@@ -17,9 +17,9 @@ function windUp(dt,p){const h=Math.max(0,p.y-ground(p.x,p.z)),sp=WND.sp;
 /* Bodenwarnung */
 const GP={lvl:0,msg:'',tone:0};
 function gpwsUp(dt){GP.tone-=dt;let lvl=0,msg='';
- if(P.st==='air'&&!surv&&P.vel){const p=P.pos,v=P.vel,h=p.y-ground(p.x,p.z),sink=-v.y,land=P.gear&&Math.hypot(p.x-ship.position.x,p.z-ship.position.z)<9000;
+ if(P.st==='air'&&!surv&&P.vel){const p=P.pos,v=P.vel,h=p.y-ground(p.x,p.z),sink=-v.y,land=P.gear&&(Math.hypot(p.x-ship.position.x,p.z-ship.position.z)<9000||APT.on&&Math.hypot(p.x-APT.rw.A.x,p.z-APT.rw.A.z)<14000);
   if(h<760&&sink>0){const l1=land?14+h*.03:18+h*.06,l2=land?20+h*.05:26+h*.09;if(sink>l2){lvl=2;msg='PULL UP'}else if(sink>l1){lvl=1;msg='SINK RATE'}}
-  for(const t of[3,6,10]){const q=p.clone().addScaledVector(v,t),tg=ground(q.x,q.z);if(land&&tg<2)continue;const c=q.y-tg;if(c<45&&c<h-4){if(t<=6){lvl=2;msg='PULL UP'}else if(lvl<1){lvl=1;msg='TERRAIN'}break}}
+  for(const t of[3,6,10]){const q=p.clone().addScaledVector(v,t),tg=ground(q.x,q.z);if(land&&(tg<2||APT.on&&q.distanceTo(APT.rw.A)<APT.rw.L+3000))continue;const c=q.y-tg;if(c<45&&c<h-4){if(t<=6){lvl=2;msg='PULL UP'}else if(lvl<1){lvl=1;msg='TERRAIN'}break}}
   if(!land&&!P.gear&&h<30&&sink>1.5&&lvl<1){lvl=1;msg='TOO LOW'}}
  GP.lvl=lvl;GP.msg=msg;
  if(lvl===2){if(GP.tone<=0){GP.tone=1.6;gpwsTone()}warn('Pull up, pull up')}else if(lvl===1)warn(msg==='TOO LOW'?'Too low, terrain':msg==='TERRAIN'?'Terrain, terrain':'Sink rate')}

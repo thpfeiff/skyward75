@@ -370,3 +370,36 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Gitter des Geländes unverändert 100 m (kleine Inseln 8–30 m), deshalb gleiche Dreieckszahl und gleiche Leistung wie vorher.
 - Die Einzeldatei enthält das Höhenmodell jetzt ebenfalls (+2 MB).
 - Geprüft (simuliert): Golden Gate Bridge mit Anschluss an beide Ufer, Mount Tamalpais, Twin Peaks und die Hügel von Oakland. Alle Einsätze und Landetests laufen.
+
+## Flughafenbetrieb, Teil 1: Landen überall, Anflughilfe, Tower, Befeuerung
+
+- Neues Modul `js/game/13b-flughafenbetrieb.js`.
+- **Landen auf allen offenen Flughäfen:** SFO, Oakland, Hayward, Half Moon Bay, San Carlos und Buchanan Field, zusammen 32 Pistenrichtungen aus den echten Schwellenkoordinaten. NAS Alameda bleibt geschlossen.
+- **Außenlandungen:** Der Untergrund wird erkannt:
+  - Landbar: Piste, Flughafengelände, Wiese oder Feld.
+  - Nicht landbar: Stadt, Wald, Gelände steiler als 7°, Wasser.
+- **Grenzen beim Aufsetzen:**
+  - Piste: Sinkrate bis 5,5 m/s gut, bis 9 m/s harte Landung (Schaden), darüber Absturz.
+  - Flughafengelände: 4,5 m/s gut, bis 7 m/s hart.
+  - Wiese: 4 m/s gut, bis 6 m/s hart.
+  - Außerdem: Schräglage höchstens 15°, Nicklage nicht unter −4° (sonst Bugrad zuerst), Fahrt begrenzt.
+  - Ohne Fahrwerk: Bauchlandung bis 3,5 m/s Sinken und 95 m/s Fahrt. Danach bleibt die Maschine am Boden.
+- **Am Boden:**
+  - Ausrollen mit Rollwiderstand je Untergrund, Radbremse (Bremse/B) je Untergrund verschieden stark.
+  - Bugradsteuerung über Stick seitlich oder A/D. In „Einfach“ und mit Stabilisierung hält sie die Mittellinie.
+  - Gefälle wirkt mit. Auf der Wiese reißt über 317 km/h das Fahrwerk ab.
+  - Erneuter Start: Vollschub, bei Rotationsgeschwindigkeit (252 km/h, mit Klappen 223 km/h) ziehen.
+- **Landemodus:** Fahrwerk ausfahren, Flughafen näher als 35 km und näher als der Träger.
+  - Die Pistenrichtung wird nach Flugrichtung und Lage gewählt.
+  - Danach kommen Funkruf und Freigabe vom Tower; Half Moon Bay hat keinen Tower und bekommt eine Landemeldung.
+  - ILS mit Lokalisierer und 3°-Gleitweg im HUD, mit Haupt- und Voreinflugzeichen.
+  - Die gewählte Bahn wird befeuert: Randfeuer, Mittellinie, Schwelle und Ende, Anflugbefeuerung (ALSF-2 900 m bzw. MALSR 720 m) mit Lauffeuer, PAPI mit vier Feuern. Die PAPI-Farben richten sich nach dem echten Höhenwinkel des Betrachters (2,5° / 2,83° / 3,17° / 3,5°).
+  - ILS, Funk und Befeuerung beziehen sich immer auf dieselbe Pistenrichtung.
+  - Wird auf einer Piste Vollschub gegeben, kommt die Startfreigabe. „Zum Landeanflug“ setzt die Maschine 6 km vor die gewählte Bahn.
+  - In „Einfach“ fliegt der Assistent Lokalisierer und Gleitweg bis zum Aufsetzen, mit kleinem Abfangen.
+  - Die Bodenwarnung (GPWS) schweigt im Endanflug auf die gewählte Bahn.
+- **Ende eines Einsatzes:** Ist der Auftrag erfüllt, beendet eine Landung mit Stillstand auf einem Flughafen oder einer Wiese den Einsatz, mit Bewertung nach Sinkrate, Abstand zur Mittellinie und Untergrund.
+- **Tests (simuliert):**
+  - Einfach, Anflug Oakland 30: ILS erfasst, Tower-Freigabe, Aufsetzen mit 3,6 m/s, Stillstand auf der Mittellinie, Start mit Freigabe.
+  - Außenlandung auf einer Wiese bei San Mateo, Bauchlandung auf SFO 28L, Aufschlag in der Stadt (Absturz, wie gewollt).
+  - Alle Trägerlandungen, Einsätze und Kurventests laufen wie vorher.

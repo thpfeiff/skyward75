@@ -4,7 +4,7 @@ const G1='#d8ffd0';
 for(const[k,f]of[['msl','sig'],['flr','smk'],['gear','raft'],['flap','lamp'],['hook','sos'],['brk','aid'],['tgt','ctx']]){const o=act[k];act[k]=()=>surv&&surv.act?surv.act[f]():o()}
 function txt(s,x,y,a='left',sz=15,c=G1){H.font=`600 ${sz}px Saira,system-ui,sans-serif`;H.textAlign=a;H.lineWidth=3;H.strokeStyle='#0c2830b0';H.strokeText(s,x,y);H.fillStyle=c;H.fillText(s,x,y)}
 function line(...p){H.beginPath();p.forEach(([x,y],i)=>i?H.lineTo(x,y):H.moveTo(x,y));H.stroke()}
-function ilsUp(){const p=P.pos,on=P.st==='air'&&P.gear&&p.z>40&&p.z<9500&&Math.abs(p.x)<1800&&p.y<900&&!surv;let ok=on;if(on){const f=fwd(P.q);ok=Math.abs(Math.atan2(f.x,-f.z))<.7}
+function ilsUp(){if(APT.on&&APT.rw&&!surv)return ilsRwy(G.ILS||(G.ILS={on:false,mk:9e9}));const p=P.pos,on=P.st==='air'&&P.gear&&p.z>40&&p.z<9500&&Math.abs(p.x)<1800&&p.y<900&&!surv;let ok=on;if(on){const f=fwd(P.q);ok=Math.abs(Math.atan2(f.x,-f.z))<.7}
   const I2=G.ILS||(G.ILS={on:false,mk:9e9});if(!ok){I2.on=false;I2.mk=9e9;return I2}if(!I2.on){I2.on=true;radio('ILS erfasst. Nadeln in die Mitte bringen und halten.',5);beep(1000,.06,.04)}
   const z=p.z,e=p.y-PATH(z);I2.gs=clamp((e/(z+30))/.0055,-2.5,2.5);I2.loc=clamp(Math.atan2(p.x,z+400)/.006,-2.5,2.5);I2.dme=Math.hypot(p.x,z-60);I2.vs=(PATH(z-50)-PATH(z))/50*P.v;
   for(const[d,n,f,pat]of[[6000,'OM',400,[[0,.35],[.5,.35],[1,.35]]],[2000,'MM',1300,[[0,.12],[.22,.35],[.7,.12],[.92,.35]]],[700,'IM',3000,[[0,.08],[.16,.08],[.32,.08],[.48,.08],[.64,.08],[.8,.08]]]])if(I2.mk>d&&z<=d){I2.mkN=n;I2.mkT=G.t;for(const[t,l]of pat)setTimeout(()=>beep(f,l,.05),t*1000)}
