@@ -263,3 +263,14 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Gamepad/Maus sind eine zusätzliche Eingabequelle (EX) neben Tastatur, Touch und Neigung; „Hochziehen“ gilt für alle.
 - Getestet (simuliert, mit nachgebildetem Gamepad): Schub, Katapult, Rollen, Nicken, Fahrwerk, Kanone, Pause, Maus-Knüppel; alle Missionen, Landung in allen Steuerungsarten.
   Nicht getestet: echtes Gamepad und echte Maus am Gerät.
+
+## 29.12.2026 (Claude) · Ausbauplan Schritt 2: Seitenruder, Wind, Bodenwarnung
+- **Vollständig:** Seitenruder: Tasten A/D, Gamepad LB/RB oder rechter Stick. Giert gegen die Richtungsstabilität, erzeugt Schiebewinkel und Seitenkraft; Schiebewinkel rollt mit (V-Form-Effekt).
+  Simuliert: 3 s volles Ruder rechts → Kurs +12…13°, Schiebewinkel 7,5…7,8°, Rolllage 3° (Einfach) bis 15° (Simulation).
+- **Vollständig:** Wind wirkt auf das Flugmodell (Fahrt gegenüber der Luft). Grundwind je Einsatz 330°–010°, 3–9 m/s, Gewitter 10–14 m/s, Grenzschicht (unten schwächer),
+  Böen (τ 2,5 s) und Turbulenz (τ 0,45 s; stärker unter 300 m, in Wolken, bei Gewitter). Wind wird beim Start gefunkt; Geschwindigkeitsanzeigen zeigen die Fahrt gegenüber der Luft.
+  Hinweis: Der Träger liegt fest; ein echter Träger dreht in den Wind, deshalb kommt der Wind über Deck überwiegend von vorn.
+- **Vollständig:** Bodenwarnung (GPWS) mit HUD-Schrift, Sirenenton und Ansage: SINK RATE / PULL UP (Sinkrate), TERRAIN / PULL UP (Vorausschau 3/6/10 s, nur bei Annäherung), TOO LOW.
+  Im Landeanflug (Fahrwerk aus, < 9 km vom Träger) keine Warnung vor Wasser. Gebäude und Brücken werden nicht berücksichtigt.
+- Getestet (simuliert): 9 Vorführflüge bei Wind bis 17 kt ohne Fehlalarm gelandet; Landung in allen vier Steuerungsarten (Noten 63/84/90/90 statt 81/82/96/94 ohne Wind); alle Missionen;
+  Sturzflug → PULL UP bei 497 m; Kurs auf Mount Tamalpais → TERRAIN.

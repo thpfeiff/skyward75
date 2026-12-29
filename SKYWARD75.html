@@ -176,6 +176,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
 <table><thead><tr><th>Funktion</th><th>Tastatur</th><th>Maus</th><th>Gamepad</th></tr></thead><tbody>
 <tr><td>Nase hoch / runter</td><td>↓ / ↑</td><td>Maus zu dir / weg</td><td>linker Stick zurück / vor</td></tr>
 <tr><td>Rollen links / rechts</td><td>← / →</td><td>Maus links / rechts</td><td>linker Stick links / rechts</td></tr>
+<tr><td>Seitenruder links / rechts</td><td>A / D</td><td>–</td><td>LB / RB (L1 / R1) oder rechter Stick</td></tr>
 <tr><td>Knüppel mittig</td><td>–</td><td>mittlere Taste</td><td>Stick loslassen</td></tr>
 <tr><td>Schub mehr / weniger</td><td>R / F</td><td>Mausrad</td><td>RT / LT (R2 / L2)</td></tr>
 <tr><td>Nachbrenner</td><td>Umschalt halten</td><td>Mausrad ganz vor</td><td>RT ganz durchdrücken</td></tr>
@@ -7934,7 +7935,7 @@ function inst(){const u=own.userData.ck.userData,c=u.pc.getContext('2d');c.drawI
   const off=(x,y,r)=>{c.save();c.translate(X(x),Y(y));c.rotate(-.5);c.fillStyle='#d8382a';c.fillRect(-S(r)*.7,-9,S(r)*1.4,18);c.fillStyle='#fff';c.font='bold 13px Arial';c.textAlign='center';c.fillText('OFF',0,5);c.restore()};
   const needle=(x,y,r,a,col='#f4f2ea')=>{c.save();c.translate(X(x),Y(y));c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(-3,6);c.lineTo(0,-S(r)*.86);c.lineTo(3,6);c.fill();c.restore();c.fillStyle='#2a2d30';c.beginPath();c.arc(X(x),Y(y),5,0,7);c.fill()};
   const scale=(x,y,r,n,a0,a1,lab)=>{c.strokeStyle=W0;c.fillStyle=W0;c.font='11px Arial';c.textAlign='center';for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n-Math.PI/2;c.lineWidth=k%2?1:2;c.beginPath();c.moveTo(X(x)+Math.cos(a)*S(r)*.78,Y(y)+Math.sin(a)*S(r)*.78);c.lineTo(X(x)+Math.cos(a)*S(r)*.95,Y(y)+Math.sin(a)*S(r)*.95);c.stroke();if(lab&&k%2==0)c.fillText(lab(k),X(x)+Math.cos(a)*S(r)*.6,Y(y)+Math.sin(a)*S(r)*.6+4)}};
-  const kt=P.v*1.944,alt=Math.max(0,P.pos.y),vs=P.vel?P.vel.y:P.v*f.y,gl=P.gl??1,M=G.mach||0;
+  const kt=(P.va??P.v)*1.944,alt=Math.max(0,P.pos.y),vs=P.vel?P.vel.y:P.v*f.y,gl=P.gl??1,M=G.mach||0;
   /* Fahrt in Knoten */ face(.41,.17,.032,'KNOTEN');scale(.41,.17,.032,16,-2.6,2.6,k=>k*100);if(bad('ias')||!pw)off(.41,.17,.032);else needle(.41,.17,.032,-2.6+5.2*clamp(kt/800,0,1));
   /* Höhe */ face(.41,.06,.032,'HÖHE m');scale(.41,.06,.032,10,0,6.28*.999,k=>k);if(bad('alt')||!pw)off(.41,.06,.032);else{needle(.41,.06,.032,(alt%1000)/1000*6.283);needle(.41,.06,.032*.55,(alt%10000)/10000*6.283,'#ffd66b');c.fillStyle='#000';c.fillRect(X(.41)-30,Y(.06)+8,60,18);c.fillStyle='#7cff9a';c.font='bold 14px Courier New';c.fillText(String(Math.round(alt)).padStart(5,'0'),X(.41),Y(.06)+22)}
   /* Künstlicher Horizont mit Gleitweg */ {const x=X(.41),y=Y(-.07),R0=S(.038);c.save();c.beginPath();c.arc(x,y,R0,0,7);c.clip();if(bad('adi')||!pw){c.fillStyle='#111';c.fillRect(x-R0,y-R0,2*R0,2*R0);c.restore();off(.41,-.07,.038)}else{const bank=Math.atan2(-r.y,up.y),pit=Math.asin(clamp(f.y,-1,1)),inv=up.y<0;c.translate(x,y);c.rotate(-bank);const py=(inv?Math.PI-pit:pit)*R0*1.6;c.fillStyle='#3d8fd0';c.fillRect(-R0*2,-R0*4+py,R0*4,R0*4);c.fillStyle='#6b4a2a';c.fillRect(-R0*2,py,R0*4,R0*4);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(-R0*2,py);c.lineTo(R0*2,py);c.stroke();c.lineWidth=1;for(const p of[-20,-10,10,20]){const yy=py-p*D*R0*1.6;c.beginPath();c.moveTo(-R0*.25,yy);c.lineTo(R0*.25,yy);c.stroke()}c.restore();
@@ -7963,7 +7964,7 @@ function mfdPg(c,k){const n=PGN[k][PGS[k]],G1='#5cff86',R1='#ff5a3a',Y1='#ffb040
   else if(n==='FCS'){const sim=opt.fm==='sim';c.font='bold 16px "Courier New",monospace';c.fillText(sim?'MODE SIM':'MODE ARC',120,24);c.fillText(`STAB ${!sim&&opt.assist?'ON':'OFF'}`,12,50);c.fillText(`G LIM ${sim?'9.0':'7.5'}`,130,50);
     const bar=(x,y,v,l,dm)=>{c.strokeStyle=G1;c.strokeRect(x,y,90,14);c.fillStyle=dm>.5?R1:dm>0?Y1:G1;c.fillRect(x+45+clamp(v,-1,1)*43-3,y,6,14);c.fillStyle=dm>0?Y1:G1;c.font='13px Arial';c.fillText(l+(dm>0?' X':''),x,y-4)};
     bar(14,90,G.sx||0,'AIL',D.ail);bar(140,90,-(G.sx||0),'AIL R',D.ail);bar(14,140,G.sy||0,'STAB',D.stab);bar(140,140,(P.be||0)*-8,'RUD',0);bar(14,190,(P.flK||0)*2-1,'FLAP',0);bar(140,190,(P.brkK||0)*2-1,'SPD BRK',0);c.font='bold 16px "Courier New",monospace';c.fillStyle=(P.al||0)>.36?R1:G1;c.fillText(`AOA ${Math.round((P.al||0)/0.01745)}`,12,226);c.fillStyle=G1;c.fillText(`G ${(P.gl??1).toFixed(1)}`,140,226)}
-  else if(n==='CHKL'){const kt=P.v*1.944,a=(P.al||0)/0.01745,it=[['GEAR DOWN',P.gear&&!(Math.abs((G.gk??1)-1)>.02)],['HOOK DOWN',hookOn()],['FLAPS FULL',(P.flK||0)>.95],['SPD BRK IN',!P.brk],['SPEED 130-150 KT',kt>125&&kt<155],['AOA 7-9 DEG',a>6.5&&a<9.5],['FUEL > 800 KG',P.fuel>800]];c.font='bold 15px "Courier New",monospace';
+  else if(n==='CHKL'){const kt=(P.va??P.v)*1.944,a=(P.al||0)/0.01745,it=[['GEAR DOWN',P.gear&&!(Math.abs((G.gk??1)-1)>.02)],['HOOK DOWN',hookOn()],['FLAPS FULL',(P.flK||0)>.95],['SPD BRK IN',!P.brk],['SPEED 130-150 KT',kt>125&&kt<155],['AOA 7-9 DEG',a>6.5&&a<9.5],['FUEL > 800 KG',P.fuel>800]];c.font='bold 15px "Courier New",monospace';
     it.forEach(([t,ok],i)=>{c.fillStyle=ok?G1:Y1;c.fillText((ok?'✓ ':'· ')+t,14,52+i*25)})}
   pgBar(c,k)}
 let mfdT=0;function mfd(){const s=own.userData.ck.userData.scr,G1='#5cff86',fnt='bold 18px "Courier New",monospace';const f=fwd(P.q),hd=Math.atan2(f.x,-f.z);
@@ -7973,7 +7974,7 @@ let mfdT=0;function mfd(){const s=own.userData.ck.userData.scr,G1='#5cff86',fnt=
     c.font='bold 15px "Courier New",monospace';c.fillText(`FUEL ${Math.round(P.fuel)} KG`,30,214);c.fillText(`FF ${Math.round((.3+P.thr*1.3+(P.ab?6:0))*3600*(P.eng[0]+P.eng[1])/2)}`,30,231);if(P.ab){c.fillStyle='#ffb040';c.fillText('AB',112,130)}for(const k of[0,1])if(!P.eng[k]||P.dmg.fire[k]){c.fillStyle='#ff5a3a';c.fillText(P.dmg.fire[k]?'FIRE':'OUT',k?150:46,46)}}
   { const c=s[2].c.getContext('2d');c.fillStyle='#06100e';c.fillRect(0,0,256,256);c.save();c.translate(128,150);c.rotate(-hd);const k=256/30000;c.fillStyle='#3d6a3a';for(const key in CP){c.beginPath();CP[key].forEach(([x,z],j)=>{const px=(x-P.pos.x)*k,pz=(z-P.pos.z)*k;j?c.lineTo(px,pz):c.moveTo(px,pz)});c.closePath();c.fill()}
     c.fillStyle='#7fe0ff';c.fillRect(-P.pos.x*k-3,-P.pos.z*k-6,6,12);for(const o of foes){c.fillStyle='#ff6040';c.fillRect((o.pos.x-P.pos.x)*k-3,(o.pos.z-P.pos.z)*k-3,6,6)}c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(128,140);c.lineTo(136,160);c.lineTo(120,160);c.fill();c.fillStyle=G1;c.font=fnt;c.fillText('HSI  MAP',12,24);c.fillText(String((Math.round(hd/D)+360)%360).padStart(3,'0'),200,24);{const w=tgt?tgt.pos:G.home?ship.position:null;if(w){const d=w.clone().sub(P.pos),br=(Math.round(Math.atan2(d.x,-d.z)/D)+360)%360;c.fillText(`WPT ${(Math.hypot(d.x,d.z)/1000).toFixed(1)}KM ${String(br).padStart(3,'0')}`,12,248);c.save();c.translate(128,150);c.rotate(-hd);c.strokeStyle='#ff4fd8';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(d.x*256/30000,d.z*256/30000);c.stroke();c.restore()}}const dm=[P.dmg.leak&&'FUEL LEAK',P.dmg.ail&&'AIL',P.dmg.stab&&'STAB',P.dmg.wing&&'WING',P.dmg.gearD&&'GEAR'].filter(Boolean);if(dm.length){c.fillStyle='#ffb040';c.fillText(dm.join(' '),12,48)}}
-  { const c=s[3].c.getContext('2d');c.fillStyle='#020804';c.fillRect(0,0,256,256);c.fillStyle=G1;c.font='bold 40px "Courier New",monospace';c.fillText(`${Math.round(P.v*1.944)}`,20,90);c.fillText(`${Math.round(P.pos.y)}`,150,90);c.font=fnt;c.fillText('KT',30,130);c.fillText('M',180,130);c.fillText(`G ${(P.gl??1).toFixed(1)}  AOA ${Math.round((P.al||0)/D)}`,20,190);c.fillText(`HDG ${String((Math.round(hd/D)+360)%360).padStart(3,'0')}  M ${(G.mach||0).toFixed(2)}`,20,230)}
+  { const c=s[3].c.getContext('2d');c.fillStyle='#020804';c.fillRect(0,0,256,256);c.fillStyle=G1;c.font='bold 40px "Courier New",monospace';c.fillText(`${Math.round((P.va??P.v)*1.944)}`,20,90);c.fillText(`${Math.round(P.pos.y)}`,150,90);c.font=fnt;c.fillText('KT',30,130);c.fillText('M',180,130);c.fillText(`G ${(P.gl??1).toFixed(1)}  AOA ${Math.round((P.al||0)/D)}`,20,190);c.fillText(`HDG ${String((Math.round(hd/D)+360)%360).padStart(3,'0')}  M ${(G.mach||0).toFixed(2)}`,20,230)}
   mfdPg(s[0].c.getContext('2d'),0);mfdPg(s[1].c.getContext('2d'),1);const bl=(opt.ckl??70)/100;for(const x of s){x.t.needsUpdate=true;x.m&&x.m.material.color.setScalar(.35+.65*bl)}inst()}
 
 
@@ -8083,7 +8084,7 @@ function logbook(){const L=opt.log||{},h=(L.time||0)/3600;panel('Flugbuch',`Rang
 function home(t){G.home=true;setTimeout(()=>say('Marshal',CS+', Marshal, mother is in sight, case one, signal charlie.'),2500);tgt=null;goal('Auf dem Träger landen');radio(t+' Fahrwerk raus nicht vergessen.',10);$('b-jump').hidden=false;beep(660,.12);}
 function tgtNext(){if(G.gates?.length)return tgt={pos:G.gates[0].position,vel:V(),kind:'gate'};if(G.boat)return tgt=G.boat;/* Feindliche, aufschaltbare Ziele zuerst; freundliche oder noch nicht identifizierte Maschinen danach */const L=[...foes.filter(f=>!f.calm&&!f.dive),...foes.filter(f=>f.calm||f.dive)],i=L.indexOf(tgt);tgt=L.length?L[(i+1)%L.length]:null;lock=0}
 
-function start(i){beginStats(MIS[i].demo);audio();music();TILT.p0=null;if(opt.fm==='easy'&&!(opt.log&&opt.log.easyHint>2)){LG2('easyHint');setTimeout(()=>G.mode==='fly'&&radio('Stick zur Seite = Kurve, loslassen = geradeaus. Daumen links aufsetzen.',8),2500)}if(opt.tilt&&!TILT.on)tiltOn();$('m-c').textContent='';surv=null;G.ff=false;G.cine=null;G.noCan=0;G.ejH=0;FLR.length=0;DEB.length=0;FX.length=0;flareL.intensity=0;clearScars();own.userData.canopy.visible=true;G.windV=V(rnd(3,8),0,rnd(-2.5,2.5));for(const e of ESC){e.o.position.set(e.home[0],0,e.home[1]);e.o.rotation.y=e.home[2];e.o.userData.h=undefined}own.userData.abK=0;G.sx=G.sy=G.pr=0;for(const o of[...dyn])drop(o);foes=[];shots=[];msls=[];bits=[];tgt=null;lock=0;view=1;
+function start(i){beginStats(MIS[i].demo);audio();music();TILT.p0=null;if(opt.fm==='easy'&&!(opt.log&&opt.log.easyHint>2)){LG2('easyHint');setTimeout(()=>G.mode==='fly'&&radio('Stick zur Seite = Kurve, loslassen = geradeaus. Daumen links aufsetzen.',8),2500)}if(opt.tilt&&!TILT.on)tiltOn();$('m-c').textContent='';surv=null;G.ff=false;G.cine=null;G.noCan=0;G.ejH=0;FLR.length=0;DEB.length=0;FX.length=0;flareL.intensity=0;clearScars();own.userData.canopy.visible=true;windInit();{const rn=(G.run||0)+1;setTimeout(()=>G.mode==='fly'&&G.run===rn&&radio('Wind '+G.windTxt+'.',4),4500)}for(const e of ESC){e.o.position.set(e.home[0],0,e.home[1]);e.o.rotation.y=e.home[2];e.o.userData.h=undefined}own.userData.abK=0;G.sx=G.sy=G.pr=0;for(const o of[...dyn])drop(o);foes=[];shots=[];msls=[];bits=[];tgt=null;lock=0;view=1;
   ciwsReset();ssReset();deckReset();G.run=(G.run||0)+1;G.gk=1;Object.assign(G,{ap:null,scr:null,lead:null,man:null,blips:null,apph:0,fired:0,vip:null,rn:null,cs:null,f:null,sg:0,ct:8,ct2:0,lso:0,ball:0,mach:0,boomK:0,mode:'fly',i,m:MIS[i],t:0,home:false,gates:null,boat:null,packs:0,hits:0,shake:0});
   catSel();P={pos:V(CAT1.start.x,DECK+2.5,CAT1.start.z),q:new T.Quaternion().setFromAxisAngle(V(0,1,0),CAT1.yaw),v:0,thr:0,gear:true,st:'deck',hp:100,gun:500,msl:6,flr:10,cd:0,fuel:4900,eng:[1,1],brk:false,hookM:null,flapM:null,dmg:{ail:0,stab:0,wing:0,gearD:0,leak:0,roll:0,inst:0,fire:[0,0],smoke:[0,0]}};
   LG2('start');env(wxPick(G.m.env));I={x:0,y:0,gun:false};$('menu').hidden=$('panel').hidden=true;$('ui').hidden=false;$('b-jump').hidden=true;camP.set(26,40,125);G.m.go();btns()}
@@ -8260,7 +8261,7 @@ const FMK={KL:1.38e-3,CLa:4.6,CD0:1.4e-4,KI:2.4e-4},hookOn=()=>P.hookM??P.gear,f
 function aero(al,fl){const aS=.40,c0=fl*.35,a=FMK.CLa;if(al>aS)return(c0+a*aS)*Math.max(.32,1-(al-aS)*1.7);if(al<-.3)return(c0-a*.3)*Math.max(.3,1-(-.3-al)*1.7);return c0+a*al}
 function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion(q),r=V(1,0,0).applyQuaternion(q),D=P.dmg;
   if(!P.vel){P.vel=f.clone().multiplyScalar(P.v);P.w=V()}
-  const v=Math.max(P.vel.length(),.5),vh=P.vel.clone().divideScalar(v),vb=P.vel.clone().applyQuaternion(q.clone().invert());
+  /* Fahrt gegenüber der Luft: Bahngeschwindigkeit minus Wind (Böen, Turbulenz) */const vA=P.vel.clone().sub(G.wa||ZW);const v=Math.max(vA.length(),.5),vh=vA.clone().divideScalar(v),vb=vA.clone().applyQuaternion(q.clone().invert());P.va=v;
   const al=Math.atan2(-vb.y,-vb.z),be=Math.atan2(vb.x,Math.hypot(vb.y,vb.z)),sim=opt.fm==='sim',stab=!sim&&opt.assist,dyn=rho*v*v,eff=clamp(dyn/15000,.06,1.5);
   P.flK=(P.flK||0)+clamp((flapOn()&&v<128?1:0)-(P.flK||0),-dt/2.5,dt/2.5);P.brkK=(P.brkK||0)+clamp((P.brk?1:0)-(P.brkK||0),-dt/1.4,dt/1.4);
   const fl=P.flK,CL=aero(al,fl)*(1-D.wing*.3),KL=FMK.KL;
@@ -8268,7 +8269,6 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   const tf=Math.pow(rho,.7)*clamp((15900-P.pos.y)/900,0,1),en=(P.eng[0]+P.eng[1])/2;
   const Ta=(th*11+(P.ab?8:0))*tf*en,La=KL*dyn*CL,Da=dyn*(FMK.CD0*(1+(G.gk??0)*.9+fl*.45+P.brkK*1.6+D.wing*.4+D.gearD*.5)+FMK.KI*CL*CL);P.Ta=Ta;
   const aer=f.clone().multiplyScalar(Ta).addScaledVector(ld,La).addScaledVector(vh,-Da).addScaledVector(r,-1.5e-3*dyn*be);
-  if(G.turb)aer.add(V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(G.turb*9));
   const acc=aer.clone().add(V(0,-9.81,0));P.vel.addScaledVector(acc,dt);
   const gl=aer.dot(u)/9.81;P.gl=(P.gl??1)+(gl-(P.gl??1))*Math.min(1,dt*8);P.al=al;P.be=be;P.dec=Da;
   /* Höhenruder kommandiert das Lastvielfache, wie die Flugsteuerung der Hornet */
@@ -8285,13 +8285,13 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   if(easy)wz=clamp((sx*1.3+lb-bk)*2.6,-2.3,2.3)*clamp(eff*1.2,.25,1)+D.roll*.6;
   const st=al>.42||al<-.32;P.stall=st;if(st&&sim){P.wd=P.wd||(Math.random()<.5?-1:1);wz+=P.wd*Math.min(1.1,(Math.abs(al)-.38)*3.2)}else P.wd=0;
   /* Seitenruder dämpft den Schiebewinkel, ein ausgefallenes Triebwerk giert */
-  const wy=clamp(-be*2.6*Math.min(1,eff+.2)+(P.eng[1]-P.eng[0])*.08*Ta/19,-1.2,1.2);
+  /* Seitenruder (P.rz, rechts = +1) giert gegen die Richtungsstabilität; Schiebewinkel rollt mit (V-Form-Effekt) */const rA=clamp(eff*1.2,.15,1)*(1-(D.stab||0)*.4);const wy=clamp(-be*2.6*Math.min(1,eff+.2)-(P.rz||0)*.38*rA+(P.eng[1]-P.eng[0])*.08*Ta/19,-1.2,1.2);wz+=-be*.9*Math.min(1,eff+.1);
   const k1=Math.min(1,dt*(sim?4.5:6.5));P.w.x+=(wx-P.w.x)*k1;P.w.y+=(wy-P.w.y)*Math.min(1,dt*4);P.w.z+=(wz-P.w.z)*Math.min(1,dt*(sim?4:5.5));
   P.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(P.w.x*dt,P.w.y*dt,-P.w.z*dt,'XYZ'))).normalize();
   P.pos.addScaledVector(P.vel,dt);P.v=P.vel.length()}
-function fly(dt){if(G.ap)G.ap(dt);
+function fly(dt){if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
   const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft')+EX.x,-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp')+EX.y)*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
-  G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
+  {const rz=clamp(k('d','a')+EX.rz,-1,1);P.rz=(P.rz||0)+(rz-(P.rz||0))*Math.min(1,dt*5)}G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
   if(P.st==='air'){const gl=P.gl??1,sim=opt.fm==='sim',lim=sim?6.2:7.2;P.gs=clamp((P.gs||0)+(gl>lim?(gl-lim)*(sim?.08:.06):gl<lim-1.5?-.28:-.08)*dt,0,1.05);P.rs=clamp((P.rs||0)+(gl<-2?(-2-gl)*.3:-.35)*dt,0,1);
     if(P.gs>=1&&!(P.gloc>0)){P.gloc=sim?7:4.5;radio('Bewusstlos durch G-Last (G-LOC)!',6);noise(.3,300,.6)}if(P.gloc>0){P.gloc-=dt;sx=0;sy=0;if(P.gloc<=0){P.gs=.55;radio('Du kommst wieder zu dir.',4)}}}else{P.gs=P.rs=0;P.gloc=0}
   G.ejH=(keys.e||I.ej||EX.ej)&&!surv&&!(P.gloc>0)&&(P.st==='air'||P.st==='cat')?(G.ejH||0)+dt:0;if(G.ejH>=.6)eject();if(surv)survUp(dt,sx,sy);
@@ -8328,7 +8328,7 @@ function fly(dt){if(G.ap)G.ap(dt);
     {const bh=bridgeHit(P.pos);if(bh)return crash('Du bist mit der '+bh+' kollidiert.');const bb=buildingHit(P.pos);if(bb)return crash('Du bist in ein Gebäude geflogen.')}
     for(const b of boats){const l=b.o.worldToLocal(P.pos.clone());if(Math.abs(l.x)<b.B&&Math.abs(l.z)<b.L/2&&l.y<b.h)return crash('Du bist mit einem Schiff kollidiert.')}
     if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+3)return crash('Du bist gegen eine Insel geflogen.');
-    smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');if(P.pos.y<350&&P.vel&&P.vel.y<-35&&!P.gear)warn('Pull up, pull up');
+    smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');gpwsUp(dt);
     /* Kanone */
     P.cd-=dt;if((I.gun||keys[' ']||EX.gun)&&P.cd<=0&&P.gun>0){P.cd=.07;P.gun-=2;LG2('shots');const q=P.q.clone();q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rnd(-.003,.003),rnd(-.003,.003),0)));bullet(P.pos.clone().addScaledVector(f,14),q,P.v,true);noise(.16,1800,.09);$('b-gun').textContent=`Kanone ${P.gun}`}
     /* Aufschaltung */
@@ -8371,6 +8371,34 @@ function things(dt){
     if(dead){b.m.material.dispose();drop(b.m);bits.splice(bits.indexOf(b),1)}}}
 
 
+
+/* ---------- Wind, Böen, Turbulenz und Bodenwarnung (GPWS) ----------
+   Wind: Grundwind je Einsatz aus 330°–010° (der Träger liegt im Spiel fest; ein echter Träger dreht in den Wind, daher Wind über Deck von vorn),
+   3–9 m/s, bei Gewitter 10–14 m/s; in Bodennähe schwächer (Grenzschicht). Böen und Turbulenz als gefiltertes Zufallsrauschen
+   (Ornstein-Uhlenbeck), Turbulenz stärker unter 300 m, in Wolken und bei Gewitter. Das Flugmodell rechnet mit der Fahrt gegenüber der Luft.
+   GPWS: Sinkrate (Mode 1), Gelände voraus nach 3/6/10 s Vorausschau (Annäherung), zu tief bei Sinken. Gebäude und Brücken sind nicht enthalten. */
+const WND={base:V(),g:V(),t:V(),sp:0,storm:false},ZW=V();
+const gauss=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.73;
+function windInit(){const e=ENV[G.env]||{},storm=(e.rain||0)>1,dir=rnd(-30,10)*Math.PI/180,sp=storm?rnd(10,14):rnd(3,9);
+ WND.base.set(-Math.sin(dir)*sp,0,Math.cos(dir)*sp);WND.sp=sp;WND.storm=storm;WND.g.set(0,0,0);WND.t.set(0,0,0);G.windV=WND.base.clone();G.wa=WND.base.clone();
+ G.windTxt=`${String(Math.round(((dir*180/Math.PI)+360)%360)).padStart(3,'0')}° ${Math.round(sp*1.944)} kt`}
+function windUp(dt,p){const h=Math.max(0,p.y-ground(p.x,p.z)),sp=WND.sp;
+ /* Grenzschicht: unten weniger Wind */const f=clamp(.55+.16*Math.log(1+h/10),.55,1.35);
+ /* Böen: langsam (τ 2,5 s) */const tg=2.5,sg=.22*sp,kg=Math.sqrt(2*dt/tg);WND.g.x+=-WND.g.x*dt/tg+sg*kg*gauss();WND.g.z+=-WND.g.z*dt/tg+sg*kg*gauss();WND.g.y+=-WND.g.y*dt/tg+.3*sg*kg*gauss();
+ /* Turbulenz: schnell (τ 0,45 s), Stärke nach Höhe, Wolken, Gewitter */const tt=.45,st=(h<300?.9:h<1500?.9-.5*(h-300)/1200:.4)*(.5+sp/9)+(G.cloudT?2.4:0)+(WND.storm?2.2:0)+(G.turb?G.turb*.25:0),kt=Math.sqrt(2*dt/tt);
+ for(const a of['x','y','z'])WND.t[a]+=-WND.t[a]*dt/tt+st*kt*gauss();
+ G.wa=(G.wa||V()).copy(WND.base).multiplyScalar(f).add(WND.g).add(WND.t);G.windV=WND.base;return G.wa}
+/* Bodenwarnung */
+const GP={lvl:0,msg:'',tone:0};
+function gpwsUp(dt){GP.tone-=dt;let lvl=0,msg='';
+ if(P.st==='air'&&!surv&&P.vel){const p=P.pos,v=P.vel,h=p.y-ground(p.x,p.z),sink=-v.y,land=P.gear&&Math.hypot(p.x-ship.position.x,p.z-ship.position.z)<9000;
+  if(h<760&&sink>0){const l1=land?14+h*.03:18+h*.06,l2=land?20+h*.05:26+h*.09;if(sink>l2){lvl=2;msg='PULL UP'}else if(sink>l1){lvl=1;msg='SINK RATE'}}
+  for(const t of[3,6,10]){const q=p.clone().addScaledVector(v,t),tg=ground(q.x,q.z);if(land&&tg<2)continue;const c=q.y-tg;if(c<45&&c<h-4){if(t<=6){lvl=2;msg='PULL UP'}else if(lvl<1){lvl=1;msg='TERRAIN'}break}}
+  if(!land&&!P.gear&&h<30&&sink>1.5&&lvl<1){lvl=1;msg='TOO LOW'}}
+ GP.lvl=lvl;GP.msg=msg;
+ if(lvl===2){if(GP.tone<=0){GP.tone=1.6;gpwsTone()}warn('Pull up, pull up')}else if(lvl===1)warn(msg==='TOO LOW'?'Too low, terrain':msg==='TERRAIN'?'Terrain, terrain':'Sink rate')}
+function gpwsTone(){if(!AC||!opt.snd)return;const n=AC.currentTime;for(const s of[0,.55]){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(320,n+s);o.frequency.exponentialRampToValueAtTime(980,n+s+.42);
+ g.gain.setValueAtTime(.0001,n+s);g.gain.exponentialRampToValueAtTime(.06,n+s+.04);g.gain.exponentialRampToValueAtTime(.0001,n+s+.46);o.connect(g).connect(AC.destination);o.start(n+s);o.stop(n+s+.5)}}
 
 /* ---------- Explosionen, Rauch, Wasser, Schaden ---------- */
 const blobTex=(soft,col)=>new T.CanvasTexture(cv(128,(c,n)=>{for(let k=0;k<26;k++){const x=n/2+rnd(-1,1)*n*.22,y=n/2+rnd(-1,1)*n*.22,r=n*rnd(.12,.3),g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col(1));g.addColorStop(soft,col(.5));g.addColorStop(1,col(0));c.fillStyle=g;c.fillRect(0,0,n,n)}}));
@@ -8741,13 +8769,14 @@ if(surv&&G.mode!=='menu'&&surv.ph!=='dead'){survHud();return}if(G.mode==='menu'|
   if(view<2&&P.st==='air'){ /* Horizontleiter */
     for(let p=-60;p<=60;p+=10){const at=a=>prj(cam.position.clone().add(V(Math.sin(hd+a)*Math.cos(p*D),Math.sin(p*D),-Math.cos(hd+a)*Math.cos(p*D)).multiplyScalar(1000)));const w=p?.07:.15,a=at(-w),b=at(-.035),c=at(.035),d=at(w);if(!a.ok||!d.ok)continue;const my=(a.y+d.y)/2;if(my<90||my>Hh*(land?.75:.66))continue;H.strokeStyle=G1;H.lineWidth=1.7;H.globalAlpha=p?.6:.95;line([a.x,a.y],[b.x,b.y]);line([c.x,c.y],[d.x,d.y]);if(p)txt(Math.abs(p),d.x+5,d.y+5,'left',13);H.globalAlpha=1}
     const n=prj(P.pos.clone().addScaledVector(f,1500));H.lineWidth=2;H.strokeStyle='#fff1de';H.beginPath();H.arc(n.x,n.y,7,0,7);H.stroke();line([n.x-20,n.y],[n.x-7,n.y]);line([n.x+7,n.y],[n.x+20,n.y])}
-  const my=land?Hh*.46:Hh*.4,kmh=Math.round(P.v*3.6),alt=Math.max(0,Math.round(P.pos.y));
+  const my=land?Hh*.46:Hh*.4,kmh=Math.round((P.va??P.v)*3.6),alt=Math.max(0,Math.round(P.pos.y));
   txt(kmh,14,my,'left',26);txt('km/h',14,my+18,'left',13);txt('M '+(G.mach||0).toFixed(2),14,my+36,'left',15,(G.mach||0)>=1?'#ffd66b':G1);const ay=land?my:my-40;txt(alt,W-14,ay,'right',26);txt('m Höhe',W-14,ay+18,'right',13);
   txt(`Kurs ${String((Math.round(hd/D)+360)%360).padStart(3,'0')}°`,cx,land?26:122,'center',15);
   if(P.st==='air'){const gw=P.gl>(opt.fm==='sim'?8:7)||P.gl<-2;txt(`G ${(P.gl??1).toFixed(1)}  α ${Math.round((P.al||0)/D)}°`,14,my+58,'left',15,gw?'#ff8a6c':G1);txt(`Treibstoff ${(P.fuel/1000).toFixed(2)} t`,14,my+76,'left',15,P.fuel<800?'#ff8a6c':G1);
     const fl=[P.ab&&'NACHBRENNER',P.brk&&'BREMSE',flapOn()&&'KLAPPEN',hookOn()&&'HAKEN'].filter(Boolean);if(fl.length)txt(fl.join(' · '),14,my+94,'left',13,'#ffd66b')}
   if(P.hp<100)txt(`Zelle ${Math.max(0,P.hp)} %`,14,my+(P.st==='air'?112:58),'left',15,P.hp<50?'#ff8a6c':G1);
-  if(P.st==='air'&&(P.vel?P.stall||P.al>.36||P.v<48:P.v<(G.vs||62)+10))txt('Strömungsabriss: Knüppel nach vorn, Schub',cx,my+60,'center',17,'#ffb08f');
+  if(P.st==='air'&&(P.vel?P.stall||P.al>.36||(P.va??P.v)<48:P.v<(G.vs||62)+10))txt('Strömungsabriss: Knüppel nach vorn, Schub',cx,my+60,'center',17,'#ffb08f');
+  if(GP.lvl&&(GP.lvl<2||(G.t*4|0)%2))txt(GP.msg,cx,my-70,'center',GP.lvl>1?34:24,GP.lvl>1?'#ff4a3a':'#ffc04a');
   if(P.st==='air'&&P.fuel<800&&P.fuel>0&&(G.t*2|0)%2)txt('BINGO TREIBSTOFF',cx,my-96,'center',18,'#ff8a6c');if(P.st==='air'&&P.eng[0]+P.eng[1]<2)txt(P.eng[0]+P.eng[1]===0?'BEIDE TRIEBWERKE AUS':'TRIEBWERK '+(P.eng[0]?'RECHTS':'LINKS')+' AUS',cx,my-118,'center',18,'#ff8a6c');
   if((G.ejH||0)>0)txt('Schleudersitz '+Math.round(G.ejH/.7*100)+' %',cx,my-140,'center',20,'#ff8a6c');
   if(msls.some(m=>m.target===P)&&(G.t*5|0)%2)txt('Raketenwarnung',cx,my-70,'center',22,'#ff8a6c');
@@ -9182,15 +9211,15 @@ addEventListener('keydown',e=>{if(bayIndex<0||G.mode!=='menu')return;if(e.key===
    EX ist eine zusätzliche Eingabequelle neben Tastatur, Touch und Neigung; das Flugmodell addiert sie (fly in 30-…js).
    Gamepad: Standard-Belegung (Xbox/PlayStation über die Gamepad-API). Maus: virtueller Steuerknüppel über Pointer Lock,
    nur auf Geräten mit Maus/Touchpad und nur wenn in den Einstellungen eingeschaltet. Hilfe: F1 oder ?, Knopf „Tasten“ im Menü und in der Pause. */
-const EX={x:0,y:0,thr:0,gun:false,ej:false,pad:false,lock:false};
+const EX={x:0,y:0,rz:0,thr:0,gun:false,ej:false,pad:false,lock:false};
 const PAD={prev:[],dead:.12,name:''};
 const MS={x:0,y:0,sens:.0026,down:false};
 function padAxis(v){const a=Math.abs(v);if(a<PAD.dead)return 0;const t=(a-PAD.dead)/(1-PAD.dead);return Math.sign(v)*Math.pow(t,1.6)}/* Totzone und feinfühlige Mitte */
 function padPoll(){let gp=null;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.connected&&g.buttons.length>=12){gp=g;break}}catch(e){}
  const mx=EX.lock?MS.x:0,my=EX.lock?MS.y:0;
- if(!gp){EX.pad=false;EX.x=mx;EX.y=my;EX.thr=0;EX.gun=EX.lock&&MS.down;EX.ej=false;PAD.prev.length=0;return}
+ if(!gp){EX.pad=false;EX.x=mx;EX.y=my;EX.rz=0;EX.thr=0;EX.gun=EX.lock&&MS.down;EX.ej=false;PAD.prev.length=0;return}
  EX.pad=true;const b=i=>gp.buttons[i]?gp.buttons[i].value>.5||gp.buttons[i].pressed:false,val=i=>gp.buttons[i]?gp.buttons[i].value:0,press=i=>b(i)&&!PAD.prev[i];
- EX.x=clamp(padAxis(gp.axes[0]||0)+mx,-1,1);EX.y=clamp(padAxis(gp.axes[1]||0)+my,-1,1);EX.thr=val(7)-val(6);
+ EX.x=clamp(padAxis(gp.axes[0]||0)+mx,-1,1);EX.y=clamp(padAxis(gp.axes[1]||0)+my,-1,1);EX.thr=val(7)-val(6);EX.rz=clamp((b(5)?1:0)-(b(4)?1:0)+padAxis(gp.axes[2]||0),-1,1);
  const fly=G.mode==='fly',onDeck=fly&&P&&(P.st==='deck'||P.st==='cat');
  EX.gun=(fly&&!onDeck&&!surv&&b(0))||(EX.lock&&MS.down);EX.ej=b(10)&&b(11);
  if(press(9)&&(G.mode==='fly'||G.mode==='pause'))pause();
@@ -9295,7 +9324,7 @@ function tick(t){
 }
 
 size();menu();
-window.nordwacht={EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
+window.nordwacht={GP,WND,EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
 const h=window.claude?.hot;h?.snapshot(()=>({i:G.mode==='menu'?-1:G.i}));const boot=d=>{if(d&&d.i>=0)start(d.i);requestAnimationFrame(tick)};h?.ready?h.ready(boot):boot(h?.data);
 
 

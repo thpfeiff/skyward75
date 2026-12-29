@@ -16,13 +16,14 @@ if(surv&&G.mode!=='menu'&&surv.ph!=='dead'){survHud();return}if(G.mode==='menu'|
   if(view<2&&P.st==='air'){ /* Horizontleiter */
     for(let p=-60;p<=60;p+=10){const at=a=>prj(cam.position.clone().add(V(Math.sin(hd+a)*Math.cos(p*D),Math.sin(p*D),-Math.cos(hd+a)*Math.cos(p*D)).multiplyScalar(1000)));const w=p?.07:.15,a=at(-w),b=at(-.035),c=at(.035),d=at(w);if(!a.ok||!d.ok)continue;const my=(a.y+d.y)/2;if(my<90||my>Hh*(land?.75:.66))continue;H.strokeStyle=G1;H.lineWidth=1.7;H.globalAlpha=p?.6:.95;line([a.x,a.y],[b.x,b.y]);line([c.x,c.y],[d.x,d.y]);if(p)txt(Math.abs(p),d.x+5,d.y+5,'left',13);H.globalAlpha=1}
     const n=prj(P.pos.clone().addScaledVector(f,1500));H.lineWidth=2;H.strokeStyle='#fff1de';H.beginPath();H.arc(n.x,n.y,7,0,7);H.stroke();line([n.x-20,n.y],[n.x-7,n.y]);line([n.x+7,n.y],[n.x+20,n.y])}
-  const my=land?Hh*.46:Hh*.4,kmh=Math.round(P.v*3.6),alt=Math.max(0,Math.round(P.pos.y));
+  const my=land?Hh*.46:Hh*.4,kmh=Math.round((P.va??P.v)*3.6),alt=Math.max(0,Math.round(P.pos.y));
   txt(kmh,14,my,'left',26);txt('km/h',14,my+18,'left',13);txt('M '+(G.mach||0).toFixed(2),14,my+36,'left',15,(G.mach||0)>=1?'#ffd66b':G1);const ay=land?my:my-40;txt(alt,W-14,ay,'right',26);txt('m Höhe',W-14,ay+18,'right',13);
   txt(`Kurs ${String((Math.round(hd/D)+360)%360).padStart(3,'0')}°`,cx,land?26:122,'center',15);
   if(P.st==='air'){const gw=P.gl>(opt.fm==='sim'?8:7)||P.gl<-2;txt(`G ${(P.gl??1).toFixed(1)}  α ${Math.round((P.al||0)/D)}°`,14,my+58,'left',15,gw?'#ff8a6c':G1);txt(`Treibstoff ${(P.fuel/1000).toFixed(2)} t`,14,my+76,'left',15,P.fuel<800?'#ff8a6c':G1);
     const fl=[P.ab&&'NACHBRENNER',P.brk&&'BREMSE',flapOn()&&'KLAPPEN',hookOn()&&'HAKEN'].filter(Boolean);if(fl.length)txt(fl.join(' · '),14,my+94,'left',13,'#ffd66b')}
   if(P.hp<100)txt(`Zelle ${Math.max(0,P.hp)} %`,14,my+(P.st==='air'?112:58),'left',15,P.hp<50?'#ff8a6c':G1);
-  if(P.st==='air'&&(P.vel?P.stall||P.al>.36||P.v<48:P.v<(G.vs||62)+10))txt('Strömungsabriss: Knüppel nach vorn, Schub',cx,my+60,'center',17,'#ffb08f');
+  if(P.st==='air'&&(P.vel?P.stall||P.al>.36||(P.va??P.v)<48:P.v<(G.vs||62)+10))txt('Strömungsabriss: Knüppel nach vorn, Schub',cx,my+60,'center',17,'#ffb08f');
+  if(GP.lvl&&(GP.lvl<2||(G.t*4|0)%2))txt(GP.msg,cx,my-70,'center',GP.lvl>1?34:24,GP.lvl>1?'#ff4a3a':'#ffc04a');
   if(P.st==='air'&&P.fuel<800&&P.fuel>0&&(G.t*2|0)%2)txt('BINGO TREIBSTOFF',cx,my-96,'center',18,'#ff8a6c');if(P.st==='air'&&P.eng[0]+P.eng[1]<2)txt(P.eng[0]+P.eng[1]===0?'BEIDE TRIEBWERKE AUS':'TRIEBWERK '+(P.eng[0]?'RECHTS':'LINKS')+' AUS',cx,my-118,'center',18,'#ff8a6c');
   if((G.ejH||0)>0)txt('Schleudersitz '+Math.round(G.ejH/.7*100)+' %',cx,my-140,'center',20,'#ff8a6c');
   if(msls.some(m=>m.target===P)&&(G.t*5|0)%2)txt('Raketenwarnung',cx,my-70,'center',22,'#ff8a6c');

@@ -3,7 +3,7 @@ const FMK={KL:1.38e-3,CLa:4.6,CD0:1.4e-4,KI:2.4e-4},hookOn=()=>P.hookM??P.gear,f
 function aero(al,fl){const aS=.40,c0=fl*.35,a=FMK.CLa;if(al>aS)return(c0+a*aS)*Math.max(.32,1-(al-aS)*1.7);if(al<-.3)return(c0-a*.3)*Math.max(.3,1-(-.3-al)*1.7);return c0+a*al}
 function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion(q),r=V(1,0,0).applyQuaternion(q),D=P.dmg;
   if(!P.vel){P.vel=f.clone().multiplyScalar(P.v);P.w=V()}
-  const v=Math.max(P.vel.length(),.5),vh=P.vel.clone().divideScalar(v),vb=P.vel.clone().applyQuaternion(q.clone().invert());
+  /* Fahrt gegenüber der Luft: Bahngeschwindigkeit minus Wind (Böen, Turbulenz) */const vA=P.vel.clone().sub(G.wa||ZW);const v=Math.max(vA.length(),.5),vh=vA.clone().divideScalar(v),vb=vA.clone().applyQuaternion(q.clone().invert());P.va=v;
   const al=Math.atan2(-vb.y,-vb.z),be=Math.atan2(vb.x,Math.hypot(vb.y,vb.z)),sim=opt.fm==='sim',stab=!sim&&opt.assist,dyn=rho*v*v,eff=clamp(dyn/15000,.06,1.5);
   P.flK=(P.flK||0)+clamp((flapOn()&&v<128?1:0)-(P.flK||0),-dt/2.5,dt/2.5);P.brkK=(P.brkK||0)+clamp((P.brk?1:0)-(P.brkK||0),-dt/1.4,dt/1.4);
   const fl=P.flK,CL=aero(al,fl)*(1-D.wing*.3),KL=FMK.KL;
@@ -11,7 +11,6 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   const tf=Math.pow(rho,.7)*clamp((15900-P.pos.y)/900,0,1),en=(P.eng[0]+P.eng[1])/2;
   const Ta=(th*11+(P.ab?8:0))*tf*en,La=KL*dyn*CL,Da=dyn*(FMK.CD0*(1+(G.gk??0)*.9+fl*.45+P.brkK*1.6+D.wing*.4+D.gearD*.5)+FMK.KI*CL*CL);P.Ta=Ta;
   const aer=f.clone().multiplyScalar(Ta).addScaledVector(ld,La).addScaledVector(vh,-Da).addScaledVector(r,-1.5e-3*dyn*be);
-  if(G.turb)aer.add(V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(G.turb*9));
   const acc=aer.clone().add(V(0,-9.81,0));P.vel.addScaledVector(acc,dt);
   const gl=aer.dot(u)/9.81;P.gl=(P.gl??1)+(gl-(P.gl??1))*Math.min(1,dt*8);P.al=al;P.be=be;P.dec=Da;
   /* Höhenruder kommandiert das Lastvielfache, wie die Flugsteuerung der Hornet */
@@ -28,13 +27,13 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   if(easy)wz=clamp((sx*1.3+lb-bk)*2.6,-2.3,2.3)*clamp(eff*1.2,.25,1)+D.roll*.6;
   const st=al>.42||al<-.32;P.stall=st;if(st&&sim){P.wd=P.wd||(Math.random()<.5?-1:1);wz+=P.wd*Math.min(1.1,(Math.abs(al)-.38)*3.2)}else P.wd=0;
   /* Seitenruder dämpft den Schiebewinkel, ein ausgefallenes Triebwerk giert */
-  const wy=clamp(-be*2.6*Math.min(1,eff+.2)+(P.eng[1]-P.eng[0])*.08*Ta/19,-1.2,1.2);
+  /* Seitenruder (P.rz, rechts = +1) giert gegen die Richtungsstabilität; Schiebewinkel rollt mit (V-Form-Effekt) */const rA=clamp(eff*1.2,.15,1)*(1-(D.stab||0)*.4);const wy=clamp(-be*2.6*Math.min(1,eff+.2)-(P.rz||0)*.38*rA+(P.eng[1]-P.eng[0])*.08*Ta/19,-1.2,1.2);wz+=-be*.9*Math.min(1,eff+.1);
   const k1=Math.min(1,dt*(sim?4.5:6.5));P.w.x+=(wx-P.w.x)*k1;P.w.y+=(wy-P.w.y)*Math.min(1,dt*4);P.w.z+=(wz-P.w.z)*Math.min(1,dt*(sim?4:5.5));
   P.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(P.w.x*dt,P.w.y*dt,-P.w.z*dt,'XYZ'))).normalize();
   P.pos.addScaledVector(P.vel,dt);P.v=P.vel.length()}
-function fly(dt){if(G.ap)G.ap(dt);
+function fly(dt){if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
   const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft')+EX.x,-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp')+EX.y)*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
-  G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
+  {const rz=clamp(k('d','a')+EX.rz,-1,1);P.rz=(P.rz||0)+(rz-(P.rz||0))*Math.min(1,dt*5)}G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
   if(P.st==='air'){const gl=P.gl??1,sim=opt.fm==='sim',lim=sim?6.2:7.2;P.gs=clamp((P.gs||0)+(gl>lim?(gl-lim)*(sim?.08:.06):gl<lim-1.5?-.28:-.08)*dt,0,1.05);P.rs=clamp((P.rs||0)+(gl<-2?(-2-gl)*.3:-.35)*dt,0,1);
     if(P.gs>=1&&!(P.gloc>0)){P.gloc=sim?7:4.5;radio('Bewusstlos durch G-Last (G-LOC)!',6);noise(.3,300,.6)}if(P.gloc>0){P.gloc-=dt;sx=0;sy=0;if(P.gloc<=0){P.gs=.55;radio('Du kommst wieder zu dir.',4)}}}else{P.gs=P.rs=0;P.gloc=0}
   G.ejH=(keys.e||I.ej||EX.ej)&&!surv&&!(P.gloc>0)&&(P.st==='air'||P.st==='cat')?(G.ejH||0)+dt:0;if(G.ejH>=.6)eject();if(surv)survUp(dt,sx,sy);
@@ -71,7 +70,7 @@ function fly(dt){if(G.ap)G.ap(dt);
     {const bh=bridgeHit(P.pos);if(bh)return crash('Du bist mit der '+bh+' kollidiert.');const bb=buildingHit(P.pos);if(bb)return crash('Du bist in ein Gebäude geflogen.')}
     for(const b of boats){const l=b.o.worldToLocal(P.pos.clone());if(Math.abs(l.x)<b.B&&Math.abs(l.z)<b.L/2&&l.y<b.h)return crash('Du bist mit einem Schiff kollidiert.')}
     if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+3)return crash('Du bist gegen eine Insel geflogen.');
-    smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');if(P.pos.y<350&&P.vel&&P.vel.y<-35&&!P.gear)warn('Pull up, pull up');
+    smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');gpwsUp(dt);
     /* Kanone */
     P.cd-=dt;if((I.gun||keys[' ']||EX.gun)&&P.cd<=0&&P.gun>0){P.cd=.07;P.gun-=2;LG2('shots');const q=P.q.clone();q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rnd(-.003,.003),rnd(-.003,.003),0)));bullet(P.pos.clone().addScaledVector(f,14),q,P.v,true);noise(.16,1800,.09);$('b-gun').textContent=`Kanone ${P.gun}`}
     /* Aufschaltung */
