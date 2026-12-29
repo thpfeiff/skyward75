@@ -63,7 +63,7 @@ function treeView(){
   m.count=h;mid.count=l;m.visible=h>0;mid.visible=l>0;
   for(const item of [m,mid])if(item.count){
    for(const at of [item.instanceMatrix,item.instanceColor]){
-    at.updateRange.offset=0;at.updateRange.count=item.count*at.itemSize;at.needsUpdate=true;
+    if(at.addUpdateRange){at.clearUpdateRanges();at.addUpdateRange(0,item.count*at.itemSize)}else{at.updateRange.offset=0;at.updateRange.count=item.count*at.itemSize}at.needsUpdate=true;
    }
   }
  }
@@ -317,11 +317,11 @@ function tuneScene(){airUp();
  }else fastSea.visible=false;
 }
 
-let composer=null,fxaaP=null;
-function buildPost(){const q=GQ();if(composer){for(const pass of composer.passes||[]){if(pass.dispose)pass.dispose();else if(pass.material)pass.material.dispose()}composer.renderTarget1.dispose();composer.renderTarget2.dispose()}composer=null;fxaaP=null;if(!q.post)return;
+let composer=null,fxaaP=null,tmP=null;
+function buildPost(){const q=GQ();if(composer){for(const pass of composer.passes||[]){if(pass.dispose)pass.dispose();else if(pass.material)pass.material.dispose()}composer.renderTarget1.dispose();composer.renderTarget2.dispose()}composer=null;fxaaP=null;tmP=null;if(!q.post)return;
   const gl2=R.capabilities.isWebGL2;if(gl2&&!R.getContext().getExtension('EXT_color_buffer_float'))return;const pr=R.getPixelRatio(),w=Math.max(1,Math.floor(W*pr)),h=Math.max(1,Math.floor(Hh*pr)),ms=gl2&&q.msaa&&T.WebGLMultisampleRenderTarget;
   const rt=ms?new T.WebGLMultisampleRenderTarget(w,h,{type:T.HalfFloatType}):new T.WebGLRenderTarget(w,h,{type:gl2?T.HalfFloatType:T.UnsignedByteType});if(ms)rt.samples=Math.min(4,R.capabilities.maxSamples||4,q.msaa);
-  composer=new T.EffectComposer(R,rt);composer.setPixelRatio(pr);composer.setSize(W,Hh);composer.addPass(new T.RenderPass(S,cam));
+  composer=new T.EffectComposer(R,rt);composer.setPixelRatio(pr);composer.setSize(W,Hh);composer.addPass(new T.RenderPass(S,cam));if(T.ToneMapR128Shader){tmP=new T.ShaderPass(T.ToneMapR128Shader);composer.addPass(tmP)}
   if(q.bloom)composer.addPass(new T.UnrealBloomPass(new T.Vector2(W,Hh),q.bloom,.5,.9));
   composer.addPass(new T.ShaderPass(T.GammaCorrectionShader));
   if(!ms){fxaaP=new T.ShaderPass(T.FXAAShader);fxaaP.uniforms.resolution.value.set(1/w,1/h);composer.addPass(fxaaP)}}
@@ -329,7 +329,7 @@ function onResizePost(){if(!composer)return;const pr=R.getPixelRatio();composer.
 function applyGQ(){const q=GQ();opt.hq=GQI()>=3;leanMode=opt.gq==='niedrig';R.shadowMap.enabled=!!q.sh;window.GQPR=q.pr;window.GQFAR=q.far;window.GQI_=GQI();sun.shadow.mapSize.set(q.smap,q.smap);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   const r=q.shadowR||160;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=q.shadowR?2:1;
   size();buildPost();if(typeof treeLOD==='function')treeLOD()}
-function renderMain(){if(composer)composer.render();else R.render(S,cam)}
+function renderMain(){if(composer){if(tmP)tmP.uniforms.exposure.value=R.toneMappingExposure;composer.render()}else R.render(S,cam)}
 const FPS={a:1/60,t:0,v:0};
 function fpsHud(){if(opt.fps===false||G.mode==='menu')return;
  const s=FPS.v?Math.round(FPS.v)+' FPS':'… FPS';

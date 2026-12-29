@@ -99,3 +99,6 @@ Einmalig einzurichten auf GitHub: Repository auf öffentlich stellen, unter Sett
 
 ### Raketenkamera
 Nach dem Abschuss einer eigenen Rakete zeigt ein kleines Fenster oben rechts den Flug der Rakete bis zum Ziel – mit **TREFFER** oder **VERFEHLT** am Ende. Abschaltbar in den Einstellungen, Antippen schließt das Fenster.
+
+### Grafikbibliothek
+Three.js 0.188.0 (MIT-Lizenz), lokal eingebunden unter `js/vendor/three188/`. Zur Sicherheit startet `…/index.html?three=128` die frühere Fassung r128.

@@ -30,6 +30,8 @@ function pipRender(){if(!PIP.on)return;const el=$('pip'),cw=R.domElement.clientW
   pre();R.autoClear=false;R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);R.clear(true,true,false);R.render(S,PIP.cam);R.setScissorTest(false);R.setViewport(0,0,cw,ch);R.autoClear=ac;post();return}
  /* Stufen mit Nachbearbeitung: eigene kleine Bildfläche wie die Hauptbildfläche, nur jedes 2. Bild neu */
  const pr=R.getPixelRatio(),tw=Math.min(480,Math.round(w*pr*.8)),th=Math.round(tw*.75);
- if(!PIP.rt||PIP.w!==tw){if(PIP.rt)PIP.rt.dispose();PIP.rt=new T.WebGLRenderTarget(tw,th,{type:R.capabilities.isWebGL2?T.HalfFloatType:T.UnsignedByteType});PIP.w=tw;PIP.h=th;const mm=pipQuad.m.material;mm.map=PIP.rt.texture;mm.toneMapped=false;mm.needsUpdate=true}
+ if(!PIP.rt||PIP.w!==tw){if(PIP.rt)PIP.rt.dispose();PIP.rt=new T.WebGLRenderTarget(tw,th,{type:R.capabilities.isWebGL2?T.HalfFloatType:T.UnsignedByteType});PIP.w=tw;PIP.h=th;if(T.ToneMapSRGBShader&&!pipQuad.tm){pipQuad.tm=new T.ShaderMaterial({...T.ToneMapSRGBShader,uniforms:T.UniformsUtils.clone(T.ToneMapSRGBShader.uniforms),depthTest:false,depthWrite:false,toneMapped:false});pipQuad.m.material=pipQuad.tm}
+  const mm=pipQuad.m.material;if(mm.uniforms)mm.uniforms.tDiffuse.value=PIP.rt.texture;else{mm.map=PIP.rt.texture;mm.toneMapped=false}mm.needsUpdate=true}
+ if(pipQuad.tm)pipQuad.tm.uniforms.exposure.value=R.toneMappingExposure;
  if(PIP.k%2===0||PIP.res&&PIP.hold>2.4){pre();R.setRenderTarget(PIP.rt);R.clear();R.render(S,PIP.cam);R.setRenderTarget(null);post()}
  R.autoClear=false;R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);R.render(pipQuad.s,pipQuad.c);R.setScissorTest(false);R.setViewport(0,0,cw,ch);R.autoClear=ac}

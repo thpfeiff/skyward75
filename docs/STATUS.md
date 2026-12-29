@@ -293,3 +293,25 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 
   - Die FPS auf echten Geräten sind **nicht gemessen**.
 - Simulierter Test: Treffer und Fehlschuss jeweils in den Stufen Mobil Lite, Mobil, Mittel, Hoch und Ultra. Es gab keine Shaderfehler und keinen Kontextverlust, und alle Einsätze laufen wie zuvor.
+
+## Schritt 3: Three.js 0.188.0 (statt r128)
+
+- Neue Grafikbibliothek: Three.js **0.188.0** (aktuelle stabile Version, fest eingetragen in `tools/three188/package.json`).
+  - Daraus wird mit esbuild ein einziges Skript gebaut: `js/vendor/three188/three-bundle.js`. Es enthält Three.js und die Nachbearbeitung (EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, FXAA).
+  - Neu bauen: im Ordner `tools/three188` `npm ci && sh bauen.sh` ausführen.
+- **Abweichung von der Vorgabe „über CDN laden“:** Die Bibliothek liegt als Kopie im Projekt. Die Version ist trotzdem fest.
+  - Grund: Die installierte App muss offline starten, die Einzeldatei SKYWARD75.html braucht alles eingebettet, und das Spiel läuft ohne ES-Module als ein Skript.
+  - Ein CDN-Abruf würde beim ersten Start offline scheitern.
+- **Kompatibilitätsschicht** (`tools/three188/entry.js`), damit das Bild wie mit r128 aussieht:
+  - Die Farbverwaltung ist aus, die alte Lichtberechnung ist nachgebildet (Lichtstärken ×π, alte Entfernungsabschwächung, keine zusätzliche Himmelsspiegelung), und Punkt- und Spotlichter haben wieder die Abschwächung 1.
+  - Die alten Schreibweisen `encoding` und `outputEncoding` werden weiter angenommen.
+  - Die alten Namen `PCFSoftShadowMap` und `WebGLMultisampleRenderTarget` werden auf die neuen Fassungen umgeleitet.
+  - In den Stufen mit Nachbearbeitung (Hoch, Ultra, Foto) holt ein eigener Durchgang die ACES-Tonabbildung nach. r188 wendet sie dort nicht mehr an; ohne diesen Durchgang war das Bild deutlich überstrahlt.
+- Himmel (`Sky.js`) und Wasser (`Water.js`) bleiben in der r128-Fassung, weil das Spiel ihre Shader erweitert. Angepasst wurden nur zwei Kleinigkeiten (siehe `js/vendor/three188/legacy/README.txt`).
+- Spielcode: Nur eine Stelle musste geändert werden, die Bäume-Instanzen (`updateRange` → `addUpdateRange`).
+- **Rückfall:** Mit `?three=128` hinter der Adresse startet die alte Fassung r128. Sie ist weiter im Projekt und in der Offline-App enthalten.
+- Prüfung (simuliert, SwiftShader):
+  - Gleiche Szenen mit beiden Fassungen verglichen: Deck, Bucht, Cockpit, Nacht, in den Stufen Mobil, Hoch und Ultra. Das Bild ist praktisch gleich; Cockpitwände sind minimal heller (Lichtberechnung jetzt pro Pixel statt pro Eckpunkt).
+  - Die Zeichenaufrufe sind gleich, z. B. Mobil-Deck 155/155 und Ultra-Deck 474/477.
+  - Bildzeiten in SwiftShader schwanken zu stark für eine Aussage. **Echte FPS sind nicht gemessen.**
+  - Es gab keine Fehler und keine Warnungen in der Konsole. Alle Einsätze, die Landetests, die Raketenkamera und die Einzeldatei laufen.

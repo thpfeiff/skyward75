@@ -25,9 +25,9 @@ def font(m):
 css = re.sub(r'url\(\.\./assets/fonts/([^)]+)\)', font, css)
 html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>' + css + '</style>')
 html = html.replace('<script src="js/boot.js"></script>', '')
-credits = rd('js/vendor/three/LICENSE') + '\n\n' + rd('assets/fonts/OFL-Saira.txt')
+credits = rd('js/vendor/three188/LICENSE') + '\n\n' + rd('assets/fonts/OFL-Saira.txt')
 mp3 = base64.b64encode(open(os.path.join(P, 'assets/sounds/blue-water-seven.mp3'), 'rb').read()).decode()
-vend = '\n;\n'.join(rd('js/vendor/three/' + f) for f in vendor) + '\n;\n'
+vend = '\n;\n'.join(rd('js/vendor/' + f) for f in vendor) + '\n;\n'
 data = {'coast': json.loads(rd('data/coast.json'))}
 shaders = {k: rd(v) for k, v in shf.items()}
 maps = 'window.DATA=' + json.dumps(data, ensure_ascii=False) + ';window.SHADERS=' + json.dumps(shaders) + ';\n' + rd('js/skymaps.js')
