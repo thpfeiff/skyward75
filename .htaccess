@@ -1,0 +1,11 @@
+# SKYWARD 75 – optionale Apache-Einstellungen
+AddType application/json .json
+AddType text/plain .glsl
+AddType font/woff2 .woff2
+AddType audio/mpeg .mp3
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType audio/mpeg "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 day"
+</IfModule>

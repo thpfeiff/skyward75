@@ -1,0 +1,1 @@
+Hier können später glTF/GLB-Modelle liegen. Der glTF-Lader ist eingebunden (js/vendor/three/examples/GLTFLoader.js), das Austauschen der eingebauten Modelle gegen Dateien ist aber noch nicht umgesetzt (siehe docs/STATUS.md).

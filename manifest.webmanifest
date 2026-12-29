@@ -1,0 +1,20 @@
+{
+  "name": "SKYWARD 75 – Pacific Interceptor",
+  "short_name": "SKYWARD 75",
+  "description": "One Carrier. One Mission. Millions to Protect. Flugsimulator über der Bucht von San Francisco.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0a1c34",
+  "theme_color": "#0a1c34",
+  "lang": "de",
+  "categories": ["games"],
+  "icons": [
+    {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

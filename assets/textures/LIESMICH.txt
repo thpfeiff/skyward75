@@ -1,0 +1,1 @@
+Hier können später eigene oder lizenzierte Texturen liegen (z. B. CC0 von ambientCG oder Poly Haven). Derzeit erzeugt das Spiel alle Texturen zur Laufzeit; dieser Ordner wird noch nicht gelesen.

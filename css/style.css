@@ -1,0 +1,123 @@
+@font-face{font-family:'Saira';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/saira-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira';font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/saira-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Extra Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/saira-extra-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Extra Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(../assets/fonts/saira-extra-condensed-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--ink:#0c2830;--paper:#fff1de;--sig:#ff5a36;--sea:#1d6670;--hud:#d8ffd0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:16px/1.45 Saira,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2{font-family:"Saira Extra Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:.95;margin:0}
+button{font:600 15px/1.1 Saira,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#menu{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;justify-content:space-between;gap:30vh}
+#menu header{padding:22px 20px 0;text-shadow:0 2px 14px #0c283088}
+#menu h1{font-size:clamp(54px,14vw,128px);letter-spacing:-.01em;line-height:.9}
+#menu header .sub{font:800 clamp(22px,5.4vw,44px)/1 "Saira Extra Condensed","Arial Narrow",sans-serif;letter-spacing:.14em;margin:4px 0 0;max-width:none;color:var(--sig)}
+#menu header .tag{font-style:italic;font-weight:600;margin:8px 0 14px;max-width:none}
+#menu header p{margin:6px 0 0;max-width:34ch;font-size:17px}
+#sheet{background:var(--ink);padding:18px 20px 26px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;max-width:1240px;margin:0 auto}
+#list button{touch-action:pan-y;text-align:left;background:var(--sea);padding:13px 16px;min-height:74px;border-radius:4px;font-weight:400}
+#list button.next{background:var(--sig);color:#250a02}#list button:disabled{opacity:.42}.sec{grid-column:1/-1;font-size:24px;margin:12px 0 0}#rank{max-width:1240px;margin:0 auto 10px;font-weight:600}
+#list b{display:block;font:800 25px/1 "Saira Extra Condensed","Arial Narrow",sans-serif;margin-bottom:4px}
+#opts{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:12px auto 0}
+#o-file{display:inline-flex;align-items:center;cursor:pointer;border:1.5px solid #fff1de66;border-radius:4px;min-height:44px;padding:8px 14px;font-weight:600;font-size:15px}#o-own{max-width:1240px;margin:8px auto 0;font-size:14px;opacity:.85}
+#opts button{background:none;border:1.5px solid #fff1de66;border-radius:4px;min-height:44px;padding:8px 14px}
+#keys{max-width:1240px;margin:14px auto 0;font-size:14px;opacity:.85}
+#ui button{background:#0c2830b8;border:1.5px solid #fff1de73;border-radius:6px}
+#ui button.on{background:var(--paper);color:var(--ink)}
+#stick{position:fixed;left:14px;bottom:16px;width:142px;height:142px;border-radius:50%;background:#0c283080;border:2px solid #fff1de73;touch-action:none}
+#zone{position:fixed;left:0;bottom:0;width:50vw;height:58vh;touch-action:none}#stick.fl{transition:none}
+#knob{position:absolute;left:41px;top:41px;width:56px;height:56px;border-radius:50%;background:var(--paper);pointer-events:none}
+#fire{position:fixed;right:14px;bottom:16px;width:168px;height:142px}
+#fire button{position:absolute}
+#b-gun{right:0;bottom:0;width:92px;height:92px;border-radius:50%!important;background:var(--sig)!important;color:#250a02;border:0!important}
+#b-msl{left:0;bottom:0;width:68px;height:68px;border-radius:50%!important;font-size:13px!important}
+#b-flr{left:0;top:0;width:68px;height:62px;font-size:13px!important}
+#b-cat{right:0;bottom:0;width:168px;height:92px;background:var(--sig)!important;color:#250a02;font-size:20px!important}
+#row{position:fixed;left:14px;right:14px;bottom:172px;display:flex;gap:6px}
+#row button{flex:1;height:44px;font-size:12px;padding:0 1px;min-width:0}
+#row button.on{background:var(--sig);color:#250a02}
+@media (orientation:landscape) and (max-width:920px){#row{display:grid;grid-template-columns:repeat(3,1fr);bottom:6px;gap:4px}#row button{height:30px}#b-jump{bottom:80px!important}}
+#b-ej{position:fixed;right:14px;top:112px;height:40px;padding:0 12px;font-size:13px;background:#7a1f16!important;color:#fff;border:2px solid #ffb08f;overflow:hidden}#b-ej i{position:absolute;left:0;bottom:0;height:4px;width:0;background:#ffd66b}
+.ckl{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #fff1de66;border-radius:4px;min-height:44px;padding:4px 12px;font-weight:600;font-size:15px}.ckl input{width:110px}
+#thr{position:fixed;right:14px;bottom:230px;width:46px;height:170px;background:#0c283099;border:2px solid #fff1de73;border-radius:6px;touch-action:none;overflow:hidden}
+#thr i{position:absolute;left:0;right:0;bottom:0;background:var(--sig)}
+#thr span{position:absolute;inset:6px 0 auto;text-align:center;font-size:13px;font-weight:600}
+#top{position:fixed;top:10px;left:14px;right:112px;display:flex;gap:10px;align-items:flex-start}
+#b-pause,#b-mus{flex:none;width:44px;height:44px;font-size:20px!important}#b-mus.off{opacity:.45;text-decoration:line-through}#m-c{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:13px;font-style:italic;color:#bfe8ff}#m-r{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#msg.ap #m-c{display:none}
+#msg{font-size:15px;line-height:1.3;text-shadow:0 1px 3px #000c,0 0 10px #0009}
+#msg b{display:block;font:800 21px/1.05 "Saira Extra Condensed","Arial Narrow",sans-serif}
+#b-jump{position:fixed;left:14px;bottom:226px;padding:0 14px;height:46px;background:var(--paper)!important;color:var(--ink)}
+@media(orientation:landscape){
+ #row{left:170px;right:256px;bottom:14px;max-width:520px;margin:0 auto}
+ #thr{right:196px;bottom:16px;height:142px}
+ #b-jump{left:50%;transform:translateX(-50%);bottom:68px}
+}
+#panel{position:fixed;inset:0;background:#0c2830f2;overflow-y:auto;display:grid;place-content:center;padding:24px;gap:14px}
+#panel h2{font-size:56px}#panel p{margin:0;max-width:38ch;white-space:pre-line}
+#panel div{display:flex;flex-wrap:wrap;gap:10px}
+#panel button{min-height:50px;padding:0 20px;background:var(--sea);border-radius:4px}
+#panel button:first-child{background:var(--sig);color:#250a02}
+#quickGq,#mapButton,#tourButton{margin:14px 6px 0 0;padding:11px 15px;box-shadow:0 2px 6px #03161d22;border:1px solid #fff3;border-radius:5px;background:#082a32ed;color:#fff4e0;font-size:14px}
+#mapButton:hover,#tourButton:hover,#mapDialog button:hover{filter:brightness(1.2)}
+#mapAttribution{padding:10px 24px;font-size:12px;background:#0c2830;color:#e3e7d9}
+#mapAttribution a{color:inherit;text-underline-offset:2px}
+#mapDialog{background:#0b2831;color:var(--paper);width:min(92vw,550px);padding:clamp(16px,4vw,25px);max-height:90dvh;overflow:auto;touch-action:pan-y;border:1px solid #3a5b63;border-radius:10px;box-shadow:0 22px 65px #0013187a;font-size:15px;line-height:1.52}
+#mapDialog::backdrop{background:#021821ce}
+#mapDialog h2{font-size:44px;margin:12px 0}
+#mapDialog p{margin:12px 0}
+#mapDialog button{font-size:14px;background:#1a555f;padding:12px;border-radius:4px;touch-action:manipulation}
+#mapDialog button:disabled{opacity:.55}
+#mapDialog .geoTop{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:1.4px;color:#a8d7d5}
+#mapDialog .geoTop button,#mapDialog #mapClear{padding:8px;color:#c5d9d8;background:none;font-size:13px}
+#mapDialog .mapRows{border-left:3px solid #fe6a45;background:#143a43;padding:9px 13px;font-size:14px;display:grid;gap:4px}
+#mapDialog .geoActions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+#mapDialog #mapLoad,#mapDialog #mapApply{background:#ff714a;color:#271008}
+#mapDialog .geoSource{font-size:13px;color:#bdd2d5}
+#mapInfo{font-size:14px;color:#ffe1bf}
+#mapDots{display:inline-block;width:9px;height:9px;background:#ff714a;border-radius:50%;margin-right:8px}
+#bootmsg{background:#092932f5;padding:26px 34px;border-radius:10px;border:1px solid #ffffff24;line-height:1.6;box-shadow:0 30px 60px #03161d30;width:max-content}
+#bootmsg strong{display:block;font:800 36px 'Saira Extra Condensed',sans-serif;letter-spacing:1px}
+#bootmsg small{font-weight:400;color:#bedadd;display:block;margin-top:8px}
+#bootmsg button{display:block;padding:12px 18px;margin:16px auto 0;border-radius:5px;background:#ff714a;color:#271008}
+body.loading #menu{visibility:hidden}
+body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
+
+#tourButton{color:#230c07;background:#ff7955;border-color:#ff8c60;font-weight:600}
+#tourBar{position:fixed;left:50%;bottom:max(15px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#051f2beb;border:1px solid #fff3;backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;max-width:96vw;padding:12px 16px;border-radius:10px;box-shadow:0 6px 24px #081e2666}
+#tourBar>div{min-width:min(222px,40vw)}
+#tourBar small,#tourBar b{display:block}
+#tourBar small{color:#f99a77;letter-spacing:1.9px;font:600 11px Saira,sans-serif}
+#tourBar b{font:800 clamp(20px,5vw,29px)/1.1 'Saira Extra Condensed',sans-serif}
+#tourBar button{background:#1b555f;color:var(--paper);height:42px;width:42px;border-radius:5px;font:400 27px/1 Saira,sans-serif}
+#tourBar button:hover{background:#286b73}
+#tourBar #tourQuit{font:600 14px/1 Saira,sans-serif;width:auto;padding:0 14px;margin-left:6px;white-space:nowrap;background:#ff7955;color:#250a02}
+@media(max-width:530px){#tourBar{gap:4px;padding:8px;width:96vw}#tourBar>div{min-width:0;flex:1}#tourBar button{width:37px}#tourBar #tourQuit{padding:0 8px;margin-left:1px}}
+
+#quickGq{background:#123d47ed;color:#ffdbad}
+@media (orientation:landscape) and (max-height:520px){
+ #menu header{padding:10px 18px 0}
+ #menu h1{font-size:clamp(50px,14vh,68px)}
+ #menu header .sub{font-size:22px}
+ #menu header .tag{font-size:13px;margin:6px 0}
+ #menu header p:last-of-type{display:none}
+ #menu{gap:31vh}
+ #mapButton,#quickGq,#tourButton{padding:9px 11px;margin-top:6px;font-size:13px}
+ #sheet{padding-top:10px}
+ #rank{margin-bottom:3px}
+ #list .sec{margin:4px 0}
+ #list{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+ #panel button{min-height:44px}
+ #panel h2{font-size:38px}
+ #panel p{font-size:14px}
+ #panel{gap:8px;display:flex;flex-direction:column;justify-content:safe center;align-items:center;touch-action:pan-y;padding:16px}
+ #panel h2,#panel p,#panel div{width:min(72ch,95vw);max-width:560px;flex-shrink:0}
+ #top{right:110px}
+ #m-t{max-width:32%}
+ #m-r,#m-c{font-size:12px}
+ #tourBar{backdrop-filter:none}
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="referrer" content="no-referrer">
+<title>SKYWARD 75 · Mobil</title>
+<meta name="description" content="Spielbarer 3D-Flugsimulator im Browser mit einer F/A-18: Trägerstart, Abfangen, Rettungsabwurf und Trägerlandung in der Bucht von San Francisco: SKYWARD 75 – Pacific Interceptor. Flugphysik mit sechs Freiheitsgraden, Cockpit mit echten Instrumenten, Schleudersitz, Fallschirm und Pilotenrettung. Sechs Einsätze, Steuerung per Touch oder Tastatur. Realistische Darstellung mit Himmelsstreuung, spiegelndem Meer, Schatten und Wolken; Grafik-Schalter für schwächere Handys.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a1c34"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/png" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<script>/* Installierbare App: Service Worker nur über https (GitHub Pages), nicht bei Doppelklick auf die Datei */if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading">
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+
+<main id="menu">
+  <header><h1>SKYWARD 75</h1><p class="sub">PACIFIC INTERCEPTOR</p><p class="tag">One Carrier. One Mission. Millions to Protect.</p><p>Du fliegst eine F/A-18 von der USS Harry S. Truman (CVN 75). Starten, Auftrag erfüllen, heil wieder landen.</p><button id="tourButton">Bucht ansehen</button><button id="mapButton">Kartendaten</button><button id="quickGq">Mobil Lite wählen</button></header>
+  <section id="sheet"><p id="rank"></p>
+    <div id="list"></div>
+    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
+    <p id="o-own" hidden></p>
+    <p id="keys">Tastatur: Pfeile steuern, R/F Schub, N Musik, Enter Katapult, Leertaste Kanone, M Rakete oder Abwurf, C Täuschkörper, G Fahrwerk, T Ziel, V Sicht, P Pause.</p>
+  <div id="mapAttribution" hidden><span id="mapOSM" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · Grundrisse unter „Kartendaten“ erhältlich. </span><span id="mapDEM" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles</a> · Mapzen / Tilezen · AWS Open Data. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.</span></div></section>
+</main>
+
+<div id="ui" hidden>
+  <div id="top"><button id="b-pause" aria-label="Pause">II</button><button id="b-mus" aria-label="Musik an oder aus">♪</button><div id="msg" aria-live="polite"><b id="m-t"></b><span id="m-r"></span><span id="m-c"></span></div></div>
+  <div id="zone"></div><button id="b-jump" hidden>Zum Landeanflug</button>
+  <div id="thr" role="slider" aria-label="Schub" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="thr-f"></i><span id="thr-t"></span></div>
+  <div id="row"><button id="b-gear">Fahrwerk</button><button id="b-flap">Klappen</button><button id="b-hook">Haken</button><button id="b-brk">Bremse</button><button id="b-tgt">Ziel</button><button id="b-view">Sicht</button></div>
+  <button id="b-ej" aria-label="Schleudersitz: gedrückt halten">Aussteigen<i></i></button>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="fire"><button id="b-flr">Täusch</button><button id="b-msl">Rakete</button><button id="b-gun">Kanone</button><button id="b-cat">Katapult</button></div>
+</div>
+<div id="panel" hidden><h2 id="p-h"></h2><p id="p-t"></p><div><button id="p-a"></button><button id="p-b">Zur Einsatzliste</button></div></div>
+<div id="bootmsg" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff1de;font:600 16px Saira,sans-serif;z-index:99;text-align:center;max-width:80vw"><strong>SKYWARD 75 · MOBIL</strong><span id="loadStory">Flugdeck vorbereiten …</span><small id="loadNote">Bitte kurz warten. Die Landschaft entsteht direkt auf deinem Gerät.</small></div>
+<nav id="tourBar" hidden aria-label="Rundblick">
+ <div><small id="tourNumber"></small><b id="tourPlace" aria-live="polite"></b></div>
+ <button id="tourPrev" aria-label="Zurück">‹</button><button id="tourNext" aria-label="Weiter">›</button>
+ <button id="tourQuit">Zum Menü</button></nav>
+<dialog id="mapDialog" aria-labelledby="mapHead">
+ <div class="geoTop"><b>SKYWARD 75 &nbsp; / &nbsp; SAN FRANCISCO</b><button id="mapClose" aria-label="Zurück zum Spielmenü">Schließen</button></div>
+ <h2 id="mapHead">Kartendaten</h2>
+ <p>Du kannst sofort mit der eingebauten Landschaft fliegen. Optional kannst du hier Geländehöhen der Bucht und Gebäudegrundrisse für einen Teil der Innenstadt ergänzen. Manche Gebäudehöhen sind geschätzt.</p>
+ <div class="mapRows"><b id="statusA"></b><b id="statusB"></b></div>
+ <p class="geoSource">„Daten laden“ fragt einmalig die Karten für San Francisco bei AWS Terrain Tiles und OpenStreetMap über Overpass ab. Die Dienste sehen dabei deine IP-Adresse. Das Spiel übermittelt weder deinen Standort noch dein Flugbuch. Die Daten bleiben im Browser, bis du sie löschst oder den Speicher leerst.</p>
+ <div id="mapNote"><i id="mapDots" hidden></i><span id="mapInfo" role="status">Die Abfrage kann einige Minuten dauern. Bei einem Ausfall kannst du mit der Basiskarte weiterspielen.</span></div>
+ <div class="geoActions"><button id="mapApply" hidden>Karte anwenden</button><button id="mapLoad">Daten laden</button><button id="mapZip" hidden>Karten-ZIP speichern</button><button id="mapClear" hidden>Daten entfernen</button></div>
+ <div class="geoSource">Die ZIP ist für dein Projekt in Claude gedacht. Deine ursprüngliche Projektdatei bleibt unverändert.</div>
+</dialog>
+<script src="js/boot.js"></script>
+</body>
+</html>

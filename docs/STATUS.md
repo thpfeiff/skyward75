@@ -1,0 +1,238 @@
+# Statusbericht – Grafik-Überarbeitung, Stufe 1
+
+Stand: 28.12.2026. Grundlage: Anforderungsliste „fotorealistische Darstellung“ (14 Punkte).
+Gesichert vor Beginn: `backup/skyward75_v1_singlefile.html` (letzte Einzeldatei-Version).
+
+**Wichtige Rahmenbedingung:** Aus der Arbeitsumgebung waren nur GitHub und npm erreichbar. Poly Haven, ambientCG,
+OpenStreetMap/Overpass, OpenTopography und die AWS-Höhenkacheln waren gesperrt. Deshalb enthält das Projekt noch keine
+heruntergeladenen Fotos, Texturen, glTF-Modelle oder echten Geodaten. Für Geodaten liegen Import-Werkzeuge bei (`tools/`),
+die auf deinem Rechner laufen. Das Spiel nutzt ihre Ergebnisse automatisch.
+
+## Ursachen der künstlichen Wirkung (Analyse der alten Engine)
+1. Wasser war eine flache Ebene aus zwei Dreiecken mit aufgemalten Wellen und 30 % Grundspiegelung (echtes Wasser hat etwa 2 %).
+2. Gelände nur mit Eckpunktfarben im 100-m-Raster: große einfarbige Flächen.
+3. Bäume als Kegel und Ikosaeder.
+4. Gebäude als Quader mit flachen Fassadenbildern, ohne Relief und ohne Unterschied zwischen Glas und Wand.
+5. Keine Nachbearbeitung, keine Wolkenschatten, kein Niederschlag.
+6. Alle Modelle bestehen aus wenigen, flach schattierten Flächen und sind aus Code gebaut.
+
+## Bereiche
+
+| Nr. | Bereich | Vollständig umgesetzt | Teilweise | Noch offen | Technisch eingeschränkt |
+|---|---|---|---|---|---|
+| 1 | Grafik-Engine | WebGL 2 (automatisch, mit WebGL-1-Rückfall), PBR-Materialien, ACES-Tonwertabbildung, weiche Schatten, Bloom (dezent, ab „Hoch“), Kantenglättung (FXAA bzw. Multisample-Puffer 4×/8× ab „Ultra“), Umgebungslicht aus dem Himmel (HDR-Zwischenpuffer), Instanzen für Bäume und Gebäude, Detailstufen per Entfernung | Normalen- und Rauheitskarten nur für Fassaden (aus den Fassadenbildern berechnet) | Fototexturen | **SSAO:** Die Engine braucht einen logarithmischen Tiefenpuffer (Sichtweite 90 km), den die mitgelieferten SSAO-Verfahren nicht lesen können. Nicht umgesetzt. WebGPU nicht umgesetzt. |
+| 2 | Echte 3D-Modelle (glTF) | glTF-Lader eingebunden, Ordner `assets/models/` angelegt | – | Austausch der eingebauten Modelle gegen glTF-Dateien | Lizenzierte Modelle waren aus der Arbeitsumgebung nicht abrufbar |
+| 3 | Gebäude | – | Fassaden mit vertieften Fenstern, spiegelndem Glas und rauen Wänden; nachts beleuchtet (bestehend) | Modellierte Rahmen, Balkone, Eingänge, Dachaufbauten, Regenrinnen | Grundrisse sind ohne OSM-Daten erzeugt |
+| 4 | Originalgetreues San Francisco | Wahrzeichen aus der Vorversion (Golden Gate, Bay Bridge, Alcatraz, Salesforce, Transamerica, Coit Tower, Ferry Building, Oracle Park, Pier 39, Lombard Street, Twin Peaks, SFO u. a.) | Küstenlinien nachgezeichnet (100–300 m genau). **Anbindung echter Daten fertig:** Höhenmodell und OSM-Gebäude werden automatisch genutzt, mit Testdaten geprüft. | Straßenverläufe aus OSM | Echte Daten konnten hier nicht geladen werden; die Werkzeuge in `tools/` sind ungetestet gegen die echten Dienste |
+| 5 | Straßenverkehr | – | Verkehr auf den Brücken (bestehend) | Fahrzeugtypen, Räder, Lichter, Ampeln, Straßenverkehr in der Stadt, parkende Autos | Ohne OSM-Straßendaten keine echten Straßenverläufe |
+| 6 | Flugzeuge | Bewegliche Ruder, animiertes Fahrwerk, Positionslichter, Nachbrenner, Kondensation an den Tragflächen bei hoher G-Last und feuchter Luft (neu), Pilot mit Helm, Visier, Sauerstoffmaske und Schlauch (neu) | Rumpfform und Haube aus vereinfachten Querschnitten | Blechstöße, Nieten, Beschriftungen, Fahrwerksfederung | Hitzeflimmern bräuchte einen eigenen Verzerrungsdurchlauf, nicht umgesetzt |
+| 7 | Schiffe und Boote | Bugwelle, Kielwasser, Lichter (bestehend) | Modelle vereinfacht | Einzelne Container, Balkone, Takelage im Detail; Bewegung mit den neuen Wellen | – |
+| 8 | USS Harry S. Truman | Silhouette, Insel, drehende Radare, Fangseile, Katapulte, Aufzüge, geparkte Flugzeuge, Deckpersonal in Funktionsfarben, Nachtbeleuchtung (Vorversionen) | – | Reifenspuren, Geländer, Leitern, Türen, Heckströmung im Detail, animiertes Personal | – |
+| 9 | Personen | – | Pilot, Retter und Besatzung aus einfachen Formen mit beweglichen Armen und Beinen | Anatomische Modelle mit Skelettanimation, Gesichter, Fußgänger | Lizenzierte Figuren mit Skelett waren nicht abrufbar |
+| 10 | Wasser | **Gerstner-Wellen** (6 Wellenzüge, windabhängig) auf einem Gitter, das der Kamera folgt; Höhe im Pazifik voll, in der Bucht und im Flachwasser schwächer; Fresnel physikalisch (2 %); Spiegelungen; Tiefenfarben; Schaumkronen auf Wellenkämmen; Brandung; Sonnenglanz; keine sichtbaren Kachelmuster aus der Höhe | – | Unterwasser-Lichtabsorption beim Abtauchen; Bugwellen, die die Oberfläche verformen | Schiffe und Träger schwimmen nicht auf den neuen Wellen mit |
+| 11 | Vegetation | Drei Baumarten (Monterey-Zypresse, Eukalyptus, Küsten-Eiche) mit unregelmäßigen Kronen statt Kegeln, Wind bewegt die Kronen; Gelände mit Busch- und Grasflecken in drei Maßstäben und Fels an steilen Hängen | Sandstrände (bestehend) | Gras als Halme, Sträucher als Einzelobjekte, Felsmodelle | Fels an Steilhängen nur mit WebGL 2 |
+| 12 | Himmel, Wetter, Licht | Wolkenschatten (wandern mit dem Wind über Land, Stadt und Wasser), Regen, Gewitter mit Blitzen und verzögertem Donner, nasse, stärker spiegelnde Oberflächen, Tropfen auf der Haube, Nebelbänke am Golden Gate, Sonnenstand und Mondphasen (bestehend), Wetter wählbar | Wolken sind weiche Bildtafeln, wirken aus der Nähe flach | Volumetrische Wolken | – |
+| 13 | Leistung und Optionen | 5 Stufen: Niedrig, Mittel, Hoch, Ultra, Fotorealistisch; Bildratenanzeige; automatische Auflösungsanpassung; Instanzen; Ausblenden ferner Gebäude; Wellenstärke und Baumanzahl je Stufe; Handys starten auf „Mittel“ | – | Textur-Kompression, Nachladen von Kacheln | 60 Bilder/s konnten hier nur im Software-Renderer gemessen werden (≈55) |
+| 14 | Qualitätssicherung | Getestet: Deck, Cockpit, Außenansicht, Tiefflug, Überflug San Francisco, Golden Gate, Landung mit ILS, ausgestiegener Pilot, Tag, Nacht, Regen, Gewitter. Alle Einsätze und Landungen in allen drei Steuermodi laufen wie vorher. | – | Test auf echten Grafikkarten und Handys | – |
+
+## Nächste Stufen (Vorschlag)
+1. Mit den Werkzeugen in `tools/` echte Gebäude und Höhen laden. Danach kann ich die Fassaden nach Gebäudetyp verfeinern.
+2. Austauschbare glTF-Modelle: Sobald lizenzierte Dateien vorliegen (z. B. von dir hochgeladen), ersetzt ein Lader die eingebauten Modelle.
+3. Fototexturen (CC0) für Gelände, Asphalt und Fassaden, sobald ambientCG oder Poly Haven freigegeben sind oder du die Dateien hochlädst.
+4. Straßenverkehr auf OSM-Straßen mit Fahrzeugtypen und Lichtern.
+5. Schiffe auf den Wellen schwimmen lassen.
+
+# Stufe 2 – Mobil-Optimierung übernommen, Realismus erweitert (29.12.2026)
+
+Grundlage ist deine auf dem Samsung Galaxy Z Flip 7 getestete Datei `SKYWARD75-Mobil.html` (Sicherung: `backup/SKYWARD75-Mobil_referenz.html`).
+Ihr Spielcode wurde vollständig in die Module unter `js/game/` übernommen. Bis auf die Musik-Anpassung (Datei statt eingebettet)
+ist er zeichengenau gleich; das Build-Werkzeug erzeugt daraus wieder eine Einzeldatei im gleichen Aufbau.
+
+## Übernommene Optimierungen (alle aktiv)
+- Grafikstufen **Mobil Lite** und **Mobil** sowie Mittel, Hoch, Ultra, Fotorealistisch; Schnellwahl im Menü
+- Dynamische Renderauflösung nach gemessener Bildrate (Messfenster 0,8 s, Senken unter 32 FPS, Anheben über 52 FPS), Pixelbudget je Stufe
+- Detailstufen: Gelände in 4 Stufen je Kachel, Bäume nah als Modell und fern als Ersatzform, Stadt fern mit einfachem Material
+- Ausblenden außerhalb des Sichtfelds für Bäume, Geländekacheln, Stadtzellen, Wahrzeichen, Schiffe, Flugzeuge, Möwen
+- Zusammenfassung: Wolken und Nebel je Textur ein Zeichenaufruf, Decklampen gebündelt, geparkte Jets zu wenigen Geometrien vereinigt, Gebäude mit 2 statt 6 Materialgruppen
+- Meer in den Mobilstufen in einem Durchgang (Wellen, Schaum, Himmel, Sonnenreflex) ohne Spiegelbild-Rendering; Schatten in den Mobilstufen aus
+- Feste Zahl von Lichtquellen, damit Blitze und Explosionen keine Shader neu übersetzen
+- Brückenverkehr nur in Kameranähe und in größeren Zeitabständen aktualisiert
+- Bildratenmessung, Ergebnis nach dem Vorführflug, Rundblick über die Bucht im Menü, privater Kartenimport im Browser
+
+## Neue Verbesserungen in Stufe 2 (geräteabhängig)
+| Verbesserung | Stufen | Kosten |
+|---|---|---|
+| F/A-18: Blechstöße, Wartungsklappen, Verschmutzung, Ruß am Heck, Längsschlieren, unterschiedliche Rauheit, Grundton Ghost Grey (`shaders/jet_surface.glsl`) | alle außer Mobil Lite | nur Pixelrechnung auf der eigenen Maschine, keine Geometrie, keine Textur |
+| Flugdeck: Reifenabrieb in der Aufsetzzone, Öl- und Kerosinflecken, abgefahrener Belag | alle | einmalig beim Start gemalt, im Flug kostenlos |
+| Meer: Wellengruppen (Dünungssätze wechseln über die Fläche und mit der Zeit) | alle mit Wellen | ein Texturzugriff je Eckpunkt |
+| Kielwasser hinter der Truman als Schaumspur, die sich mit der Entfernung verbreitert und auflöst | Mobil, Mobil Lite | wenige Rechenschritte je Pixel |
+
+## Leistung – **simuliert**, nicht auf deinem Gerät gemessen
+Software-Renderer (SwiftShader) in einem Headless-Browser, Bildschirm 412 × 915 bei Pixelfaktor 2,6 (wie Flip 7), Werte je Bild: Dreiecke / Zeichenaufrufe.
+Bildraten aus dieser Umgebung sind nicht aussagekräftig und werden deshalb nicht angegeben.
+
+| Stufe | Szene | Deine Referenz | Projekt (Module) | Einzeldatei |
+|---|---|---|---|---|
+| Mobil Lite | Deck | 66.010 / 121 | 66.010 / 121 | 66.012 / 122 |
+| Mobil Lite | Cockpit | 30.578 / 55 | 30.578 / 55 | 30.578 / 55 |
+| Mobil Lite | Stadt | 129.482 / 47 | 129.484 / 48 | 129.484 / 48 |
+| Mobil Lite | GoldenGate | 163.781 / 58 | 163.781 / 58 | 163.781 / 58 |
+| Mobil | Deck | 76.976 / 126 | 76.976 / 126 | 76.976 / 126 |
+| Mobil | Cockpit | 43.608 / 55 | 43.608 / 55 | 43.608 / 55 |
+| Mobil | Stadt | 138.844 / 54 | 138.844 / 54 | 138.844 / 54 |
+| Mobil | GoldenGate | 177.063 / 69 | 177.063 / 69 | 177.063 / 69 |
+| Hoch | Deck | 237.417 / 304 | 237.417 / 304 | 237.417 / 304 |
+| Hoch | Cockpit | 180.707 / 157 | 180.707 / 157 | 180.707 / 157 |
+| Hoch | Stadt | 352.135 / 209 | 352.135 / 209 | 352.135 / 209 |
+| Hoch | GoldenGate | 433.193 / 282 | 433.193 / 282 | 433.193 / 282 |
+
+Ergebnis: Dreiecke und Zeichenaufrufe sind in allen Szenen gleich. Die neuen Effekte fügen keine Geometrie und keine Zeichenaufrufe hinzu.
+Die zusätzliche Pixelrechnung ist klein, auf deinem Gerät aber **nicht gemessen**. Bitte nach dem Vorführflug die angezeigte Bildrate vergleichen;
+fällt sie, schaltet `JETU.uDet` bzw. die Stufe Mobil Lite den Oberflächen-Shader ab.
+
+Hinweis: Du nennst 114.000 Dreiecke am Flugdeck. In meiner Szene „Deck“ sind es 77.000 (Mobil). Der Unterschied kommt vermutlich von Blickwinkel und Seitenverhältnis.
+
+## Noch offen nach Stufe 2
+- Cockpit: bereits funktionsfähig, in dieser Stufe nicht weiter verfeinert
+- Wolken und atmosphärische Tiefe: unverändert (Bildtafeln, Nebel)
+- Deckpersonal bewegt sich nicht, Gebäude, Fahrzeuge, Personen wie in Stufe 1
+- Messung der Bildrate auf echten Geräten (nur du kannst das: Vorführflug, Ergebnis am Ende)
+
+
+# Stufe 3 – Start vom Bugkatapult, Nahbereichsabwehr (29.12.2026)
+
+## Start vom Katapult 1 (Steuerbord-Bug) – vollständig
+- Bisher rollte der Jet mittig über das schräge Landedeck, wo auch ein Decksmann stand. Jetzt steht er auf Katapult 1 (rechtes Bugkatapult) vor dem Strahlabweiser
+  und wird entlang der Schiffsachse über 84 m auf 86 m/s (rund 167 Knoten) in knapp 2 Sekunden beschleunigt; Dampf steigt aus dem Katapultschlitz.
+- Personal aus dem Startweg und von der Landebahn verlegt; die drei geparkten Jets neben Katapult 1 stehen 2,5 m weiter außen.
+- Startkurs 009° (Schiffskurs), der Autopilot im Vorführflug dreht danach wie bisher auf Kurs.
+
+## Nahbereichsabwehr Phalanx (Mk 15 CIWS) – vollständig, vereinfacht
+- Drei Lafetten auf Sponsons: Steuerbord vorn, Backbord achtern, Steuerbord achtern. Modell aus einfachen Formen (Radarkuppel, sechs Rohre, Munitionstrommel), kein Detailmodell.
+- Selbständige Zielsuche bis 2,6 km, Feuer bis 1,8 km, Schwenken mit begrenzter Geschwindigkeit, Vorhalt, Feuerstöße bis 2,6 s mit Pause,
+  Leuchtspur (ein instanziertes Netz), Mündungsfeuer, Ton abhängig von der Entfernung, Funkmeldungen.
+- Beschießt nur feindliche Ziele: keine Maschinen mit Kennung „ruhig“ (Regierungsmaschine, zu identifizierende Kontakte), nie über das eigene Deck,
+  Feuerpause, sobald dein Jet in der Schusslinie ist.
+- Trefferwirkung als Wahrscheinlichkeit je halbe Sekunde, abhängig von Entfernung und Zielart. Simuliert: von 12 Marschflugkörpern zerstörte sie 5 –
+  sie ist die letzte Verteidigungslinie, abfangen musst weiterhin du.
+- Nicht umgesetzt: RAM- und Sea-Sparrow-Starter der echten Truman.
+
+## Leistung – simuliert (Software-Renderer, wie oben), Dreiecke / Zeichenaufrufe
+| Stufe | Szene | vor Stufe 3 | nach Stufe 3 |
+|---|---|---|---|
+| Mobil Lite | Deck | 66.010 / 121 | 72.153 / 124 |
+| Mobil Lite | Cockpit | 30.578 / 55 | 30.380 / 54 |
+| Mobil Lite | Stadt | 129.484 / 48 | 129.484 / 48 |
+| Mobil Lite | GoldenGate | 163.781 / 58 | 163.781 / 58 |
+| Mobil | Deck | 76.976 / 126 | 83.119 / 129 |
+| Mobil | Cockpit | 43.608 / 55 | 43.056 / 54 |
+| Mobil | Stadt | 138.844 / 54 | 138.844 / 54 |
+| Mobil | GoldenGate | 177.063 / 69 | 177.063 / 69 |
+| Hoch | Deck | 237.417 / 304 | 260.507 / 325 |
+| Hoch | Cockpit | 180.707 / 157 | 184.005 / 156 |
+| Hoch | Stadt | 352.135 / 209 | 352.135 / 209 |
+| Hoch | GoldenGate | 433.193 / 282 | 433.193 / 282 |
+
+Die Szene „Deck“ zeigt jetzt den Bug statt der Mitte, deshalb ändern sich auch Cockpit und Deck leicht. Die Lafetten kosten etwa 2.000 Dreiecke und 7 Zeichenaufrufe
+(nur in Kameranähe; über 8 km werden sie ausgeblendet). Echte Bildraten: nicht gemessen.
+
+## Tests (simuliert)
+Alle Missionen laufen, Vorführflug endet mit Landung (Note 100), Landung in allen vier Steuerungsarten (Noten 81, 82, 96, 94), keine Fehler.
+
+# Stufe 3b – Zielwahl und Raketenton (29.12.2026)
+- Zielwahl: Nach einem Abschuss und beim Druck auf „Ziel“ kommen zuerst feindliche, aufschaltbare Ziele, danach freundliche oder noch nicht identifizierte.
+  Bisher sprang die Marke in „Geleitschutz“ nach dem vorletzten Abschuss auf die Regierungsmaschine, die sich nicht aufschalten lässt. Getestet (simuliert): Welle 3, nach dem ersten Abschuss liegt das Ziel auf dem letzten Jäger.
+- Raketenstart neu synthetisiert (keine Aufnahme, kein fremdes Material): Klacken der Startschiene, Zündknall, Brüllen des Feststoffmotors mit fallender Tonhöhe,
+  Knistern, tiefes Grollen; eigener Start von links zur Mitte geschwenkt, fremde Starts mit Schallverzögerung und Dämpfung nach Entfernung. Spitzenpegel 0,8.
+
+# Stufe 4 – Cockpit und maßstabsgetreuer Träger (29.12.2026)
+
+## Cockpit – teilweise (deutlich verbessert, kein Detailmodell eines echten Hornet-Cockpits)
+- Blendschutz neu: gewölbte Haube mit gerundeter Lippe und Aussparung, mattes Antireflex-Material mit Oberflächenstruktur.
+- Bedienfeld unter dem HUD (UFC): Tastenfeld, Optionsfenster, grünes Notizfeld; HUD-Gehäuse und Rahmen der Projektionsscheibe.
+- Rahmen der Frontscheibe als breites Profil mit Dichtung, drei Rückspiegel.
+- Instrumentenbrett mit abgewinkelten Seitenteilen, gravierten Fugen, Dzus-Verschlüssen, beschrifteten Druckknöpfen an den Displays,
+  Helligkeitsknöpfen, Master-Arm- und Spin-Schalter, gelb-schwarzem Notabwurfknopf, eingebrannter Verschattung und Prägung (bumpMap, nicht in Mobil Lite).
+- Seitenkonsolen mit 8 beschrifteten Feldern, Drehknöpfen und Kippschaltern; geschlossene Cockpitwanne (Seitenwände, Boden, Fußraum).
+- Farben werden jetzt richtig in den linearen Farbraum umgerechnet (vorher wirkten Kombi und Blendschutz fast weiß).
+- Weiterhin gezeichnet statt modelliert: Knöpfe und Schalter sind Textur, nicht beweglich.
+
+## Träger maßstabsgetreu (Nimitz-Klasse) – vollständig für Hauptmaße
+| Maß | Vorbild | vorher | jetzt |
+|---|---|---|---|
+| Länge über alles | 332,8 m | 334 m | 334 m |
+| Breite Flugdeck | 76,8 m | 85 m | 76,8 m |
+| Länge Wasserlinie | 317 m | 334 m | 317 m |
+| Breite Wasserlinie | 40,8 m | 42 m | 40,8 m |
+| Flugdeck über Wasser | rund 17–18 m (57–60 ft) | 22 m | 18 m |
+| Mastspitze über Wasser | 65,5 m (215 ft, leicht beladen) | 64,5 m | 65,5 m |
+| Tiefgang | 11,3 m | ~10 m | ~10 m |
+| Winkeldeck | 9° | 9° | 9° |
+Quellen: U.S. Navy Fact File „Aircraft Carriers – CVN“, Wikipedia „Nimitz-class aircraft carrier“, NAVFAC-Kriterien FY99-01 (Höhe 215 ft).
+Nicht geprüft: Abmessungen der Insel und Lage einzelner Antennen.
+Radar und Phalanx hängen an einer unverzerrten Gruppe, damit sie sich beim Drehen nicht verziehen. Alte Platzhalterkästen für Phalanx/Starter entfernt.
+Die drei Jets vorn steuerbord stehen jetzt schräg auf dem Deck, nur die Hecks ragen über die Kante.
+
+## Tests (simuliert)
+Missionen alle lauffähig, Vorführflug Note 100, Landung in allen vier Steuerungsarten (81/82/96/94), Katapult und Phalanx wie vorher.
+Leistung (Dreiecke/Zeichenaufrufe): Cockpit +824 / +5 in allen Stufen; Deck in Mobil 82.799 / 129 (unverändert), in Hoch +17 Zeichenaufrufe (Schatten). Echte Bildraten nicht gemessen.
+
+# Stufe 4b – Deckbemalung nach Modellfoto (29.12.2026)
+Vorlage: Foto eines Truman-Modells vom Nutzer. Umgesetzt: warmgrauer Belag, Verzurrpunkte im 3-m-Raster, durchgehende gelbe Mittellinie und weiße Randlinien
+auf dem Winkeldeck, orange gestrichelte Aufzugumrandungen, weiß gestrichelte Bugkatapulte, hellgrauer Laufgang mit Geländer rund ums Deck.
+Kosten: nur Textur und zwei Flächen je Deckkante (keine zusätzlichen Zeichenaufrufe).
+
+# Stufe 5 – Inhalte aus dem Truman-Video (The Navy Channel, „Discover the USS Harry S. Truman Aircraft Carrier“) (29.12.2026)
+| Bereich | Stand | Umsetzung |
+|---|---|---|
+| Vier Katapulte | vollständig | 1/2 am Bug, 3/4 auf dem Winkeldeck (Waist, 5° nach Backbord, 95 m Hub). Startkatapult in den Einstellungen wählbar. Strahlabweiser klappen hoch, wenn ein Jet auf dem Katapult steht. |
+| Sea Sparrow | vereinfacht | Zwei Mk-29-Starter (8 Zellen) backbord vorn/achtern, schwenken, Rakete mit Rauchspur und Zielverfolgung, 1,8–5 km, je Ziel eine Rakete, Treffer per Wahrscheinlichkeit. Reichweite spielerisch stark verkürzt (echt deutlich mehr), damit Abfangen deine Aufgabe bleibt. |
+| VERTREP | vollständig, vereinfacht | Versorgungsschiff steuerbord querab (frei gestaltet, kein bestimmtes Schiff), Seahawk mit Lastnetz pendelt, setzt Paletten am Bug ab, die nach 45 s weggeräumt sind. Fliegt nie über die Landebahn. |
+| Lebendiges Deck | teilweise | KI-Jets rollen vom Aufzug 3 zu einem freien Bugkatapult, warten, starten mit Dampf und Nachbrenner; 5 Decksleute laufen Wege ab, alle Figuren bewegen sich leicht; Schlepper fährt an der Insel. Keine Handzeichen, keine Landungen anderer Maschinen. |
+| Insel | teilweise | Stufen mit Bullaugen und Fensterbändern, Navigationsbrücke mit geneigten Scheiben und Nocken, verglaster Flugleitstand, Galerien, Türen, Rippen, 5 Kuppeln, geneigtes Planar-Radar (SPS-48E), gewölbte Gitterantenne (SPS-49). Maße der Insel geschätzt, nicht vermessen. |
+Weitere: Personal jetzt instanziert (ein Zeichenaufruf), Standplätze aus Katapultwegen und Landebahn verlegt (eine Figur stand in der Insel). KI-Jet und Hubschrauber ohne eigene Lichtquellen, damit keine Shader neu übersetzt werden.
+Leistung (simuliert, Dreiecke/Zeichenaufrufe): Mobil Deck 83.213 / 131 (+414 / +2), andere Szenen etwa +1.100 / +1. Echte Bildraten nicht gemessen.
+Tests (simuliert): alle vier Katapulte (Bug 86 m/s, Waist 92 m/s), KI-Startzyklus, VERTREP-Zyklus, Sea Sparrow gegen 6 Ziele (4 zerstört), alle Missionen, Landung in allen Steuerungsarten.
+
+# Stufe 6 – Flughäfen der Bucht (29.12.2026)
+Innerhalb der Karte (37,49–38,03° N, 122,76–122,03° W):
+| Flughafen | Pisten | Stand |
+|---|---|---|
+| San Francisco International (SFO) | 10L/28R, 10R/28L, 1L/19R, 1R/19L | Pisten nach FAA-Schwellen neu, Terminal und Turm wie bisher |
+| Oakland International (OAK) | 12/30, 10L/28R, 10R/28L, 15/33 | vollständig nach Schwellenkoordinaten |
+| Hayward Executive (HWD) | 10L/28R, 10R/28L | vollständig nach Schwellenkoordinaten |
+| Half Moon Bay (HAF) | 12/30 | vollständig nach Schwellenkoordinaten |
+| San Carlos (SQL) | 12/30 | vollständig nach Schwellenkoordinaten |
+| Buchanan Field, Concord (CCR) | 1L/19R, 1R/19L, 14L/32R, 14R/32L | vollständig nach Schwellenkoordinaten |
+| ehem. NAS Alameda (geschlossen 1997) | 13/31, 7/25 | Lage geschätzt (Mittelpunkt, Länge, Richtung), gelbe Sperrkreuze, keine Befeuerung |
+Quelle Pisten: FAA-Daten über AirNav.com (Abruf Dez. 2026); NAS Alameda: Wikipedia (Längen, Lage).
+Außerhalb der Karte und daher nicht enthalten: San José, Palo Alto, Moffett Field, Livermore, Napa, Gnoss Field.
+- Markierungen nach FAA-Schema: Schwellenbalken nach Breite, Kennziffer mit L/R, Zielpunkt (305 m), Aufsetzzone bei SFO/OAK, unterbrochene Mittellinie, Randlinien.
+- Rollwege, Vorfeld, Hallen, Abfertigung und Türme schematisch (Lage geschätzt). Befeuerung (Rand weiß, Schwelle grün/rot) bei Dämmerung und Nacht.
+- Gelände: Raster auf 60 × 60 km erweitert, Flughäfen auf Platzhöhe eingeebnet mit weichem Übergang, Aufschüttungen (Oakland, San Carlos, Alameda Point) als Landflächen.
+  Ufer Coyote Point–Redwood City von Hand nachgezeichnet (ungefähr). Bäume und Stadtgebiet bleiben auf der bisherigen Fläche.
+- Bekannte Grenze: östlich von 122,03° W endet das Gelände gerade (Rasterende), etwa 1,3 km östlich von Buchanan Field.
+- Landen auf diesen Pisten ist im Flugmodell nicht vorgesehen (nur Träger).
+Kosten je Flughafen: 1 Zeichenaufruf Boden (Atlastextur), 1 Gebäude, nachts 1 Befeuerung; über 35 km ausgeblendet.
+Leistung (simuliert): Deck/Cockpit unverändert, Stadt +7 Zeichenaufrufe, Golden Gate −6. Ladezeit im Software-Renderer 4,0 s.
+Tests (simuliert): alle Missionen, Landung in allen Steuerungsarten.
+
+# Stufe 6b – Funk geprüft (29.12.2026)
+Funk vollständig vorhanden: englischer Funkverkehr (Hintergrund, LSO, Einsätze, Phalanx, Sea Sparrow) mit Rauschen, deutsche Einsatzmeldungen.
+Simuliert getestet: 2 Minuten Qualifikation, 3–6 englische Funksprüche und alle deutschen Meldungen erscheinen.
+- Sprachausgabe: bisher nur mit einer auf dem Gerät installierten englischen Stimme; jetzt ersatzweise jede englische Stimme des Geräts. Ob dein Samsung spricht, hängt von den installierten Sprachdaten ab (Android: Einstellungen → Allgemeine Verwaltung → Text-in-Sprache).
+- Phalanx und Sea Sparrow beschießen keine Übungsdrohnen mehr (sonst war die Qualifikation ohne eigenen Abschuss bestanden).
+
+# Stufe 7 – Fahrzeuge, Hubschrauber, Personen (29.12.2026)
+- MH-60S Seahawk neu: Rumpf aus 11 Ellipsenschnitten, Cockpit- und Kinnverglasung, Schiebetür und Fenster, Triebwerke mit Auslässen, Rettungswinde,
+  Heckausleger mit Pylon, Heckrotor rechts (dreht), Höhenleitwerk, Hauptfahrwerk an Streben und Spornrad, Hauptrotor mit Nabe und vier Blättern mit gelben Spitzen, Kennung NAVY.
+- RHIB: V-Rumpf, umlaufender Schlauchkragen (Röhre), Steuerkonsole mit Scheibe, Radarbügel mit Blaulicht, zwei Außenborder, Besatzung mit orangen Rettungswesten.
+- Rettung an Land: Sanitäts-HMMWV (M997-ähnlich) mit Kofferaufbau, roten Kreuzen, Felgen, Scheinwerfern und Rundumleuchten (statt Jeep).
+- Piloten und Bootsbesatzung: Ober-/Unterarme, Ober-/Unterschenkel mit Knie, Stiefel, Gurtzeug, Westentaschen, Hals, Helm mit Visier und Maske.
+- Deckpersonal: Trikot, Schwimmweste mit Reflexstreifen, Ärmel und Helm in Westenfarbe; Gesicht, Brille, Hose, Stiefel neutral (2 Instanznetze, je 1 Zeichenaufruf), nur unter 2 km Kameraabstand.
+- Brückenverkehr: Autos mit Haube, geneigter Front- und Heckscheibe, Fenstern, Rädern und Lichtleisten (Mobil Lite: einfache Form).
+- Farbraum: Farben dieser Modelle werden jetzt richtig umgerechnet (vorher zu hell und verwaschen).
+- Teilweise: Figuren haben keine Finger oder Gesichtszüge; Deckpersonal ohne Arm- und Beinbewegung beim Gehen.
+Leistung (simuliert, Dreiecke/Zeichenaufrufe): Mobil Deck 97.775/130 (+13.692/+1), Stadt 164.984/61 (+24.080/−1), Golden Gate 203.083/63 (+24.080/−1);
+Mobil Lite unverändert bis auf das Deck; Hoch Deck +6 Zeichenaufrufe. Echte Bildraten nicht gemessen.
+Tests (simuliert): alle Missionen, Landung in allen Steuerungsarten, Rettung per Boot, Hubschrauber mit Winde, Fahrzeug an Land und U-Boot.

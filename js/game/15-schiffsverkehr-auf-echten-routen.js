@@ -1,0 +1,20 @@
+/* ---------- Schiffsverkehr auf echten Routen ---------- */
+const RT=(...p)=>p.map(([a,b])=>gv(a,b));
+function cruise(){const o=new T.Group(),L=290,B=18;o.add(mesh([...hullF([[0,-L/2],[B*.7,-L*.36],[B,-L*.15],[B,L*.45],[B*.85,L/2],[-B*.85,L/2],[-B,L*.45],[-B,-L*.15],[-B*.7,-L*.36]],-7,10,'#e9e9e6','#1d3c6a'),...box('#f5f5f2',0,10,10,B*1.7,24,L*.72,'#dcdcd8'),...box('#f5f5f2',0,34,-10,B*1.2,8,L*.4,'#3a7a9c'),...box('#1d3c6a',0,34,60,10,14,16,'#c8352b')],mat,.4));
+  const w=[];for(let z=-L*.32;z<L*.42;z+=3.2)for(const s of[-1,1])for(let y=12;y<33;y+=3.4)w.push(wq(s*(B*.85+.06),y,z,2,1.6,1));o.add(quads(w,winMat));navLights(o,50,L);wake(o,46,500,L/2,.55);shade(o);return o}
+function sailboat(c){const o=new T.Group();o.add(mesh([...hullF([[0,-6],[2,-2],[1.9,4],[-1.9,4],[-2,-2]],-.6,1,'#f2f2ee',c),...box('#c9c9c4',0,1,1.2,2,1.2,3)],mat,.4));o.add(mesh([['#f4f2ea',[0,1.5,-.6],[0,15,-.4],[0,1.8,4.2]],['#e9e6dc',[0,1.6,-5.4],[0,13.5,-.7],[0,1.6,-.9]],...box('#bfc3c6',0,1,-.5,.18,14.5,.18)]));wake(o,5,40,4,.35);const m=glow('#ffffff',.8,{min:.004,night:1});m.position.set(0,15.5,-.4);o.add(m);return o}
+function motorboat(){const o=new T.Group();o.add(mesh([...hullF([[0,-5],[1.6,-1.5],[1.6,4],[-1.6,4],[-1.6,-1.5]],-.5,.9,'#f4f4f2','#2a3a56'),...box('#eceeee',0,.9,.8,2.4,1.4,3,'#2b343a')],mat,.4));wake(o,7,70,4,.6);return o}
+function tug(){const o=new T.Group();o.add(mesh([...hullF([[0,-15],[5,-8],[5.5,8],[4,14],[-4,14],[-5.5,8],[-5,-8]],-3,3,'#2a2a2a','#a82a22'),...box('#f1f1ee',0,3,-1,7,5,9,'#d8d8d4'),...box('#f1f1ee',0,8,-2,5,3,5),...box('#1c1c1c',0,8,4,1.5,5,1.5,'#c8352b')],mat,.4));navLights(o,13,30);wake(o,14,90,14,.5);shade(o);return o}
+const ROUTES={cont:RT([37.770,-122.700],[37.800,-122.585],[37.8125,-122.505],[37.8135,-122.478],[37.8130,-122.445],[37.8070,-122.400],[37.7990,-122.372],[37.7990,-122.350],[37.8030,-122.328]),
+ sau:RT([37.8565,-122.4775],[37.8400,-122.4600],[37.8150,-122.4300],[37.8000,-122.4050],[37.7967,-122.3920]),alc:RT([37.8085,-122.4060],[37.8180,-122.4120],[37.8262,-122.4205]),
+ oak:RT([37.7967,-122.3900],[37.8010,-122.3700],[37.8010,-122.3450],[37.7990,-122.3330]),cruz:RT([37.790,-122.700],[37.800,-122.600],[37.8125,-122.505],[37.8135,-122.478],[37.8100,-122.445],[37.8070,-122.415]),
+ tib:RT([37.8730,-122.4560],[37.8550,-122.4400],[37.8250,-122.4150],[37.8000,-122.3980])};
+function rmover(o,pts,v,k=0,dir=1){const p=pts[k].clone();o.position.copy(p);S.add(o);const m={o,pts,i:Math.min(pts.length-1,k+dir),dir,v,p,a:0,L:0,B:0,h:0};movers.push(m);return m}
+{const c=cargo();boats.push(Object.assign(rmover(c,ROUTES.cont,8,0),{L:190,B:16,h:40,ph:1}));const c2=cargo();boats.push(Object.assign(rmover(c2,ROUTES.cont,7,ROUTES.cont.length-1,-1),{L:190,B:16,h:40,ph:3}));
+ const f=ferry();boats.push(Object.assign(rmover(f,ROUTES.sau,11,0),{L:120,B:12,h:26,ph:2}));const f2=ferry();f2.scale.setScalar(.6);rmover(f2,ROUTES.alc,9,2,-1);const f3=ferry();f3.scale.setScalar(.7);rmover(f3,ROUTES.oak,10,0);const f4=ferry();f4.scale.setScalar(.7);rmover(f4,ROUTES.tib,10,3,-1);
+ const cr=cruise();boats.push(Object.assign(rmover(cr,ROUTES.cruz,6,0),{L:290,B:20,h:55,ph:4}));const cd=cruise();cd.position.copy(gv(37.8058,-122.4028));cd.rotation.y=-.75;S.add(cd);
+ const u=sub();const um=rmover(u,RT([37.760,-122.640],[37.740,-122.700],[37.780,-122.740],[37.800,-122.660]),5,0);um.sub=1;boats.push(Object.assign(um,{L:110,B:6,h:8,ph:3}));
+ for(let k=0;k<3;k++){const t=tug();rmover(t,RT([37.810,-122.335],[37.800,-122.350],[37.792,-122.335],[37.805,-122.325]).map(p=>p.add(V(k*80,0,k*60))),4+k,k)}}
+const WANDER=[];{const cen=gv(37.8180,-122.4400);for(let k=0;k<22;k++){const sb=k<16;const o=sb?sailboat(['#1d3c6a','#a82a22','#2b2b2b','#e9e6dc'][k%4]):motorboat();let p;do p=cen.clone().add(V((sr()-.5)*7000,0,(sr()-.5)*5000));while(!isWater(p.x,p.z,120));o.position.copy(p);S.add(o);WANDER.push({o,p,a:sr()*6.28,v:sb?3+sr()*3:11+sr()*8,sb,ph:sr()*6})}
+ for(let k=0;k<5;k++){const o=motorboat();let p;do p=gv(37.70,-122.53).add(V((sr()-.5)*5000,0,(sr()-.5)*8000));while(!isWater(p.x,p.z,200));o.position.copy(p);S.add(o);WANDER.push({o,p,a:sr()*6.28,v:4,sb:0,ph:sr()*6})}}
+
