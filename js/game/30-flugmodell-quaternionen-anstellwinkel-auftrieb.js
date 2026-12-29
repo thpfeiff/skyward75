@@ -33,7 +33,7 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   P.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(P.w.x*dt,P.w.y*dt,-P.w.z*dt,'XYZ'))).normalize();
   P.pos.addScaledVector(P.vel,dt);P.v=P.vel.length()}
 function fly(dt){if(G.ap)G.ap(dt);
-  const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft'),-1,1),sy=clamp(I.y+(tl?TILT.y:0)+k('ArrowDown','ArrowUp'),-1,1)*(opt.inv?-1:1);
+  const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft'),-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp'))*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
   G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
   if(P.st==='air'){const gl=P.gl??1,sim=opt.fm==='sim',lim=sim?6.2:7.2;P.gs=clamp((P.gs||0)+(gl>lim?(gl-lim)*(sim?.08:.06):gl<lim-1.5?-.28:-.08)*dt,0,1.05);P.rs=clamp((P.rs||0)+(gl<-2?(-2-gl)*.3:-.35)*dt,0,1);
     if(P.gs>=1&&!(P.gloc>0)){P.gloc=sim?7:4.5;radio('Bewusstlos durch G-Last (G-LOC)!',6);noise(.3,300,.6)}if(P.gloc>0){P.gloc-=dt;sx=0;sy=0;if(P.gloc<=0){P.gs=.55;radio('Du kommst wieder zu dir.',4)}}}else{P.gs=P.rs=0;P.gloc=0}

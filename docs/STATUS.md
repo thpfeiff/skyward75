@@ -248,3 +248,9 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - **Teilweise geprüft** sind die 14 Übungen und Einsätze. Alle starteten in der Simulation. Vier Katapultstarts und fünf Trägerlandungen im Freiflug gelangen.
 - **Offen** sind zwei Korrekturen. Ein unvollständiges Update kann die funktionierende Offline-Kopie löschen. Bei „Hochziehen: Stick nach oben“ stürzt der Autopilot im Vorführflug ins Meer.
 - **Leistung** wurde mit vorgegebenen Bildintervallen geprüft. Bei simulierten 7 FPS schaltete die Anzeige auf „Lite“. Die Bildrate auf dem Galaxy Z Flip 7 wurde nicht gemessen.
+
+## 29.12.2026 (Claude) · Beide Fehler aus dem Testbericht behoben
+- **Vollständig:** Autopilot im Vorführflug unabhängig von „Hochziehen: Stick nach oben/unten“. Die Umkehr gilt nur für Spielereingaben (Touch, Neigung, Tasten), nicht für `G.ap`.
+  Simuliert geprüft: Einfach, Arcade, Simulation × beide Stickrichtungen × 7/30/60 FPS = 18 von 18 Landungen am Fangseil, Einstellung bleibt erhalten; Spielereingabe weiter umgekehrt (G.sy +0,93 / −0,93).
+- **Vollständig:** Offline-Update. Der Service Worker installiert eine neue Version nur, wenn alle Dateien geladen wurden; sonst wird die neue Kopie verworfen und die letzte vollständige bleibt aktiv.
+  Simuliert geprüft: Update mit blockierter `js/game/29-flug.js` → alte Kopie (82 Einträge) bleibt, Offline-Start gelingt; späteres Update ohne Blockade → vollständiger Wechsel (82 Einträge), alte Kopie entfernt.
