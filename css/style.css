@@ -121,3 +121,17 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
  #m-r,#m-c{font-size:12px}
  #tourBar{backdrop-filter:none}
 }
+
+/* Tastenhilfe und Mausknüppel */
+#keyhelp{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+#keyhelp[hidden]{display:none}
+#keyhelp .kh{background:#0d1724;border:1.5px solid #fff1de55;border-radius:8px;max-width:980px;max-height:92vh;overflow:auto;padding:16px 20px;position:relative;color:#fff1de}
+#keyhelp h2{margin:0 0 10px;font-size:20px;letter-spacing:.06em}
+#keyhelp table{border-collapse:collapse;width:100%;font-size:14px}
+#keyhelp th,#keyhelp td{border-bottom:1px solid #fff1de22;padding:6px 8px;text-align:left;vertical-align:top}
+#keyhelp th{color:#ffcf7a;font-weight:600}
+#keyhelp p{font-size:13px;opacity:.85;margin:10px 0 0}
+#kh-close{position:absolute;top:8px;right:10px;background:none;border:0;color:#fff1de;font-size:22px;min-width:44px;min-height:44px}
+#mstick{position:fixed;left:50%;bottom:18%;width:84px;height:84px;margin-left:-42px;border:1.5px solid #9dff9d88;border-radius:50%;pointer-events:none;z-index:30}
+#mstick[hidden]{display:none}
+#mstick i{position:absolute;left:36px;top:36px;width:12px;height:12px;border-radius:50%;background:#9dff9d}

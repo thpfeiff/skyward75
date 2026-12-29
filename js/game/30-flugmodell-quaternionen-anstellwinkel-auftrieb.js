@@ -33,12 +33,12 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   P.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(P.w.x*dt,P.w.y*dt,-P.w.z*dt,'XYZ'))).normalize();
   P.pos.addScaledVector(P.vel,dt);P.v=P.vel.length()}
 function fly(dt){if(G.ap)G.ap(dt);
-  const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft'),-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp'))*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
+  const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft')+EX.x,-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp')+EX.y)*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
   G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
   if(P.st==='air'){const gl=P.gl??1,sim=opt.fm==='sim',lim=sim?6.2:7.2;P.gs=clamp((P.gs||0)+(gl>lim?(gl-lim)*(sim?.08:.06):gl<lim-1.5?-.28:-.08)*dt,0,1.05);P.rs=clamp((P.rs||0)+(gl<-2?(-2-gl)*.3:-.35)*dt,0,1);
     if(P.gs>=1&&!(P.gloc>0)){P.gloc=sim?7:4.5;radio('Bewusstlos durch G-Last (G-LOC)!',6);noise(.3,300,.6)}if(P.gloc>0){P.gloc-=dt;sx=0;sy=0;if(P.gloc<=0){P.gs=.55;radio('Du kommst wieder zu dir.',4)}}}else{P.gs=P.rs=0;P.gloc=0}
-  G.ejH=(keys.e||I.ej)&&!surv&&!(P.gloc>0)&&(P.st==='air'||P.st==='cat')?(G.ejH||0)+dt:0;if(G.ejH>=.6)eject();if(surv)survUp(dt,sx,sy);
-  if(keys.r||keys.f)P.thr=clamp(P.thr+k('r','f')*dt*.7,0,1);P.ab=(P.thr>.97||keys.Shift)&&P.eng[0]+P.eng[1]>0&&P.fuel>0;if(keys.Shift&&P.st==='air')P.thr=1;
+  G.ejH=(keys.e||I.ej||EX.ej)&&!surv&&!(P.gloc>0)&&(P.st==='air'||P.st==='cat')?(G.ejH||0)+dt:0;if(G.ejH>=.6)eject();if(surv)survUp(dt,sx,sy);
+  if(keys.r||keys.f)P.thr=clamp(P.thr+k('r','f')*dt*.7,0,1);if(EX.thr)P.thr=clamp(P.thr+EX.thr*dt*.7,0,1);P.ab=(P.thr>.97||keys.Shift)&&P.eng[0]+P.eng[1]>0&&P.fuel>0;if(keys.Shift&&P.st==='air')P.thr=1;
   if(P.st==='deck'){P.v=0}
   else if(P.st==='cat'){P.v+=CAT1.acc*dt;P.pos.addScaledVector(CAT1.dir,P.v*dt);P.pos.y=DECK+2.5;if((G.stm=(G.stm||0)-dt)<0){G.stm=.05;puff(P.pos.clone().addScaledVector(CAT1.dir,-rnd(4,14)).setY(DECK+.6),'#f4f4f0',2.2,1.4,V(rnd(-1.5,1.5),rnd(.5,2),rnd(-1.5,1.5)))}if(P.pos.clone().sub(CAT1.start).dot(CAT1.dir)>CAT1.L){P.st='air';P.vel=null;P.q.setFromEuler(new T.Euler(.1,CAT1.yaw,0,'YXZ'));P.born=G.t;btns();setTimeout(()=>say('Departure',CS+', Departure, radar contact. Climb and maintain angels five.'),1500)}}
   else if(P.st==='trap'){P.v=Math.max(0,P.v-42*dt);P.pos.addScaledVector(V(fwd(P.q).x,0,-1),P.v*dt);P.pos.y=DECK+2.5;P.q.slerp(new T.Quaternion(),dt*3);if(P.v===0&&!P.ended){P.ended=1;const g=P.grade,rn=G.run;setTimeout(()=>G.run===rn&&end(true,(G.m.free||G.m.demo?'':'Auftrag erfüllt.\n')+`Landung: ${g} von 100 Punkten.\n${g>84?'Mustergültig.':g>60?'Ordentlich.':'Die Deckmannschaft hat sich kurz geduckt.'}`,g),900)}}
@@ -73,7 +73,7 @@ function fly(dt){if(G.ap)G.ap(dt);
     if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+3)return crash('Du bist gegen eine Insel geflogen.');
     smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');if(P.pos.y<350&&P.vel&&P.vel.y<-35&&!P.gear)warn('Pull up, pull up');
     /* Kanone */
-    P.cd-=dt;if((I.gun||keys[' '])&&P.cd<=0&&P.gun>0){P.cd=.07;P.gun-=2;LG2('shots');const q=P.q.clone();q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rnd(-.003,.003),rnd(-.003,.003),0)));bullet(P.pos.clone().addScaledVector(f,14),q,P.v,true);noise(.16,1800,.09);$('b-gun').textContent=`Kanone ${P.gun}`}
+    P.cd-=dt;if((I.gun||keys[' ']||EX.gun)&&P.cd<=0&&P.gun>0){P.cd=.07;P.gun-=2;LG2('shots');const q=P.q.clone();q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rnd(-.003,.003),rnd(-.003,.003),0)));bullet(P.pos.clone().addScaledVector(f,14),q,P.v,true);noise(.16,1800,.09);$('b-gun').textContent=`Kanone ${P.gun}`}
     /* Aufschaltung */
     if(tgt&&foes.includes(tgt)&&!tgt.calm&&!tgt.dive){const d=tgt.pos.clone().sub(P.pos),l=d.length();if(l<6000&&d.angleTo(f)<13*D){const o=lock;lock=Math.min(1,lock+dt/1.2);if(o<1&&lock===1)beep(1200,.2)}else lock=0}else lock=0}
   own.position.copy(P.pos);own.quaternion.copy(P.q);surfaces(dt);}

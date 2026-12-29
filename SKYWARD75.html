@@ -132,6 +132,20 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
  #m-r,#m-c{font-size:12px}
  #tourBar{backdrop-filter:none}
 }
+
+/* Tastenhilfe und Mausknüppel */
+#keyhelp{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+#keyhelp[hidden]{display:none}
+#keyhelp .kh{background:#0d1724;border:1.5px solid #fff1de55;border-radius:8px;max-width:980px;max-height:92vh;overflow:auto;padding:16px 20px;position:relative;color:#fff1de}
+#keyhelp h2{margin:0 0 10px;font-size:20px;letter-spacing:.06em}
+#keyhelp table{border-collapse:collapse;width:100%;font-size:14px}
+#keyhelp th,#keyhelp td{border-bottom:1px solid #fff1de22;padding:6px 8px;text-align:left;vertical-align:top}
+#keyhelp th{color:#ffcf7a;font-weight:600}
+#keyhelp p{font-size:13px;opacity:.85;margin:10px 0 0}
+#kh-close{position:absolute;top:8px;right:10px;background:none;border:0;color:#fff1de;font-size:22px;min-width:44px;min-height:44px}
+#mstick{position:fixed;left:50%;bottom:18%;width:84px;height:84px;margin-left:-42px;border:1.5px solid #9dff9d88;border-radius:50%;pointer-events:none;z-index:30}
+#mstick[hidden]{display:none}
+#mstick i{position:absolute;left:36px;top:36px;width:12px;height:12px;border-radius:50%;background:#9dff9d}
 </style>
 </head>
 <body class="loading">
@@ -141,7 +155,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
   <header><h1>SKYWARD 75</h1><p class="sub">PACIFIC INTERCEPTOR</p><p class="tag">One Carrier. One Mission. Millions to Protect.</p><p>Du fliegst eine F/A-18 von der USS Harry S. Truman (CVN 75). Starten, Auftrag erfüllen, heil wieder landen.</p><button id="tourButton">Bucht ansehen</button><button id="mapButton">Kartendaten</button><button id="quickGq">Mobil Lite wählen</button></header>
   <section id="sheet"><p id="rank"></p>
     <div id="list"></div>
-    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
+    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-keys">Tasten</button><button id="o-mouse" hidden></button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
     <p id="o-own" hidden></p>
     <p id="keys">Tastatur: Pfeile steuern, R/F Schub, N Musik, Enter Katapult, Leertaste Kanone, M Rakete oder Abwurf, C Täuschkörper, G Fahrwerk, T Ziel, V Sicht, P Pause.</p>
   <div id="mapAttribution" hidden><span id="mapOSM" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · Grundrisse unter „Kartendaten“ erhältlich. </span><span id="mapDEM" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles</a> · Mapzen / Tilezen · AWS Open Data. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.</span></div></section>
@@ -156,7 +170,29 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
   <div id="stick"><div id="knob"></div></div>
   <div id="fire"><button id="b-flr">Täusch</button><button id="b-msl">Rakete</button><button id="b-gun">Kanone</button><button id="b-cat">Katapult</button></div>
 </div>
-<div id="panel" hidden><h2 id="p-h"></h2><p id="p-t"></p><div><button id="p-a"></button><button id="p-b">Zur Einsatzliste</button></div></div>
+<div id="panel" hidden><h2 id="p-h"></h2><p id="p-t"></p><div><button id="p-a"></button><button id="p-b">Zur Einsatzliste</button><button id="p-k" onclick="document.getElementById('o-keys').click()">Tasten</button></div></div>
+<div id="mstick" hidden><i></i></div>
+<div id="keyhelp" hidden role="dialog" aria-label="Tastenbelegung"><div class="kh"><h2>Steuerung</h2><button id="kh-close" aria-label="Schließen">✕</button>
+<table><thead><tr><th>Funktion</th><th>Tastatur</th><th>Maus</th><th>Gamepad</th></tr></thead><tbody>
+<tr><td>Nase hoch / runter</td><td>↓ / ↑</td><td>Maus zu dir / weg</td><td>linker Stick zurück / vor</td></tr>
+<tr><td>Rollen links / rechts</td><td>← / →</td><td>Maus links / rechts</td><td>linker Stick links / rechts</td></tr>
+<tr><td>Knüppel mittig</td><td>–</td><td>mittlere Taste</td><td>Stick loslassen</td></tr>
+<tr><td>Schub mehr / weniger</td><td>R / F</td><td>Mausrad</td><td>RT / LT (R2 / L2)</td></tr>
+<tr><td>Nachbrenner</td><td>Umschalt halten</td><td>Mausrad ganz vor</td><td>RT ganz durchdrücken</td></tr>
+<tr><td>Katapultstart</td><td>Enter</td><td>–</td><td>A (✕) an Deck</td></tr>
+<tr><td>Kanone</td><td>Leertaste halten</td><td>linke Taste halten</td><td>A (✕) halten</td></tr>
+<tr><td>Rakete / Abwurf</td><td>M</td><td>rechte Taste</td><td>B (○)</td></tr>
+<tr><td>Täuschkörper</td><td>C</td><td>–</td><td>X (□)</td></tr>
+<tr><td>Ziel wechseln</td><td>T</td><td>–</td><td>Y (△)</td></tr>
+<tr><td>Fahrwerk / Fanghaken</td><td>G / H</td><td>–</td><td>Steuerkreuz ↑ / ↓</td></tr>
+<tr><td>Landeklappen / Luftbremse</td><td>L / B</td><td>–</td><td>Steuerkreuz ← / →</td></tr>
+<tr><td>Kamera wechseln</td><td>V</td><td>–</td><td>Back / Share</td></tr>
+<tr><td>Cockpit-Anzeigen</td><td>1 / 2</td><td>–</td><td>–</td></tr>
+<tr><td>Pause</td><td>P / Esc</td><td>–</td><td>Start / Options</td></tr>
+<tr><td>Schleudersitz</td><td>E halten</td><td>–</td><td>beide Sticks drücken (L3+R3)</td></tr>
+<tr><td>Nach dem Ausstieg</td><td>Leertaste Aktion, S Signal, O Notruf, X Rauch, K Lampe, Q Floß, Z Zeitraffer</td><td>–</td><td>A (✕) Aktion</td></tr>
+<tr><td>Musik / Hilfe</td><td>N / F1 oder ?</td><td>–</td><td>–</td></tr>
+</tbody></table><p>Maussteuerung in den Einstellungen einschalten, dann ins Bild klicken; Esc gibt die Maus wieder frei. Die Einstellung „Hochziehen“ gilt für Tastatur, Maus, Gamepad, Touch und Neigung.</p></div></div>
 <div id="bootmsg" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff1de;font:600 16px Saira,sans-serif;z-index:99;text-align:center;max-width:80vw"><strong>SKYWARD 75 · MOBIL</strong><span id="loadStory">Flugdeck vorbereiten …</span><small id="loadNote">Bitte kurz warten. Die Landschaft entsteht direkt auf deinem Gerät.</small></div>
 <nav id="tourBar" hidden aria-label="Rundblick">
  <div><small id="tourNumber"></small><b id="tourPlace" aria-live="polite"></b></div>
@@ -8062,7 +8098,7 @@ function panel(h,t,a,f){$('p-h').textContent=h;$('p-t').textContent=t;$('p-a').t
 function pause(){if(G.mode==='fly'){G.mode='pause';panel('Pause','Der Motor läuft im Leerlauf.','Weiterfliegen',pause)}else if(G.mode==='pause'){G.mode='fly';$('panel').hidden=true}}
 function menu(){G.mode='menu';ciwsReset();surv=null;G.cine=null;clearScars();FX.length=0;FLR.length=0;DEB.length=0;flareL.intensity=0;{const u=own.userData;u.ck.visible=false;u.canopy.visible=u.seat.visible=u.body.visible=true;cam.near=1.5;cam.fov=60;cam.updateProjectionMatrix()}$('ui').hidden=$('panel').hidden=true;$('menu').hidden=false;for(const o of[...dyn])drop(o);foes=[];env('abend');own.position.set(0,DECK+2.5,60);own.quaternion.identity();own.visible=legs.visible=true;flame.visible=false;glide.visible=false;
   const nE=CHAIN.find(id=>!(opt.done||{})[id]);$('list').innerHTML=[['A','Ausbildung'],['E','Einsätze'],['W','Weitere Einsätze']].map(([sc,t])=>`<h2 class="sec">${t}${sc==='E'&&!opt.qual?' · nach bestandener Qualifikation':''}</h2>`+MIS.map((m,i)=>{if(m.sec!==sc)return'';const u=unlocked(m),dn=(opt.done||{})[m.id],nx=(sc==='E'&&m.id===nE&&u)||(!opt.qual&&m.id==='quali');return`<button data-i="${i}" class="${nx?'next':''}" ${u?'':'disabled'}><b>${m.n}${dn&&!m.demo?` · ${dn} Punkte`:''}</b>${u?m.d:'Gesperrt: vorherigen Einsatz erfüllen.'}</button>`}).join('')).join('');$('rank').textContent='Rang: '+rank()+' · Mond heute: '+PHN;opts()}
-function opts(){$('o-cat').textContent='Startkatapult: '+(opt.cat||1)+' ('+['Bug rechts','Bug links','Winkeldeck innen','Winkeldeck außen'][(opt.cat||1)-1]+')';$('quickGq').textContent=opt.gq==='mobil'?'Mobil Lite wählen':'Mobil wählen';$('o-fm').textContent='Steuerung: '+({easy:'Einfach',arcade:'Arcade',sim:'Simulation'}[opt.fm]||'Arcade');$('o-tilt').hidden=!('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches);$('o-tilt').textContent='Durch Neigen steuern: '+(opt.tilt?'an':'aus');$('o-assist').textContent=(opt.fm==='sim'?'Landeschub-Automatik: ':opt.fm==='easy'?'Landeschub-Automatik: ':'Stabilisierung und Landeschub: ')+(opt.assist?'an':'aus');$('o-shk').value=opt.shk??20;$('o-shkV').textContent=(opt.shk??20)+' %';$('o-ckl').value=opt.ckl??70;$('o-cklV').textContent=(opt.ckl??70)+' %';$('o-inv').textContent='Hochziehen: Stick '+(opt.inv?'nach oben':'nach unten');$('o-snd').textContent='Ton: '+(opt.snd?'an':'aus');$('o-hq').textContent='Grafik: '+((window.GQNAMES||{})[opt.gq]||'Hoch');$('o-wx').textContent='Wetter: '+(WXN[opt.wx||'auto']);$('o-fps').textContent='Bildrate anzeigen: '+(opt.fps===false?'aus':'an');$('o-mus').textContent='Musik: '+(opt.mus?'an':'aus');$('o-radio').textContent='Funk: '+(opt.radio?'an':'aus');$('o-style').textContent='Musik: '+({track:'Blue Water Seven',hero:'heldenhaft (Synthesizer)',orch:'ruhig (Synthesizer)'}[opt.mstyle]||'Blue Water Seven');$('b-mus').classList.toggle('off',!opt.mus);$('o-del').hidden=!ownName;$('o-own').hidden=!ownName;if(ownName)$('o-own').textContent='Eigene Musik: '+ownName+' (nur auf diesem Gerät gespeichert)'}
+function opts(){$('o-mouse').textContent='Maussteuerung: '+(opt.mouse?'an (ins Bild klicken)':'aus');$('o-cat').textContent='Startkatapult: '+(opt.cat||1)+' ('+['Bug rechts','Bug links','Winkeldeck innen','Winkeldeck außen'][(opt.cat||1)-1]+')';$('quickGq').textContent=opt.gq==='mobil'?'Mobil Lite wählen':'Mobil wählen';$('o-fm').textContent='Steuerung: '+({easy:'Einfach',arcade:'Arcade',sim:'Simulation'}[opt.fm]||'Arcade');$('o-tilt').hidden=!('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches);$('o-tilt').textContent='Durch Neigen steuern: '+(opt.tilt?'an':'aus');$('o-assist').textContent=(opt.fm==='sim'?'Landeschub-Automatik: ':opt.fm==='easy'?'Landeschub-Automatik: ':'Stabilisierung und Landeschub: ')+(opt.assist?'an':'aus');$('o-shk').value=opt.shk??20;$('o-shkV').textContent=(opt.shk??20)+' %';$('o-ckl').value=opt.ckl??70;$('o-cklV').textContent=(opt.ckl??70)+' %';$('o-inv').textContent='Hochziehen: Stick '+(opt.inv?'nach oben':'nach unten');$('o-snd').textContent='Ton: '+(opt.snd?'an':'aus');$('o-hq').textContent='Grafik: '+((window.GQNAMES||{})[opt.gq]||'Hoch');$('o-wx').textContent='Wetter: '+(WXN[opt.wx||'auto']);$('o-fps').textContent='Bildrate anzeigen: '+(opt.fps===false?'aus':'an');$('o-mus').textContent='Musik: '+(opt.mus?'an':'aus');$('o-radio').textContent='Funk: '+(opt.radio?'an':'aus');$('o-style').textContent='Musik: '+({track:'Blue Water Seven',hero:'heldenhaft (Synthesizer)',orch:'ruhig (Synthesizer)'}[opt.mstyle]||'Blue Water Seven');$('b-mus').classList.toggle('off',!opt.mus);$('o-del').hidden=!ownName;$('o-own').hidden=!ownName;if(ownName)$('o-own').textContent='Eigene Musik: '+ownName+' (nur auf diesem Gerät gespeichert)'}
 
 
 
@@ -8254,12 +8290,12 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   P.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(P.w.x*dt,P.w.y*dt,-P.w.z*dt,'XYZ'))).normalize();
   P.pos.addScaledVector(P.vel,dt);P.v=P.vel.length()}
 function fly(dt){if(G.ap)G.ap(dt);
-  const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft'),-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp'))*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
+  const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft')+EX.x,-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp')+EX.y)*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
   G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
   if(P.st==='air'){const gl=P.gl??1,sim=opt.fm==='sim',lim=sim?6.2:7.2;P.gs=clamp((P.gs||0)+(gl>lim?(gl-lim)*(sim?.08:.06):gl<lim-1.5?-.28:-.08)*dt,0,1.05);P.rs=clamp((P.rs||0)+(gl<-2?(-2-gl)*.3:-.35)*dt,0,1);
     if(P.gs>=1&&!(P.gloc>0)){P.gloc=sim?7:4.5;radio('Bewusstlos durch G-Last (G-LOC)!',6);noise(.3,300,.6)}if(P.gloc>0){P.gloc-=dt;sx=0;sy=0;if(P.gloc<=0){P.gs=.55;radio('Du kommst wieder zu dir.',4)}}}else{P.gs=P.rs=0;P.gloc=0}
-  G.ejH=(keys.e||I.ej)&&!surv&&!(P.gloc>0)&&(P.st==='air'||P.st==='cat')?(G.ejH||0)+dt:0;if(G.ejH>=.6)eject();if(surv)survUp(dt,sx,sy);
-  if(keys.r||keys.f)P.thr=clamp(P.thr+k('r','f')*dt*.7,0,1);P.ab=(P.thr>.97||keys.Shift)&&P.eng[0]+P.eng[1]>0&&P.fuel>0;if(keys.Shift&&P.st==='air')P.thr=1;
+  G.ejH=(keys.e||I.ej||EX.ej)&&!surv&&!(P.gloc>0)&&(P.st==='air'||P.st==='cat')?(G.ejH||0)+dt:0;if(G.ejH>=.6)eject();if(surv)survUp(dt,sx,sy);
+  if(keys.r||keys.f)P.thr=clamp(P.thr+k('r','f')*dt*.7,0,1);if(EX.thr)P.thr=clamp(P.thr+EX.thr*dt*.7,0,1);P.ab=(P.thr>.97||keys.Shift)&&P.eng[0]+P.eng[1]>0&&P.fuel>0;if(keys.Shift&&P.st==='air')P.thr=1;
   if(P.st==='deck'){P.v=0}
   else if(P.st==='cat'){P.v+=CAT1.acc*dt;P.pos.addScaledVector(CAT1.dir,P.v*dt);P.pos.y=DECK+2.5;if((G.stm=(G.stm||0)-dt)<0){G.stm=.05;puff(P.pos.clone().addScaledVector(CAT1.dir,-rnd(4,14)).setY(DECK+.6),'#f4f4f0',2.2,1.4,V(rnd(-1.5,1.5),rnd(.5,2),rnd(-1.5,1.5)))}if(P.pos.clone().sub(CAT1.start).dot(CAT1.dir)>CAT1.L){P.st='air';P.vel=null;P.q.setFromEuler(new T.Euler(.1,CAT1.yaw,0,'YXZ'));P.born=G.t;btns();setTimeout(()=>say('Departure',CS+', Departure, radar contact. Climb and maintain angels five.'),1500)}}
   else if(P.st==='trap'){P.v=Math.max(0,P.v-42*dt);P.pos.addScaledVector(V(fwd(P.q).x,0,-1),P.v*dt);P.pos.y=DECK+2.5;P.q.slerp(new T.Quaternion(),dt*3);if(P.v===0&&!P.ended){P.ended=1;const g=P.grade,rn=G.run;setTimeout(()=>G.run===rn&&end(true,(G.m.free||G.m.demo?'':'Auftrag erfüllt.\n')+`Landung: ${g} von 100 Punkten.\n${g>84?'Mustergültig.':g>60?'Ordentlich.':'Die Deckmannschaft hat sich kurz geduckt.'}`,g),900)}}
@@ -8294,7 +8330,7 @@ function fly(dt){if(G.ap)G.ap(dt);
     if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+3)return crash('Du bist gegen eine Insel geflogen.');
     smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');if(P.pos.y<350&&P.vel&&P.vel.y<-35&&!P.gear)warn('Pull up, pull up');
     /* Kanone */
-    P.cd-=dt;if((I.gun||keys[' '])&&P.cd<=0&&P.gun>0){P.cd=.07;P.gun-=2;LG2('shots');const q=P.q.clone();q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rnd(-.003,.003),rnd(-.003,.003),0)));bullet(P.pos.clone().addScaledVector(f,14),q,P.v,true);noise(.16,1800,.09);$('b-gun').textContent=`Kanone ${P.gun}`}
+    P.cd-=dt;if((I.gun||keys[' ']||EX.gun)&&P.cd<=0&&P.gun>0){P.cd=.07;P.gun-=2;LG2('shots');const q=P.q.clone();q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rnd(-.003,.003),rnd(-.003,.003),0)));bullet(P.pos.clone().addScaledVector(f,14),q,P.v,true);noise(.16,1800,.09);$('b-gun').textContent=`Kanone ${P.gun}`}
     /* Aufschaltung */
     if(tgt&&foes.includes(tgt)&&!tgt.calm&&!tgt.dive){const d=tgt.pos.clone().sub(P.pos),l=d.length();if(l<6000&&d.angleTo(f)<13*D){const o=lock;lock=Math.min(1,lock+dt/1.2);if(o<1&&lock===1)beep(1200,.2)}else lock=0}else lock=0}
   own.position.copy(P.pos);own.quaternion.copy(P.q);surfaces(dt);}
@@ -9142,6 +9178,45 @@ $('tourPrev').onclick=()=>baySelect(bayIndex-1);
 $('tourQuit').onclick=()=>{bayIndex=-1;$('tourBar').hidden=true;$('menu').hidden=false;env('abend');$('tourButton').focus()};
 addEventListener('keydown',e=>{if(bayIndex<0||G.mode!=='menu')return;if(e.key==='Escape')$('tourQuit').onclick();if(e.key==='ArrowRight')baySelect(bayIndex+1);if(e.key==='ArrowLeft')baySelect(bayIndex-1)});
 
+/* ---------- Gamepad, Maussteuerung, Tastenhilfe ----------
+   EX ist eine zusätzliche Eingabequelle neben Tastatur, Touch und Neigung; das Flugmodell addiert sie (fly in 30-…js).
+   Gamepad: Standard-Belegung (Xbox/PlayStation über die Gamepad-API). Maus: virtueller Steuerknüppel über Pointer Lock,
+   nur auf Geräten mit Maus/Touchpad und nur wenn in den Einstellungen eingeschaltet. Hilfe: F1 oder ?, Knopf „Tasten“ im Menü und in der Pause. */
+const EX={x:0,y:0,thr:0,gun:false,ej:false,pad:false,lock:false};
+const PAD={prev:[],dead:.12,name:''};
+const MS={x:0,y:0,sens:.0026,down:false};
+function padAxis(v){const a=Math.abs(v);if(a<PAD.dead)return 0;const t=(a-PAD.dead)/(1-PAD.dead);return Math.sign(v)*Math.pow(t,1.6)}/* Totzone und feinfühlige Mitte */
+function padPoll(){let gp=null;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.connected&&g.buttons.length>=12){gp=g;break}}catch(e){}
+ const mx=EX.lock?MS.x:0,my=EX.lock?MS.y:0;
+ if(!gp){EX.pad=false;EX.x=mx;EX.y=my;EX.thr=0;EX.gun=EX.lock&&MS.down;EX.ej=false;PAD.prev.length=0;return}
+ EX.pad=true;const b=i=>gp.buttons[i]?gp.buttons[i].value>.5||gp.buttons[i].pressed:false,val=i=>gp.buttons[i]?gp.buttons[i].value:0,press=i=>b(i)&&!PAD.prev[i];
+ EX.x=clamp(padAxis(gp.axes[0]||0)+mx,-1,1);EX.y=clamp(padAxis(gp.axes[1]||0)+my,-1,1);EX.thr=val(7)-val(6);
+ const fly=G.mode==='fly',onDeck=fly&&P&&(P.st==='deck'||P.st==='cat');
+ EX.gun=(fly&&!onDeck&&!surv&&b(0))||(EX.lock&&MS.down);EX.ej=b(10)&&b(11);
+ if(press(9)&&(G.mode==='fly'||G.mode==='pause'))pause();
+ if(fly){if(press(0)&&onDeck)act.cat();if(press(0)&&surv)act.ctx();if(press(1))act.msl();if(press(2))act.flr();if(press(3))act.tgt();if(press(8))act.view();
+  if(press(12))act.gear();if(press(13))act.hook();if(press(14))act.flap();if(press(15))act.brk()}
+ for(let i=0;i<gp.buttons.length;i++)PAD.prev[i]=b(i)}
+addEventListener('gamepadconnected',e=>{PAD.name=e.gamepad.id;radio('Gamepad verbunden. Belegung: F1 oder Knopf „Tasten“.',5)});
+addEventListener('gamepaddisconnected',()=>{radio('Gamepad getrennt.',3)});
+/* Maus: Klick ins Bild fängt den Zeiger, Bewegung verschiebt den virtuellen Knüppel; Esc gibt ihn frei */
+const fineMouse=matchMedia('(pointer:fine)').matches;
+function mouseWanted(){return fineMouse&&opt.mouse&&G.mode==='fly'}
+addEventListener('pointerdown',e=>{if(!mouseWanted()||EX.lock||e.pointerType!=='mouse')return;if(e.target.closest('button,#panel,#keyhelp,dialog'))return;try{document.body.requestPointerLock()}catch(_){}} ,true);
+document.addEventListener('pointerlockchange',()=>{EX.lock=document.pointerLockElement===document.body;$('mstick').hidden=!EX.lock;if(!EX.lock){MS.down=false}});
+addEventListener('mousemove',e=>{if(!EX.lock)return;MS.x=clamp(MS.x+e.movementX*MS.sens,-1,1);MS.y=clamp(MS.y+e.movementY*MS.sens,-1,1);const r=Math.hypot(MS.x,MS.y);if(r>1){MS.x/=r;MS.y/=r}});
+addEventListener('mousedown',e=>{if(!EX.lock)return;if(e.button===0)MS.down=true;if(e.button===2&&G.mode==='fly')act.msl();if(e.button===1){MS.x=MS.y=0;e.preventDefault()}});
+addEventListener('mouseup',e=>{if(e.button===0)MS.down=false});
+addEventListener('contextmenu',e=>{if(EX.lock)e.preventDefault()});
+addEventListener('wheel',e=>{if(!EX.lock||G.mode!=='fly'||!P)return;P.thr=clamp(P.thr-Math.sign(e.deltaY)*.05,0,1)},{passive:true});
+/* Anzeige des virtuellen Knüppels (nur bei Maussteuerung) */
+function mstickUp(){if(!EX.lock)return;const d=$('mstick').firstElementChild;d.style.transform=`translate(${MS.x*34}px,${MS.y*34}px)`}
+/* Tastenhilfe */
+function keyhelp(show){const k=$('keyhelp');if(show===undefined)show=k.hidden;k.hidden=!show;if(show&&G.mode==='fly')pause();if(show&&document.pointerLockElement)document.exitPointerLock()}
+addEventListener('keydown',e=>{if(e.key==='F1'||e.key==='?'){e.preventDefault();keyhelp()}else if(e.key==='Escape'&&!$('keyhelp').hidden){keyhelp(false);e.stopImmediatePropagation()}},true);
+$('kh-close').onclick=()=>keyhelp(false);$('o-keys').onclick=()=>keyhelp(true);
+$('o-mouse').hidden=!fineMouse;$('o-mouse').onclick=()=>{opt.mouse=!opt.mouse;save();opts()};
+
 /* ---------- Schleife ---------- */
 function step(dt){if(G.cine&&G.ff){G.ff=false;btns()}if(G.mode==='fly'&&surv&&G.ff&&!step.in){step.in=1;for(let i=0;i<3;i++)step(dt);step.in=0}if(G.mode==='fly'){G.t+=dt;opt.log=opt.log||{};opt.log.time=(opt.log.time||0)+dt;fly(dt);if(P.st!=='gone'&&P.st!=='trap'&&G.mode==='fly'&&!surv)G.m.up(dt);fxUp(dt);flaresUp(dt);debUp(dt);vaporUp(dt);for(const f of foes)foeUp(f,dt);ciwsUp(dt);ssUp(dt);deckLife(dt);things(dt);sonicUp(dt);chatter(dt);if(G.rt>0&&(G.rt-=dt)<=0)$('m-r').textContent='';$('msg').classList.toggle('ap',P.gear&&P.st==='air'&&P.pos.z<6000&&P.pos.z>0);glide.visible=false;
     const throttlePct=Math.round(P.thr*100);
@@ -9198,7 +9273,7 @@ function performanceWindow(dt){
  }else rate.good=0;
  if(Math.abs(cur-target)>.035){R.setPixelRatio(target);onResizePost();rate.wait=.38}
 }
-function frame(dt){
+function frame(dt){padPoll();mstickUp();
  const n=G.mode==='fly'?Math.max(1,Math.min(5,Math.ceil(dt/.0334))):1;
  for(let a=0;a<n;a++)step(dt/n);
  camera(dt);lamps();tuneScene();renderMain();drawHud();fpsHud()
@@ -9220,7 +9295,7 @@ function tick(t){
 }
 
 size();menu();
-window.nordwacht={gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
+window.nordwacht={EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
 const h=window.claude?.hot;h?.snapshot(()=>({i:G.mode==='menu'?-1:G.i}));const boot=d=>{if(d&&d.i>=0)start(d.i);requestAnimationFrame(tick)};h?.ready?h.ready(boot):boot(h?.data);
 
 

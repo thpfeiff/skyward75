@@ -254,3 +254,12 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   Simuliert geprüft: Einfach, Arcade, Simulation × beide Stickrichtungen × 7/30/60 FPS = 18 von 18 Landungen am Fangseil, Einstellung bleibt erhalten; Spielereingabe weiter umgekehrt (G.sy +0,93 / −0,93).
 - **Vollständig:** Offline-Update. Der Service Worker installiert eine neue Version nur, wenn alle Dateien geladen wurden; sonst wird die neue Kopie verworfen und die letzte vollständige bleibt aktiv.
   Simuliert geprüft: Update mit blockierter `js/game/29-flug.js` → alte Kopie (82 Einträge) bleibt, Offline-Start gelingt; späteres Update ohne Blockade → vollständiger Wechsel (82 Einträge), alte Kopie entfernt.
+
+## 29.12.2026 (Claude) · Ausbauplan Schritt 1: Gamepad, Maus, Tastenhilfe
+- **Vollständig:** Gamepad über die Gamepad-API (Standard-Belegung Xbox/PlayStation): linker Stick Rollen/Nicken mit Totzone und feinfühliger Mitte, RT/LT Schub (RT ganz = Nachbrenner),
+  A Katapult/Kanone/Aktion, B Rakete, X Täuschkörper, Y Ziel, Steuerkreuz Fahrwerk/Haken/Klappen/Luftbremse, Back Kamera, Start Pause, L3+R3 Schleudersitz. LB/RB und rechter Stick bleiben frei für Schritt 2 (Seitenruder).
+- **Vollständig:** Maussteuerung (nur mit Maus/Touchpad, in den Einstellungen einschaltbar): Klick ins Bild fängt den Zeiger, Maus als virtueller Knüppel mit Anzeige, linke Taste Kanone, rechte Rakete, Rad Schub, mittlere Taste mittig, Esc gibt frei.
+- **Vollständig:** Tastenhilfe für Tastatur, Maus und Gamepad: F1 oder ?, Knopf „Tasten“ im Menü und in der Pause; pausiert den Flug.
+- Gamepad/Maus sind eine zusätzliche Eingabequelle (EX) neben Tastatur, Touch und Neigung; „Hochziehen“ gilt für alle.
+- Getestet (simuliert, mit nachgebildetem Gamepad): Schub, Katapult, Rollen, Nicken, Fahrwerk, Kanone, Pause, Maus-Knüppel; alle Missionen, Landung in allen Steuerungsarten.
+  Nicht getestet: echtes Gamepad und echte Maus am Gerät.
