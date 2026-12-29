@@ -106,8 +106,8 @@ function things(dt){
   for(const m of[...msls]){m.t+=dt;const p=m.m.position,own=m.target===P;if(m.target&&!own&&!foes.includes(m.target))m.target=null;
     if(m.target){const d=m.target.pos.clone().sub(p),a=d.angleTo(m.dir),tr=(m.mine?1.5:.62)*dt;if(a>1.7)m.target=null;else{d.normalize();m.dir.lerp(d,Math.min(1,tr/Math.max(a,.001))).normalize()}}
     p.addScaledVector(m.dir,(m.mine?560:430)*dt);m.m.quaternion.setFromUnitVectors(V(0,0,-1),m.dir);if(Math.random()<.6)puff(p,'#f4efe4',2.2,.9);
-    let dead=m.t>12||p.y<-1;const tg=m.target;if(tg&&(tg.ship?hitF(tg,p.clone()):p.distanceTo(tg.pos)<22)){dead=true;if(own){boom(p,8);hurt(45)}else if(!m.mine){boom(p,6);tg.hp-=2;tg.hitE=1;if(tg.hp<=0)kill(tg)}else{LG2('hits');tg.hitMe=1;if(tg.ship){boom(p,14);tg.hp-=22;if(tg.hp<=0)kill(tg)}else kill(tg)}}
-    if(dead){drop(m.m);msls.splice(msls.indexOf(m),1)}}
+    let dead=m.t>12||p.y<-1;const tg=m.target;if(tg&&(tg.ship?hitF(tg,p.clone()):p.distanceTo(tg.pos)<22)){dead=true;m.hit=1;if(own){boom(p,8);hurt(45)}else if(!m.mine){boom(p,6);tg.hp-=2;tg.hitE=1;if(tg.hp<=0)kill(tg)}else{LG2('hits');tg.hitMe=1;if(tg.ship){boom(p,14);tg.hp-=22;if(tg.hp<=0)kill(tg)}else kill(tg)}}
+    if(dead){if(m.mine)pipEnd(m);drop(m.m);msls.splice(msls.indexOf(m),1)}}
   for(const b of[...bits]){b.t+=dt;if(b.pack){b.vel.x*=Math.exp(-1.2*dt);b.vel.z*=Math.exp(-1.2*dt);b.vel.y=-16}else{b.m.scale.setScalar(b.s*(1+b.t));b.m.material.opacity=Math.max(0,1-b.t/b.life)}
     b.m.position.addScaledVector(b.vel,dt);let dead=b.t>b.life;if(b.pack&&b.m.position.y<2){dead=true;const d=Math.hypot(b.m.position.x-G.raft.position.x,b.m.position.z-G.raft.position.z);if(d<260&&!G.home)home('Paket angekommen. Ein Boot ist unterwegs.');else if(!G.home)radio(`Daneben: ${Math.round(d)} m. Neuer Anflug.`,6)}
     if(dead){b.m.material.dispose();drop(b.m);bits.splice(bits.indexOf(b),1)}}}

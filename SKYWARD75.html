@@ -146,6 +146,12 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
 #mstick{position:fixed;left:50%;bottom:18%;width:84px;height:84px;margin-left:-42px;border:1.5px solid #9dff9d88;border-radius:50%;pointer-events:none;z-index:30}
 #mstick[hidden]{display:none}
 #mstick i{position:absolute;left:36px;top:36px;width:12px;height:12px;border-radius:50%;background:#9dff9d}
+
+/* Raketenkamera (Bild im Bild) */
+#pip{position:fixed;z-index:25;border:2px solid #fff1dea0;border-radius:4px;box-shadow:0 2px 10px #0008;cursor:pointer;background:transparent}
+#pip[hidden]{display:none}
+#pip span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:#000a;color:#fff1de;font:600 11px/1.25 system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pip span.hit{color:#7dff8a;font-size:16px}#pip span.miss{color:#ff7a6a;font-size:16px}
 </style>
 </head>
 <body class="loading">
@@ -155,7 +161,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
   <header><h1>SKYWARD 75</h1><p class="sub">PACIFIC INTERCEPTOR</p><p class="tag">One Carrier. One Mission. Millions to Protect.</p><p>Du fliegst eine F/A-18 von der USS Harry S. Truman (CVN 75). Starten, Auftrag erfüllen, heil wieder landen.</p><button id="tourButton">Bucht ansehen</button><button id="mapButton">Kartendaten</button><button id="quickGq">Mobil Lite wählen</button></header>
   <section id="sheet"><p id="rank"></p>
     <div id="list"></div>
-    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-keys">Tasten</button><button id="o-mouse" hidden></button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
+    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-keys">Tasten</button><button id="o-mouse" hidden></button><button id="o-pip"></button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
     <p id="o-own" hidden></p>
     <p id="keys">Tastatur: Pfeile steuern, R/F Schub, N Musik, Enter Katapult, Leertaste Kanone, M Rakete oder Abwurf, C Täuschkörper, G Fahrwerk, T Ziel, V Sicht, P Pause.</p>
   <div id="mapAttribution" hidden><span id="mapOSM" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · Grundrisse unter „Kartendaten“ erhältlich. </span><span id="mapDEM" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles</a> · Mapzen / Tilezen · AWS Open Data. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.</span></div></section>
@@ -172,6 +178,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
 </div>
 <div id="panel" hidden><h2 id="p-h"></h2><p id="p-t"></p><div><button id="p-a"></button><button id="p-b">Zur Einsatzliste</button><button id="p-k" onclick="document.getElementById('o-keys').click()">Tasten</button></div></div>
 <div id="mstick" hidden><i></i></div>
+<div id="pip" hidden title="Raketenkamera – antippen zum Schließen"><span id="pip-l"></span></div>
 <div id="keyhelp" hidden role="dialog" aria-label="Tastenbelegung"><div class="kh"><h2>Steuerung</h2><button id="kh-close" aria-label="Schließen">✕</button>
 <table><thead><tr><th>Funktion</th><th>Tastatur</th><th>Maus</th><th>Gamepad</th></tr></thead><tbody>
 <tr><td>Nase hoch / runter</td><td>↓ / ↑</td><td>Maus zu dir / weg</td><td>linker Stick zurück / vor</td></tr>
@@ -8085,7 +8092,7 @@ function home(t){G.home=true;setTimeout(()=>say('Marshal',CS+', Marshal, mother 
 function tgtNext(){if(G.gates?.length)return tgt={pos:G.gates[0].position,vel:V(),kind:'gate'};if(G.boat)return tgt=G.boat;/* Feindliche, aufschaltbare Ziele zuerst; freundliche oder noch nicht identifizierte Maschinen danach */const L=[...foes.filter(f=>!f.calm&&!f.dive),...foes.filter(f=>f.calm||f.dive)],i=L.indexOf(tgt);tgt=L.length?L[(i+1)%L.length]:null;lock=0}
 
 function start(i){beginStats(MIS[i].demo);audio();music();TILT.p0=null;if(opt.fm==='easy'&&!(opt.log&&opt.log.easyHint>2)){LG2('easyHint');setTimeout(()=>G.mode==='fly'&&radio('Stick zur Seite = Kurve, loslassen = geradeaus. Daumen links aufsetzen.',8),2500)}if(opt.tilt&&!TILT.on)tiltOn();$('m-c').textContent='';surv=null;G.ff=false;G.cine=null;G.noCan=0;G.ejH=0;FLR.length=0;DEB.length=0;FX.length=0;flareL.intensity=0;clearScars();own.userData.canopy.visible=true;windInit();{const rn=(G.run||0)+1;setTimeout(()=>G.mode==='fly'&&G.run===rn&&radio('Wind '+G.windTxt+'.',4),4500)}for(const e of ESC){e.o.position.set(e.home[0],0,e.home[1]);e.o.rotation.y=e.home[2];e.o.userData.h=undefined}own.userData.abK=0;G.sx=G.sy=G.pr=0;for(const o of[...dyn])drop(o);foes=[];shots=[];msls=[];bits=[];tgt=null;lock=0;view=1;
-  ciwsReset();ssReset();deckReset();G.run=(G.run||0)+1;G.gk=1;Object.assign(G,{ap:null,scr:null,lead:null,man:null,blips:null,apph:0,fired:0,vip:null,rn:null,cs:null,f:null,sg:0,ct:8,ct2:0,lso:0,ball:0,mach:0,boomK:0,mode:'fly',i,m:MIS[i],t:0,home:false,gates:null,boat:null,packs:0,hits:0,shake:0});
+  ciwsReset();ssReset();deckReset();pipStop();G.run=(G.run||0)+1;G.gk=1;Object.assign(G,{ap:null,scr:null,lead:null,man:null,blips:null,apph:0,fired:0,vip:null,rn:null,cs:null,f:null,sg:0,ct:8,ct2:0,lso:0,ball:0,mach:0,boomK:0,mode:'fly',i,m:MIS[i],t:0,home:false,gates:null,boat:null,packs:0,hits:0,shake:0});
   catSel();P={pos:V(CAT1.start.x,DECK+2.5,CAT1.start.z),q:new T.Quaternion().setFromAxisAngle(V(0,1,0),CAT1.yaw),v:0,thr:0,gear:true,st:'deck',hp:100,gun:500,msl:6,flr:10,cd:0,fuel:4900,eng:[1,1],brk:false,hookM:null,flapM:null,dmg:{ail:0,stab:0,wing:0,gearD:0,leak:0,roll:0,inst:0,fire:[0,0],smoke:[0,0]}};
   LG2('start');env(wxPick(G.m.env));I={x:0,y:0,gun:false};$('menu').hidden=$('panel').hidden=true;$('ui').hidden=false;$('b-jump').hidden=true;camP.set(26,40,125);G.m.go();btns()}
 function btns(){if(surv){const s=surv;$('b-cat').hidden=$('b-ej').hidden=true;for(const b of['b-gun','b-msl','b-flr'])$(b).hidden=false;$('b-msl').textContent=`Signal ${s.flr}`;$('b-flr').textContent=`Rauch ${s.smk}`;$('b-gun').textContent=`Pistole ${s.ammo}`;$('b-gear').textContent=s.raft?'Floß ✓':'Floß';$('b-flap').textContent='Lampe';$('b-hook').textContent='Funk';$('b-brk').textContent=`Hilfe ${s.kit}`;$('b-tgt').textContent=s.ph==='chute'?'Zeitraffer':'Aktion';$('b-jump').hidden=false;$('b-jump').textContent=G.ff?'Normale Zeit':'Zeitraffer ×4';for(const b of['b-gear','b-flap','b-hook','b-brk'])$(b).classList.remove('on');$('b-flap').classList.toggle('on',!!s.lampOn);return}
@@ -8097,9 +8104,9 @@ function end(ok,text,grade){if(G.mode!=='fly')return;const res=ok==='rescue';if(
   panel(res?'Pilot gerettet':ok?(m.demo?'Vorführung beendet':'Auftrag erfüllt'):'Abgebrochen',msg+(m.demo?demoSummary():''),nx!=null?'Weiter: '+MIS[nx].n:'Noch einmal',()=>{menu();brief(nx??G.i)});I.gun=false}
 function panel(h,t,a,f){$('p-h').textContent=h;$('p-t').textContent=t;$('p-a').textContent=a;$('p-a').onclick=f;$('panel').hidden=false}
 function pause(){if(G.mode==='fly'){G.mode='pause';panel('Pause','Der Motor läuft im Leerlauf.','Weiterfliegen',pause)}else if(G.mode==='pause'){G.mode='fly';$('panel').hidden=true}}
-function menu(){G.mode='menu';ciwsReset();surv=null;G.cine=null;clearScars();FX.length=0;FLR.length=0;DEB.length=0;flareL.intensity=0;{const u=own.userData;u.ck.visible=false;u.canopy.visible=u.seat.visible=u.body.visible=true;cam.near=1.5;cam.fov=60;cam.updateProjectionMatrix()}$('ui').hidden=$('panel').hidden=true;$('menu').hidden=false;for(const o of[...dyn])drop(o);foes=[];env('abend');own.position.set(0,DECK+2.5,60);own.quaternion.identity();own.visible=legs.visible=true;flame.visible=false;glide.visible=false;
+function menu(){G.mode='menu';ciwsReset();pipStop();surv=null;G.cine=null;clearScars();FX.length=0;FLR.length=0;DEB.length=0;flareL.intensity=0;{const u=own.userData;u.ck.visible=false;u.canopy.visible=u.seat.visible=u.body.visible=true;cam.near=1.5;cam.fov=60;cam.updateProjectionMatrix()}$('ui').hidden=$('panel').hidden=true;$('menu').hidden=false;for(const o of[...dyn])drop(o);foes=[];env('abend');own.position.set(0,DECK+2.5,60);own.quaternion.identity();own.visible=legs.visible=true;flame.visible=false;glide.visible=false;
   const nE=CHAIN.find(id=>!(opt.done||{})[id]);$('list').innerHTML=[['A','Ausbildung'],['E','Einsätze'],['W','Weitere Einsätze']].map(([sc,t])=>`<h2 class="sec">${t}${sc==='E'&&!opt.qual?' · nach bestandener Qualifikation':''}</h2>`+MIS.map((m,i)=>{if(m.sec!==sc)return'';const u=unlocked(m),dn=(opt.done||{})[m.id],nx=(sc==='E'&&m.id===nE&&u)||(!opt.qual&&m.id==='quali');return`<button data-i="${i}" class="${nx?'next':''}" ${u?'':'disabled'}><b>${m.n}${dn&&!m.demo?` · ${dn} Punkte`:''}</b>${u?m.d:'Gesperrt: vorherigen Einsatz erfüllen.'}</button>`}).join('')).join('');$('rank').textContent='Rang: '+rank()+' · Mond heute: '+PHN;opts()}
-function opts(){$('o-mouse').textContent='Maussteuerung: '+(opt.mouse?'an (ins Bild klicken)':'aus');$('o-cat').textContent='Startkatapult: '+(opt.cat||1)+' ('+['Bug rechts','Bug links','Winkeldeck innen','Winkeldeck außen'][(opt.cat||1)-1]+')';$('quickGq').textContent=opt.gq==='mobil'?'Mobil Lite wählen':'Mobil wählen';$('o-fm').textContent='Steuerung: '+({easy:'Einfach',arcade:'Arcade',sim:'Simulation'}[opt.fm]||'Arcade');$('o-tilt').hidden=!('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches);$('o-tilt').textContent='Durch Neigen steuern: '+(opt.tilt?'an':'aus');$('o-assist').textContent=(opt.fm==='sim'?'Landeschub-Automatik: ':opt.fm==='easy'?'Landeschub-Automatik: ':'Stabilisierung und Landeschub: ')+(opt.assist?'an':'aus');$('o-shk').value=opt.shk??20;$('o-shkV').textContent=(opt.shk??20)+' %';$('o-ckl').value=opt.ckl??70;$('o-cklV').textContent=(opt.ckl??70)+' %';$('o-inv').textContent='Hochziehen: Stick '+(opt.inv?'nach oben':'nach unten');$('o-snd').textContent='Ton: '+(opt.snd?'an':'aus');$('o-hq').textContent='Grafik: '+((window.GQNAMES||{})[opt.gq]||'Hoch');$('o-wx').textContent='Wetter: '+(WXN[opt.wx||'auto']);$('o-fps').textContent='Bildrate anzeigen: '+(opt.fps===false?'aus':'an');$('o-mus').textContent='Musik: '+(opt.mus?'an':'aus');$('o-radio').textContent='Funk: '+(opt.radio?'an':'aus');$('o-style').textContent='Musik: '+({track:'Blue Water Seven',hero:'heldenhaft (Synthesizer)',orch:'ruhig (Synthesizer)'}[opt.mstyle]||'Blue Water Seven');$('b-mus').classList.toggle('off',!opt.mus);$('o-del').hidden=!ownName;$('o-own').hidden=!ownName;if(ownName)$('o-own').textContent='Eigene Musik: '+ownName+' (nur auf diesem Gerät gespeichert)'}
+function opts(){$('o-pip').textContent='Raketenkamera: '+(opt.pip===false?'aus':'an');$('o-mouse').textContent='Maussteuerung: '+(opt.mouse?'an (ins Bild klicken)':'aus');$('o-cat').textContent='Startkatapult: '+(opt.cat||1)+' ('+['Bug rechts','Bug links','Winkeldeck innen','Winkeldeck außen'][(opt.cat||1)-1]+')';$('quickGq').textContent=opt.gq==='mobil'?'Mobil Lite wählen':'Mobil wählen';$('o-fm').textContent='Steuerung: '+({easy:'Einfach',arcade:'Arcade',sim:'Simulation'}[opt.fm]||'Arcade');$('o-tilt').hidden=!('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches);$('o-tilt').textContent='Durch Neigen steuern: '+(opt.tilt?'an':'aus');$('o-assist').textContent=(opt.fm==='sim'?'Landeschub-Automatik: ':opt.fm==='easy'?'Landeschub-Automatik: ':'Stabilisierung und Landeschub: ')+(opt.assist?'an':'aus');$('o-shk').value=opt.shk??20;$('o-shkV').textContent=(opt.shk??20)+' %';$('o-ckl').value=opt.ckl??70;$('o-cklV').textContent=(opt.ckl??70)+' %';$('o-inv').textContent='Hochziehen: Stick '+(opt.inv?'nach oben':'nach unten');$('o-snd').textContent='Ton: '+(opt.snd?'an':'aus');$('o-hq').textContent='Grafik: '+((window.GQNAMES||{})[opt.gq]||'Hoch');$('o-wx').textContent='Wetter: '+(WXN[opt.wx||'auto']);$('o-fps').textContent='Bildrate anzeigen: '+(opt.fps===false?'aus':'an');$('o-mus').textContent='Musik: '+(opt.mus?'an':'aus');$('o-radio').textContent='Funk: '+(opt.radio?'an':'aus');$('o-style').textContent='Musik: '+({track:'Blue Water Seven',hero:'heldenhaft (Synthesizer)',orch:'ruhig (Synthesizer)'}[opt.mstyle]||'Blue Water Seven');$('b-mus').classList.toggle('off',!opt.mus);$('o-del').hidden=!ownName;$('o-own').hidden=!ownName;if(ownName)$('o-own').textContent='Eigene Musik: '+ownName+' (nur auf diesem Gerät gespeichert)'}
 
 
 
@@ -8108,7 +8115,7 @@ const octa=new T.OctahedronGeometry(1);
 function puff(p,c,s,life,vel=V(),o={}){if(!o.pack){const hot=/^#ff[d-f]/i.test(c);return fx(p.clone(),{c,tex:hot?fireTex:smokeTex,blend:hot?T.AdditiveBlending:T.NormalBlending,s:s*1.7,life,v:vel.clone(),grow:1.6,a:hot?.9:.7,fin:.08,wind:.3})}if(bits.length>170)return;const m=add(new T.Mesh(octa,new T.MeshBasicMaterial({color:c,transparent:true})));m.position.copy(p);m.scale.setScalar(s);const b={m,s,life,t:0,vel,...o};bits.push(b);return b}
 const tracer=new T.BoxGeometry(.9,.9,16);
 function bullet(p,q,v,mine){const m=add(new T.Mesh(tracer,new T.MeshBasicMaterial({color:mine?0xfff1a8:0xff7a9a})));m.quaternion.copy(q);m.position.copy(p);shots.push({m,vel:fwd(q).multiplyScalar(v+900),t:0,mine})}
-function missile(p,q,target,mine){const m=add(mesh([...loft('#ffffff','#ff5a36',[[-2.5,.1,.1],[-1.5,.4,.4],[2.5,.4,.4]])]));m.scale.setScalar(1.8);m.position.copy(p);msls.push({m,dir:fwd(q),target,mine,t:0});missileSnd(p,mine)}
+function missile(p,q,target,mine){const m=add(mesh([...loft('#ffffff','#ff5a36',[[-2.5,.1,.1],[-1.5,.4,.4],[2.5,.4,.4]])]));m.scale.setScalar(1.8);m.position.copy(p);msls.push({m,dir:fwd(q),target,mine,t:0});missileSnd(p,mine);if(mine)pipStart(msls[msls.length-1])}
 /* Raketenstart: Klacken der Startschiene, Zündknall, Brüllen des Feststoffmotors mit Knistern, das mit der Entfernung dunkler und leiser wird (Doppler-Abfall).
    Eigene Starts von links nach Mitte geschwenkt; fremde Starts mit Schallverzögerung, Dämpfung und Tiefpass nach Entfernung. */
 function missileSnd(p,mine){if(!AC||!opt.snd)return;const d=mine?0:cam.position.distanceTo(p);if(d>9000)return;
@@ -8364,8 +8371,8 @@ function things(dt){
   for(const m of[...msls]){m.t+=dt;const p=m.m.position,own=m.target===P;if(m.target&&!own&&!foes.includes(m.target))m.target=null;
     if(m.target){const d=m.target.pos.clone().sub(p),a=d.angleTo(m.dir),tr=(m.mine?1.5:.62)*dt;if(a>1.7)m.target=null;else{d.normalize();m.dir.lerp(d,Math.min(1,tr/Math.max(a,.001))).normalize()}}
     p.addScaledVector(m.dir,(m.mine?560:430)*dt);m.m.quaternion.setFromUnitVectors(V(0,0,-1),m.dir);if(Math.random()<.6)puff(p,'#f4efe4',2.2,.9);
-    let dead=m.t>12||p.y<-1;const tg=m.target;if(tg&&(tg.ship?hitF(tg,p.clone()):p.distanceTo(tg.pos)<22)){dead=true;if(own){boom(p,8);hurt(45)}else if(!m.mine){boom(p,6);tg.hp-=2;tg.hitE=1;if(tg.hp<=0)kill(tg)}else{LG2('hits');tg.hitMe=1;if(tg.ship){boom(p,14);tg.hp-=22;if(tg.hp<=0)kill(tg)}else kill(tg)}}
-    if(dead){drop(m.m);msls.splice(msls.indexOf(m),1)}}
+    let dead=m.t>12||p.y<-1;const tg=m.target;if(tg&&(tg.ship?hitF(tg,p.clone()):p.distanceTo(tg.pos)<22)){dead=true;m.hit=1;if(own){boom(p,8);hurt(45)}else if(!m.mine){boom(p,6);tg.hp-=2;tg.hitE=1;if(tg.hp<=0)kill(tg)}else{LG2('hits');tg.hitMe=1;if(tg.ship){boom(p,14);tg.hp-=22;if(tg.hp<=0)kill(tg)}else kill(tg)}}
+    if(dead){if(m.mine)pipEnd(m);drop(m.m);msls.splice(msls.indexOf(m),1)}}
   for(const b of[...bits]){b.t+=dt;if(b.pack){b.vel.x*=Math.exp(-1.2*dt);b.vel.z*=Math.exp(-1.2*dt);b.vel.y=-16}else{b.m.scale.setScalar(b.s*(1+b.t));b.m.material.opacity=Math.max(0,1-b.t/b.life)}
     b.m.position.addScaledVector(b.vel,dt);let dead=b.t>b.life;if(b.pack&&b.m.position.y<2){dead=true;const d=Math.hypot(b.m.position.x-G.raft.position.x,b.m.position.z-G.raft.position.z);if(d<260&&!G.home)home('Paket angekommen. Ein Boot ist unterwegs.');else if(!G.home)radio(`Daneben: ${Math.round(d)} m. Neuer Anflug.`,6)}
     if(dead){b.m.material.dispose();drop(b.m);bits.splice(bits.indexOf(b),1)}}}
@@ -8750,6 +8757,42 @@ function camera(dt){
   let w=0;G.cloudT=0;const fd=FOGD[G.env]??.4;for(const k of clouds.concat(FOG)){const dx=(c.x-k.c.x)/k.rh,dy=(c.y-k.c.y)/k.rv,dz=(c.z-k.c.z)/k.rh,d=dx*dx+dy*dy+dz*dz;if(d<1){const v=(1-d)*(k.fog?fd*.8:1);if(v>w){w=v;G.cloudT=!k.fog&&G.env!=='mittag'?1:!k.fog?.4:0}}}G.wo=G.mode==='menu'?0:Math.min(1,w*1.6);G.woS=(G.woS||0)+(G.wo-(G.woS||0))*Math.min(1,dt*2.2);G.turb=G.mode==='fly'&&G.cloudT?G.woS*.12:0;G.wet=clamp((G.wet||0)+(G.woS>.35?dt*.5:-dt/7),0,1)}water.material.uniforms.time.value+=dt*.6;water.visible=(window.GQI_??2)>=1;seaLo.visible=!water.visible;sun.castShadow=(window.GQI_??2)>=1;oceanUp(dt);wxUp(dt);cam.updateMatrixWorld()}
 
 
+
+/* ---------- Raketenkamera (Bild im Bild) ----------
+   Folgt der zuletzt abgefeuerten eigenen Rakete von hinten und blickt aufs Ziel; nach Treffer oder Fehlschuss bleibt das Bild 2,5 s stehen
+   (TREFFER / VERFEHLT). Leistung: eigene, niedrig aufgelöste Bildfläche ohne Nachbearbeitung, ohne neue Schattenberechnung und ohne
+   Wasserspiegelung; in den schnellen Stufen jedes 3. Bild neu gerechnet, sonst jedes 2.; angezeigt wird in jedem Bild (1 zusätzlicher Zeichenaufruf).
+   Ein- und ausschalten in den Einstellungen („Raketenkamera“), Antippen des Fensters schließt es. */
+const PIP={on:false,m:null,tg:null,t:0,hold:0,res:'',k:0,p:V(),d:V(0,0,-1),look:V(),
+ cam:new T.PerspectiveCamera(46,4/3,2,14000),rt:null,w:0,h:0};
+const pipQuad=(()=>{const s=new T.Scene(),c=new T.OrthographicCamera(-1,1,1,-1,0,1),m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({depthTest:false,depthWrite:false}));s.add(m);return{s,c,m}})();
+function pipStart(m){if(opt.pip===false)return;PIP.on=true;PIP.m=m;PIP.tg=m.target||null;PIP.t=0;PIP.hold=0;PIP.res='';PIP.k=0;PIP.p.copy(m.m.position);PIP.d.copy(m.dir);$('pip').hidden=false;pipLabel()}
+function pipEnd(m){if(!PIP.on||PIP.m!==m)return;PIP.m=null;PIP.hold=2.5;PIP.res=m.hit?'TREFFER':'VERFEHLT';pipLabel()}
+function pipStop(){PIP.on=false;PIP.m=null;PIP.hold=0;$('pip').hidden=true}
+function pipLabel(){const l=$('pip-l');if(!l)return;if(PIP.res){l.textContent=PIP.res;l.className=PIP.res==='TREFFER'?'hit':'miss';return}
+ const tg=PIP.tg&&foes.includes(PIP.tg)?PIP.tg:null;l.className='';l.textContent=tg?`RAKETE · Ziel ${(tg.pos.distanceTo(PIP.p)/1000).toFixed(1)} km · ${PIP.t.toFixed(1)} s`:`RAKETE · ohne Ziel · ${PIP.t.toFixed(1)} s`}
+function pipUp(dt){if(!PIP.on)return;if(G.mode==='menu'){pipStop();return}if(G.mode==='pause')return;
+ if(PIP.m){PIP.t+=dt;PIP.p.copy(PIP.m.m.position);PIP.d.copy(PIP.m.dir);if(PIP.m.target)PIP.tg=PIP.m.target}
+ else{PIP.hold-=dt;if(PIP.hold<=0){pipStop();return}}
+ const tg=PIP.tg&&foes.includes(PIP.tg)?PIP.tg:null,want=tg?tg.pos:PIP.p.clone().addScaledVector(PIP.d,200);
+ /* Verfolgerblick hinter der Rakete, Blick weich aufs Ziel */const back=PIP.m?14:30,eye=PIP.p.clone().addScaledVector(PIP.d,-back).add(V(0,PIP.m?2.6:6,0));
+ /* Zoom: weit entferntes Ziel enger einfangen */const dd=tg?tg.pos.distanceTo(PIP.p):600,fv=50-30*clamp((dd-300)/2200,0,1);PIP.cam.fov+=(fv-PIP.cam.fov)*Math.min(1,dt*3);
+ PIP.cam.position.lerp(eye,PIP.t<.05?1:Math.min(1,dt*10));PIP.look.lerp(want,PIP.t<.05?1:Math.min(1,dt*6));PIP.cam.lookAt(PIP.look);
+ if((PIP.k++&7)===0||PIP.res)pipLabel()}
+function pipRender(){if(!PIP.on)return;const el=$('pip'),cw=R.domElement.clientWidth,ch=R.domElement.clientHeight;if(!cw)return;
+ const top=cw<ch?104:64,w=Math.round(Math.max(150,Math.min(340,cw*(cw<ch?.44:.26),(ch*(cw<ch?.44:.41)-top)/.75))),h=Math.round(w*.75),x=cw-w-12,y=ch-h-top;
+ if(el.style.width!==w+'px'){el.style.width=w+'px';el.style.height=h+'px';el.style.right='12px';el.style.top=top+'px'}
+ const fast=GQ().fast;PIP.cam.aspect=w/h;PIP.cam.far=fast?7000:14000;PIP.cam.updateProjectionMatrix();
+ const sa=R.shadowMap.autoUpdate,wo=(typeof water!=='undefined'&&water)?water.onBeforeRender:null;
+ const pre=()=>{R.shadowMap.autoUpdate=false;if(wo)water.onBeforeRender=()=>{}},post=()=>{R.shadowMap.autoUpdate=sa;if(wo)water.onBeforeRender=wo};
+ const ac=R.autoClear;
+ if(!composer){/* schnelle Stufen: direkt in den Bildschirmausschnitt – gleiche Shader wie das Hauptbild, keine Zusatzkompilierung */
+  pre();R.autoClear=false;R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);R.clear(true,true,false);R.render(S,PIP.cam);R.setScissorTest(false);R.setViewport(0,0,cw,ch);R.autoClear=ac;post();return}
+ /* Stufen mit Nachbearbeitung: eigene kleine Bildfläche wie die Hauptbildfläche, nur jedes 2. Bild neu */
+ const pr=R.getPixelRatio(),tw=Math.min(480,Math.round(w*pr*.8)),th=Math.round(tw*.75);
+ if(!PIP.rt||PIP.w!==tw){if(PIP.rt)PIP.rt.dispose();PIP.rt=new T.WebGLRenderTarget(tw,th,{type:R.capabilities.isWebGL2?T.HalfFloatType:T.UnsignedByteType});PIP.w=tw;PIP.h=th;const mm=pipQuad.m.material;mm.map=PIP.rt.texture;mm.toneMapped=false;mm.needsUpdate=true}
+ if(PIP.k%2===0||PIP.res&&PIP.hold>2.4){pre();R.setRenderTarget(PIP.rt);R.clear();R.render(S,PIP.cam);R.setRenderTarget(null);post()}
+ R.autoClear=false;R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);R.render(pipQuad.s,pipQuad.c);R.setScissorTest(false);R.setViewport(0,0,cw,ch);R.autoClear=ac}
 
 /* ---------- Anzeigen ---------- */
 const prj=v=>{const p=v.clone().project(cam);return{x:(p.x+1)/2*W,y:(1-p.y)/2*Hh,ok:p.z<1&&v.clone().sub(cam.position).dot(cam.getWorldDirection(V()))>0}};
@@ -9244,6 +9287,7 @@ function mstickUp(){if(!EX.lock)return;const d=$('mstick').firstElementChild;d.s
 function keyhelp(show){const k=$('keyhelp');if(show===undefined)show=k.hidden;k.hidden=!show;if(show&&G.mode==='fly')pause();if(show&&document.pointerLockElement)document.exitPointerLock()}
 addEventListener('keydown',e=>{if(e.key==='F1'||e.key==='?'){e.preventDefault();keyhelp()}else if(e.key==='Escape'&&!$('keyhelp').hidden){keyhelp(false);e.stopImmediatePropagation()}},true);
 $('kh-close').onclick=()=>keyhelp(false);$('o-keys').onclick=()=>keyhelp(true);
+$('o-pip').onclick=()=>{opt.pip=opt.pip===false;save();opts();if(opt.pip===false)pipStop()};$('pip').onclick=()=>pipStop();
 $('o-mouse').hidden=!fineMouse;$('o-mouse').onclick=()=>{opt.mouse=!opt.mouse;save();opts()};
 
 /* ---------- Schleife ---------- */
@@ -9305,7 +9349,7 @@ function performanceWindow(dt){
 function frame(dt){padPoll();mstickUp();
  const n=G.mode==='fly'?Math.max(1,Math.min(5,Math.ceil(dt/.0334))):1;
  for(let a=0;a<n;a++)step(dt/n);
- camera(dt);lamps();tuneScene();renderMain();drawHud();fpsHud()
+ camera(dt);pipUp(dt);lamps();tuneScene();renderMain();pipRender();drawHud();fpsHud()
 }
 function tick(t){
  if(!loop)return;
@@ -9324,7 +9368,7 @@ function tick(t){
 }
 
 size();menu();
-window.nordwacht={GP,WND,EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
+window.nordwacht={PIP,missile,graphicLevel,get msls(){return msls},GP,WND,EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
 const h=window.claude?.hot;h?.snapshot(()=>({i:G.mode==='menu'?-1:G.i}));const boot=d=>{if(d&&d.i>=0)start(d.i);requestAnimationFrame(tick)};h?.ready?h.ready(boot):boot(h?.data);
 
 

@@ -3,7 +3,7 @@ const octa=new T.OctahedronGeometry(1);
 function puff(p,c,s,life,vel=V(),o={}){if(!o.pack){const hot=/^#ff[d-f]/i.test(c);return fx(p.clone(),{c,tex:hot?fireTex:smokeTex,blend:hot?T.AdditiveBlending:T.NormalBlending,s:s*1.7,life,v:vel.clone(),grow:1.6,a:hot?.9:.7,fin:.08,wind:.3})}if(bits.length>170)return;const m=add(new T.Mesh(octa,new T.MeshBasicMaterial({color:c,transparent:true})));m.position.copy(p);m.scale.setScalar(s);const b={m,s,life,t:0,vel,...o};bits.push(b);return b}
 const tracer=new T.BoxGeometry(.9,.9,16);
 function bullet(p,q,v,mine){const m=add(new T.Mesh(tracer,new T.MeshBasicMaterial({color:mine?0xfff1a8:0xff7a9a})));m.quaternion.copy(q);m.position.copy(p);shots.push({m,vel:fwd(q).multiplyScalar(v+900),t:0,mine})}
-function missile(p,q,target,mine){const m=add(mesh([...loft('#ffffff','#ff5a36',[[-2.5,.1,.1],[-1.5,.4,.4],[2.5,.4,.4]])]));m.scale.setScalar(1.8);m.position.copy(p);msls.push({m,dir:fwd(q),target,mine,t:0});missileSnd(p,mine)}
+function missile(p,q,target,mine){const m=add(mesh([...loft('#ffffff','#ff5a36',[[-2.5,.1,.1],[-1.5,.4,.4],[2.5,.4,.4]])]));m.scale.setScalar(1.8);m.position.copy(p);msls.push({m,dir:fwd(q),target,mine,t:0});missileSnd(p,mine);if(mine)pipStart(msls[msls.length-1])}
 /* Raketenstart: Klacken der Startschiene, Zündknall, Brüllen des Feststoffmotors mit Knistern, das mit der Entfernung dunkler und leiser wird (Doppler-Abfall).
    Eigene Starts von links nach Mitte geschwenkt; fremde Starts mit Schallverzögerung, Dämpfung und Tiefpass nach Entfernung. */
 function missileSnd(p,mine){if(!AC||!opt.snd)return;const d=mine?0:cam.position.distanceTo(p);if(d>9000)return;

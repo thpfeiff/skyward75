@@ -274,3 +274,22 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   Im Landeanflug (Fahrwerk aus, < 9 km vom Träger) keine Warnung vor Wasser. Gebäude und Brücken werden nicht berücksichtigt.
 - Getestet (simuliert): 9 Vorführflüge bei Wind bis 17 kt ohne Fehlalarm gelandet; Landung in allen vier Steuerungsarten (Noten 63/84/90/90 statt 81/82/96/94 ohne Wind); alle Missionen;
   Sturzflug → PULL UP bei 497 m; Kurs auf Mount Tamalpais → TERRAIN.
+
+## Raketenkamera (Bild im Bild)
+
+- Neues Modul `js/game/34b-raketenkamera.js`. Feuert der Spieler eine Rakete ab, öffnet sich oben rechts ein kleines Fenster. Die Kamera fliegt hinter der Rakete her und blickt auf das Ziel; je weiter das Ziel weg ist, desto enger wird das Bild.
+- Unten im Fenster stehen Entfernung zum Ziel und Flugzeit. Nach einem Treffer steht dort **TREFFER** (grün), nach einem Fehlschuss **VERFEHLT** (rot). Das Fenster bleibt danach noch 2,5 s offen und schließt sich dann.
+- Ausschalten in den Einstellungen („Raketenkamera: an/aus“). Antippen des Fensters schließt es sofort.
+- Leistung:
+  - In den Stufen ohne Nachbearbeitung (Mobil Lite, Mobil, Mittel) wird direkt in den Bildausschnitt gezeichnet, mit denselben Shadern wie das Hauptbild. So entstehen keine Ruckler durch neue Shader. Die Sichtweite ist in den schnellen Stufen auf 7 km begrenzt.
+  - In den Stufen mit Nachbearbeitung wird in eine eigene kleine Bildfläche gezeichnet, nur jedes 2. Bild neu.
+  - Es gibt keine neue Schattenberechnung und keine Wasserspiegelung für das Fenster.
+  - Kosten nur während eine eigene Rakete fliegt (simuliert, SwiftShader):
+
+    | Stufe | Zeichenaufrufe ohne Fenster | Zusätzlich durch das Fenster |
+    |---|---|---|
+    | Mobil | ~128 | +33 |
+    | Mittel | ~340 | +31 |
+
+  - Die FPS auf echten Geräten sind **nicht gemessen**.
+- Simulierter Test: Treffer und Fehlschuss jeweils in den Stufen Mobil Lite, Mobil, Mittel, Hoch und Ultra. Es gab keine Shaderfehler und keinen Kontextverlust, und alle Einsätze laufen wie zuvor.

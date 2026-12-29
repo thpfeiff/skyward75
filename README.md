@@ -96,3 +96,6 @@ Adresse: **https://thpfeiff.github.io/skyward75/** (GitHub Pages, Repository `th
 Aktualisierung: Jede Änderung, die ins Repository hochgeladen wird, veröffentlicht GitHub automatisch (Ablauf „Veröffentlichen“ in `.github/workflows/pages.yml`).
 Die App lädt mit Verbindung immer die neueste Fassung; ohne Verbindung startet sie aus der gespeicherten Kopie (Service Worker `sw.js`, erzeugt von `tools/build_sw.py`).
 Einmalig einzurichten auf GitHub: Repository auf öffentlich stellen, unter Settings → Pages als Quelle „GitHub Actions“ wählen.
+
+### Raketenkamera
+Nach dem Abschuss einer eigenen Rakete zeigt ein kleines Fenster oben rechts den Flug der Rakete bis zum Ziel – mit **TREFFER** oder **VERFEHLT** am Ende. Abschaltbar in den Einstellungen, Antippen schließt das Fenster.

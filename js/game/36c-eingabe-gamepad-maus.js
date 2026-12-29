@@ -35,4 +35,5 @@ function mstickUp(){if(!EX.lock)return;const d=$('mstick').firstElementChild;d.s
 function keyhelp(show){const k=$('keyhelp');if(show===undefined)show=k.hidden;k.hidden=!show;if(show&&G.mode==='fly')pause();if(show&&document.pointerLockElement)document.exitPointerLock()}
 addEventListener('keydown',e=>{if(e.key==='F1'||e.key==='?'){e.preventDefault();keyhelp()}else if(e.key==='Escape'&&!$('keyhelp').hidden){keyhelp(false);e.stopImmediatePropagation()}},true);
 $('kh-close').onclick=()=>keyhelp(false);$('o-keys').onclick=()=>keyhelp(true);
+$('o-pip').onclick=()=>{opt.pip=opt.pip===false;save();opts();if(opt.pip===false)pipStop()};$('pip').onclick=()=>pipStop();
 $('o-mouse').hidden=!fineMouse;$('o-mouse').onclick=()=>{opt.mouse=!opt.mouse;save();opts()};
