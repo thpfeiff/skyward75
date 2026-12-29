@@ -277,7 +277,7 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 
 ## Raketenkamera (Bild im Bild)
 
-- Neues Modul `js/game/34b-raketenkamera.js`. Feuert der Spieler eine Rakete ab, öffnet sich oben rechts ein kleines Fenster. Die Kamera fliegt hinter der Rakete her und blickt auf das Ziel; je weiter das Ziel weg ist, desto enger wird das Bild.
+- Neues Modul `js/game/34b-raketenkamera.js`. Feuert der Spieler eine Rakete ab, öffnet sich oben rechts ein kleines Fenster. Das Fenster sitzt oben links (rechts liegen Karte und Aussteigen-Knopf). Die Kamera fliegt hinter der Rakete her und blickt auf das Ziel; je weiter das Ziel weg ist, desto enger wird das Bild.
 - Unten im Fenster stehen Entfernung zum Ziel und Flugzeit. Nach einem Treffer steht dort **TREFFER** (grün), nach einem Fehlschuss **VERFEHLT** (rot). Das Fenster bleibt danach noch 2,5 s offen und schließt sich dann.
 - Ausschalten in den Einstellungen („Raketenkamera: an/aus“). Antippen des Fensters schließt es sofort.
 - Leistung:

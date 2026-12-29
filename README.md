@@ -98,7 +98,7 @@ Die App lädt mit Verbindung immer die neueste Fassung; ohne Verbindung startet 
 Einmalig einzurichten auf GitHub: Repository auf öffentlich stellen, unter Settings → Pages als Quelle „GitHub Actions“ wählen.
 
 ### Raketenkamera
-Nach dem Abschuss einer eigenen Rakete zeigt ein kleines Fenster oben rechts den Flug der Rakete bis zum Ziel – mit **TREFFER** oder **VERFEHLT** am Ende. Abschaltbar in den Einstellungen, Antippen schließt das Fenster.
+Nach dem Abschuss einer eigenen Rakete zeigt ein kleines Fenster oben links den Flug der Rakete bis zum Ziel – mit **TREFFER** oder **VERFEHLT** am Ende. Abschaltbar in den Einstellungen, Antippen schließt das Fenster.
 
 ### Grafikbibliothek
 Three.js 0.188.0 (MIT-Lizenz), lokal eingebunden unter `js/vendor/three188/`. Zur Sicherheit startet `…/index.html?three=128` die frühere Fassung r128.

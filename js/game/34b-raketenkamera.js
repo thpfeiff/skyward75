@@ -1,5 +1,5 @@
 /* ---------- Raketenkamera (Bild im Bild) ----------
-   Folgt der zuletzt abgefeuerten eigenen Rakete von hinten und blickt aufs Ziel; nach Treffer oder Fehlschuss bleibt das Bild 2,5 s stehen
+   Fenster oben links (rechts liegen Karte und Aussteigen-Knopf). Folgt der zuletzt abgefeuerten eigenen Rakete von hinten und blickt aufs Ziel; nach Treffer oder Fehlschuss bleibt das Bild 2,5 s stehen
    (TREFFER / VERFEHLT). Leistung: eigene, niedrig aufgelöste Bildfläche ohne Nachbearbeitung, ohne neue Schattenberechnung und ohne
    Wasserspiegelung; in den schnellen Stufen jedes 3. Bild neu gerechnet, sonst jedes 2.; angezeigt wird in jedem Bild (1 zusätzlicher Zeichenaufruf).
    Ein- und ausschalten in den Einstellungen („Raketenkamera“), Antippen des Fensters schließt es. */
@@ -20,8 +20,8 @@ function pipUp(dt){if(!PIP.on)return;if(G.mode==='menu'){pipStop();return}if(G.m
  PIP.cam.position.lerp(eye,PIP.t<.05?1:Math.min(1,dt*10));PIP.look.lerp(want,PIP.t<.05?1:Math.min(1,dt*6));PIP.cam.lookAt(PIP.look);
  if((PIP.k++&7)===0||PIP.res)pipLabel()}
 function pipRender(){if(!PIP.on)return;const el=$('pip'),cw=R.domElement.clientWidth,ch=R.domElement.clientHeight;if(!cw)return;
- const top=cw<ch?104:64,w=Math.round(Math.max(150,Math.min(340,cw*(cw<ch?.44:.26),(ch*(cw<ch?.44:.41)-top)/.75))),h=Math.round(w*.75),x=cw-w-12,y=ch-h-top;
- if(el.style.width!==w+'px'){el.style.width=w+'px';el.style.height=h+'px';el.style.right='12px';el.style.top=top+'px'}
+ const top=cw<ch?96:64,w=Math.round(Math.max(150,Math.min(340,cw*(cw<ch?.44:.26),(ch*(cw<ch?.44:.41)-top)/.75))),h=Math.round(w*.75),x=12,y=ch-h-top;
+ if(el.style.width!==w+'px'){el.style.width=w+'px';el.style.height=h+'px';el.style.left='12px';el.style.right='auto';el.style.top=top+'px'}
  const fast=GQ().fast;PIP.cam.aspect=w/h;PIP.cam.far=fast?7000:14000;PIP.cam.updateProjectionMatrix();
  const sa=R.shadowMap.autoUpdate,wo=(typeof water!=='undefined'&&water)?water.onBeforeRender:null;
  const pre=()=>{R.shadowMap.autoUpdate=false;if(wo)water.onBeforeRender=()=>{}},post=()=>{R.shadowMap.autoUpdate=sa;if(wo)water.onBeforeRender=wo};
