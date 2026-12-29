@@ -29,6 +29,9 @@ credits = rd('js/vendor/three188/LICENSE') + '\n\n' + rd('assets/fonts/OFL-Saira
 mp3 = base64.b64encode(open(os.path.join(P, 'assets/sounds/blue-water-seven.mp3'), 'rb').read()).decode()
 vend = '\n;\n'.join(rd('js/vendor/' + f) for f in vendor) + '\n;\n'
 data = {'coast': json.loads(rd('data/coast.json'))}
+try:
+    if json.loads(rd('data/optional.json')).get('dem'): data['dem'] = json.loads(rd('data/dem.json'))
+except Exception: pass
 shaders = {k: rd(v) for k, v in shf.items()}
 maps = 'window.DATA=' + json.dumps(data, ensure_ascii=False) + ';window.SHADERS=' + json.dumps(shaders) + ';\n' + rd('js/skymaps.js')
 sim = '\n'.join(rd('js/game/' + f) for f in mods)

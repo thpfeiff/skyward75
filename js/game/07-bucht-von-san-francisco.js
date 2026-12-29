@@ -69,18 +69,20 @@ function landUse(x,z,h){const[la,lo]=ll(x,z);if(h<=0)return 0;if(inQuad(x,z,SFO)
 const FARM=gv(37.8199,-122.4783,120);
 /* Gelände in Kacheln (100 m), feine Netze für kleine Inseln */
 const landMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,map:detail});
-const LC={sand:lin('#cdbb92'),wet:lin('#8a7d62'),grass:lin('#8c8f4e'),grass2:lin('#6f7a3c'),gold:lin('#b39a5e'),forest:lin('#3c5530'),rock:lin('#7a7064'),urban:lin('#77746e'),urban2:lin('#5f5d59'),park:lin('#4f7a3a'),run:lin('#5d5f60')};
-function terrainColor(x,z,h,sl,k2){const u=landUse(x,z,h),f=fbm(x/180,z/180),sd=sdAt(x,z);
-  if(h<.6)return k2.copy(LC.wet);{const[la,lo]=ll(x,z);if(sd<90&&h<10&&(lo<-122.495||(lo<-122.52&&la>37.83)))return k2.copy(LC.sand)}
+const LC={sand:lin('#cdbb92'),wet:lin('#8a7d62'),grass:lin('#8c8f4e'),grass2:lin('#6f7a3c'),gold:lin('#b39a5e'),forest:lin('#3c5530'),rock:lin('#7a7064'),chap:lin('#4a5034'),oak:lin('#46592f'),urban:lin('#77746e'),urban2:lin('#5f5d59'),park:lin('#4f7a3a'),run:lin('#5d5f60')};
+function terrainColor(x,z,h,sl,k2,nz=0){const u=landUse(x,z,h),f=fbm(x/180,z/180),sd=sdAt(x,z);
+  if(h<.6)return k2.copy(LC.wet);{const[la,lo]=ll(x,z);if(sd<90&&h<10&&(lo<-122.495||(lo<-122.52&&la>37.83)))return k2.copy(LC.sand);if(sd<45&&h<4&&sl>.97&&u!==1&&u!==5)return k2.copy(LC.sand).lerp(LC.wet,clamp(1-sd/45,0,.5))}
   if(u===1)k2.copy(LC.urban).lerp(LC.urban2,clamp(f*1.4-.2,0,1)).lerp(LC.park,clamp((f-.62)*3,0,.5));
   else if(u===2)k2.copy(LC.park).lerp(LC.forest,clamp(f*1.5-.3,0,1));
   else if(u===4)k2.copy(LC.forest).lerp(LC.grass2,clamp(f-.4,0,.5));
-  else k2.copy(LC.gold).lerp(LC.grass,clamp(f*1.6-.4,0,1)).lerp(LC.grass2,clamp((f-.55)*2,0,.6));
+  else{k2.copy(LC.gold).lerp(LC.grass,clamp(f*1.6-.4,0,1)).lerp(LC.grass2,clamp((f-.55)*2,0,.6));
+    /* Hangrichtung wie in der Bay Area: Nordhänge mit Eichen- und Lorbeerwald, Südhänge mit trockenem goldenem Gras; höher oben Buschland (Chaparral) */
+    const st=clamp((1-sl)*6,0,1);k2.lerp(LC.oak,clamp(-nz*4,0,1)*st*.8).lerp(LC.gold,clamp(nz*4,0,1)*st*.55).lerp(LC.chap,clamp((h-220)/320,0,.7)*(.6+.4*f))}
   {const b=SB.alcatraz;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])k2.copy(LC.rock).lerp(LC.grass2,clamp(f*1.2-.3,0,.6))}if(sl<.82&&u!==1)k2.lerp(LC.rock,clamp((.82-sl)*4,0,.85));if(inQuad(x,z,SFO))k2.copy(LC.run);return k2}
 function terrainTile(x0,z0,w,d,step,skipSmall){const nx=Math.round(w/step),nz=Math.round(d/step),g=new T.PlaneGeometry(w,d,nx,nz).rotateX(-Math.PI/2),p=g.attributes.position,uv=g.attributes.uv;let any=false;
   for(let k=0;k<p.count;k++){const x=x0+w/2+p.getX(k),z=z0+d/2+p.getZ(k);let h=height(x,z);if(skipSmall)for(const s of SMALL){const b=SB[s];if(x>b[0]+400&&x<b[1]-400&&z>b[2]+400&&z<b[3]-400)h=Math.min(h,-25)}if(h>-6)any=true;p.setY(k,h);uv.setXY(k,x/45,z/45)}
   if(!any){g.dispose();return null}g.computeVertexNormals();const nr=g.attributes.normal,col=new Float32Array(p.count*3),k2=new T.Color();
-  for(let k=0;k<p.count;k++){terrainColor(x0+w/2+p.getX(k),z0+d/2+p.getZ(k),p.getY(k),nr.getY(k),k2);col.set([k2.r,k2.g,k2.b],k*3)}g.setAttribute('color',new T.BufferAttribute(col,3));
+  for(let k=0;k<p.count;k++){terrainColor(x0+w/2+p.getX(k),z0+d/2+p.getZ(k),p.getY(k),nr.getY(k),k2,nr.getZ(k));col.set([k2.r,k2.g,k2.b],k*3)}g.setAttribute('color',new T.BufferAttribute(col,3));
   const m=new T.Mesh(g,landMat);m.position.set(x0+w/2,0,z0+d/2);m.receiveShadow=true;S.add(m);return m}
 const TILES=[];for(let z0=RZ0;z0<RZ0+RH*RS-1;z0+=4000)for(let x0=RX0;x0<RX0+RW*RS-1;x0+=4000){const m=terrainTile(x0,z0,4000,4000,100,true);if(m)TILES.push(m)}
 for(const k of SMALL){const b=SB[k],st=k==='alcatraz'?8:k==='angel'?30:20;terrainTile(b[0],b[2],Math.ceil((b[1]-b[0])/st)*st,Math.ceil((b[3]-b[2])/st)*st,st,false)}

@@ -353,3 +353,20 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 
   Mit halbem Ausschlag in Arcade geht es bis 69° Schräglage, 180° in 11,4 s, ohne Überrollen.
 - Vorführflug, Manöverschau, Training, Einsätze und Landetests laufen wie vorher.
+
+## Schritt 5: echtes Gelände
+
+- Höhenmodell `data/dem.json`: Raster 75 m, 880 × 889 Punkte, 37,45–38,05° N und 122,75–122,0° W (die ganze Spielwelt).
+  - Quelle: Terrain Tiles (Mapzen/Tilezen, AWS Open Data) mit Daten von USGS 3DEP/NED und NASA SRTM, beides gemeinfrei.
+  - Einmalig geladen durch den GitHub-Ablauf „Geländedaten laden“ (`.github/workflows/gelaende.yml`), weil der Datenserver aus der Arbeitsumgebung nicht erreichbar ist. Der Ablauf ist vom Nutzer freigegeben und lässt sich jederzeit von Hand erneut starten.
+- Das Spiel nutzt die Daten automatisch (`tools/import_dem.py`). Die Küstenlinie kommt weiter aus `coast.json`, Flughäfen bleiben eben, SFO bleibt auf 3,5 m.
+- Kontrolle: Mount Tamalpais hat im Datensatz 782 m (echt 784 m). Im Spiel stehen an den angefragten Punkten 779 m (Mount Tamalpais), 250 m (Twin Peaks), 331 m (San Bruno Mountain), 483 m (Grizzly Peak) und 210 m (Angel Island).
+  - Die Gipfel der früheren, selbst modellierten Berge waren teils höher angesetzt.
+- Bodenbemalung nach Lage, wie in der Bay Area:
+  - Nordhänge mit Eichen- und Lorbeerwald, Südhänge mit trockenem goldenem Gras.
+  - Ab 220 m nimmt Buschland (Chaparral) zu, steile Hänge zeigen Fels.
+  - An flachen Ufern liegt Sand mit nassem Rand.
+- Schnee gibt es nicht: Kein Berg der Bucht ist hoch genug.
+- Gitter des Geländes unverändert 100 m (kleine Inseln 8–30 m), deshalb gleiche Dreieckszahl und gleiche Leistung wie vorher.
+- Die Einzeldatei enthält das Höhenmodell jetzt ebenfalls (+2 MB).
+- Geprüft (simuliert): Golden Gate Bridge mit Anschluss an beide Ufer, Mount Tamalpais, Twin Peaks und die Hügel von Oakland. Alle Einsätze und Landetests laufen.
