@@ -430,3 +430,18 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Gemessen (simuliert, Stufe Mobil, Blick auf SFO): 112–116 → 122–134 Zeichenaufrufe, 107 000 → 155 000 Dreiecke.
 - Die alten, schematischen Terminals von SFO und die beiden festen Anflüge auf 28R sind ersetzt.
 - „Einfach“-Anflug: kräftigeres Abfangen unter 25 m. Drei Landungen in Oakland setzten mit 2,1 bis 2,8 m/s auf.
+
+## Skyline von San Francisco, überarbeitet
+
+- Die bisherigen Zufallshochhäuser im Financial District (bis 240 m) sind ersetzt.
+  - Neu sind 30 markante Gebäude an ihren echten Positionen mit echten Höhen und ungefähren Grundrissen (Liste `SKY` in `09-stadt-gebaeude-als-instanzen.js`). Die Lage ist nach Kartenkenntnis geschätzt, auf etwa 50 m genau, nicht vermessen.
+  - Darunter: 181 Fremont, 555 California (dunkler Granit), 345 California, Millennium Tower, 50 Fremont, Park Tower, One Rincon Hill, Lumina, die vier Embarcadero Center, 44 Montgomery, One Sansome, 425 Market, 555 Mission, 333 Bush, Hilton, Marriott Marquis, The Harrison, Spear Tower, Federal Building, Fox Plaza, Fairmont und Mark Hopkins auf dem Nob Hill.
+  - Die vorhandenen Modelle von Salesforce Tower, Transamerica Pyramid, Coit Tower, Ferry Building und Sutro Tower bleiben.
+- Sonderformen:
+  - 101 California als Glaszylinder mit schrägem Foyer.
+  - 181 Fremont mit Spitze und Diagonalverbänden, 345 California mit Zwillingstürmchen.
+  - Salesforce Transit Center mit Dachpark, City Hall mit Kuppel und goldener Laterne.
+- Die Füllbebauung bleibt unter den echten Türmen: Financial District 30–100 m, SoMa 18–75 m. So stechen die markanten Türme aus jeder Richtung hervor.
+- Nachts: Fassadenfenster wie bisher, dazu rote Hindernisfeuer auf den sechs höchsten Türmen, die beleuchtete Kuppel der City Hall und die Krone des Salesforce Tower.
+- Kollision gilt für alle neuen Gebäude.
+- Leistung unverändert, die Gebäude stecken in denselben Instanz-Gruppen.
