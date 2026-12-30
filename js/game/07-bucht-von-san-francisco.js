@@ -23,6 +23,10 @@ for(const a of AIRP){const pts=[];for(const r of a.rw)for(const e of[r[0],r[1]])
 /* Hindernisfreie Zonen: Bahn mit Streifen (±160 m) und Anflug- und Abflugtrichter 1 200 m vor jedem Bahnende (auf ±300 m aufweitend). Dort stehen keine Gebäude oder Bäume. */
 const RZN=[];for(const a of AIRP){if(a.closed)continue;for(const r of a.rw){const[x0,z0]=geo(r[0][1],r[0][2]),[x1,z1]=geo(r[1][1],r[1][2]),L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L;RZN.push({x0,z0,dx,dz,L,id:a.id,
   bb:[Math.min(x0,x1)-1600,Math.max(x0,x1)+1600,Math.min(z0,z1)-1600,Math.max(z0,z1)+1600]})}}
+/* Flughafengelände nach OSM (Rollwege, Vorfelder, 100-m-Raster mit 150 m Rand): dort keine Stadt-Füllgebäude und Bäume */
+const APTC=(()=>{const S_=new Set(),A=DATA.airports&&DATA.airports.ap;if(!A)return S_;const add=(la,lo)=>{const[x,z]=geo(la,lo),i=Math.floor(x/100),j=Math.floor(z/100);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)S_.add((i+a)*100000+(j+b))};
+ for(const id in A){for(const w of A[id].tw)for(const[la,lo]of w.p)add(la,lo);for(const p of A[id].apr)for(const[la,lo]of p)add(la,lo);for(const q of A[id].pp)add(q[0],q[1])}return S_})();
+function aptArea(x,z){return APTC.has(Math.floor(x/100)*100000+Math.floor(z/100))}
 function rwyZone(x,z,pad=0){for(const q of RZN){if(x<q.bb[0]||x>q.bb[1]||z<q.bb[2]||z>q.bb[3])continue;const ux=x-q.x0,uz=z-q.z0,s=ux*q.dx+uz*q.dz;if(s<-1200-pad||s>q.L+1200+pad)continue;const c=Math.abs(ux*q.dz-uz*q.dx),o=s<0?-s:s>q.L?s-q.L:0;if(c<160+pad+o*.12)return true}return false}
 const SMALL=['alcatraz','ybi','ti','angel'];const SB={};for(const k of SMALL){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,z]of CP[k]){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z)}SB[k]=[a-500,b+500,c-500,d+500]}
 function polySD(x,z,P){let m=1e9,ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)ins=!ins;const ex=c-a,ez=d-b,t=clamp(((x-a)*ex+(z-b)*ez)/(ex*ex+ez*ez||1),0,1),dx=x-a-ex*t,dz=z-b-ez*t;m=Math.min(m,dx*dx+dz*dz)}return(ins?1:-1)*Math.sqrt(m)}

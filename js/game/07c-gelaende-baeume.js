@@ -31,7 +31,7 @@ const SPEC={
   { float ph=instanceMatrix[3].x*.013+instanceMatrix[3].z*.011; float k=max(0.,transformed.y-3.)*.012; transformed.x+=sin(uTT*1.3+ph)*k*transformed.y*.25+sin(uTT*3.7+ph*2.)*k*.15; transformed.z+=cos(uTT*1.1+ph)*k*transformed.y*.18; }
   #endif`)};mt.customProgramCacheKey=()=>'tree1';TREE.U=U;TREE.mat=mt;
  const L={cypress:[],euca:[],oak:[]};
- for(let k=0;k<160000&&L.cypress.length+L.euca.length+L.oak.length<14000;k++){const x=RX0+sr()*RWL*RS,z=RZ0+sr()*RHL*RS*.75,h=height(x,z);if(h<5)continue;const u=landUse(x,z,h);if(u!==2&&u!==4)continue;if(rwyZone(x,z,12))continue;if(fbm(x/300,z/300)<.42)continue;
+ for(let k=0;k<160000&&L.cypress.length+L.euca.length+L.oak.length<14000;k++){const x=RX0+sr()*RWL*RS,z=RZ0+sr()*RHL*RS*.75,h=height(x,z);if(h<5)continue;const u=landUse(x,z,h);if(u!==2&&u!==4)continue;if(rwyZone(x,z,12)||aptArea(x,z))continue;if(fbm(x/300,z/300)<.42)continue;
    const sd=sdAt(x,z),[la,lo]=ll(x,z),presidio=la>37.785&&la<37.805&&lo>-122.48&&lo<-122.445,park=la>37.765&&la<37.775&&lo>-122.51&&lo<-122.452;
    const sp=sd<450&&sr()<.7?'cypress':(presidio||park)&&sr()<.55?'euca':u===4&&sr()<.6?'oak':sr()<.5?'cypress':'oak';L[sp].push([x,h-.6,z])}
  const o=new T.Object3D(),c=new T.Color();for(const sp in L){const A=L[sp],im=new T.InstancedMesh(SPEC[sp],mt,A.length);A.forEach(([x,y,z],k)=>{const s=.65+sr()*.8;o.position.set(x,y,z);o.scale.set(s,s*(.85+sr()*.4),s);o.rotation.y=sp==='cypress'&&sdAt(x,z)<600?-.6+sr()*.5:sr()*6.28;o.updateMatrix();im.setMatrixAt(k,o.matrix);im.setColorAt(k,c.setRGB(.85+sr()*.3,.85+sr()*.3,.8+sr()*.25))});

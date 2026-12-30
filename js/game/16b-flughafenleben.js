@@ -33,6 +33,9 @@ const VEH={
  cater:()=>[...box('#f2f2ef',0,0,-3,2.3,2.2,2,'#e6e6e2'),...box('#3b6aa8',0,1.2,1.2,2.4,2.8,5,'#e9edf2'),...box('#888',0,.3,1.2,2,.9,4.6)],
  bus:()=>[...box('#e8eaec',0,.3,0,2.6,2.9,12.5,'#c9cdd1'),...box('#2b3d4f',0,1.4,0,2.65,1.2,11.8),...box('#2f80c8',0,.3,0,2.62,.5,12.4),...box('#1a1a1a',0,0,-4.5,2.4,.6,1),...box('#1a1a1a',0,0,4.5,2.4,.6,1)],
  follow:()=>[...box('#e8c22e',0,0,0,1.9,1.1,4.4,'#e8c22e'),...box('#222',0,1.1,.4,1.7,.6,2.2),...box('#111',0,1.7,.4,1.5,.35,.5,'#f3e7a0'),...box('#d8d8d0',-.96,.3,0,.04,.4,4.2),...box('#202020',.96,.3,0,.04,.4,4.2)],
+ /* Gepäckband-Wagen: Fahrgestell und schräges Förderband */belt:()=>{const p=[...box('#e8e8e4',0,0,1.2,2.1,1,5.6,'#d9d9d4'),...box('#2e3236',0,.9,3.4,1.9,1.1,1.4,'#3a4045')];for(let i=0;i<7;i++)p.push(...box('#30343a',0,1+i*.42,1.6-i*.95,1.3,.22,1.05,'#4a5058'));return p},
+ /* Bodenstromaggregat */gpu:()=>[...box('#e6c229',0,0,0,1.6,1.4,2.6,'#f0d040'),...box('#1c1e20',0,.3,-1.4,.3,.3,.3)],
+ /* Treppenwagen: Fahrerhaus hinten, Treppe steigt nach vorn an */stairs:()=>{const p=[...box('#f2f2ee',0,0,3.4,2.2,1.9,2,'#e4e4e0'),...box('#d8dadc',0,0,.6,2,.6,6.4)];for(let i=0;i<9;i++)p.push(...box('#c9ccd0',0,.6+i*.42,2.6-i*.6,1.4,.18,.62,'#e0e2e4'));p.push(...box('#9aa0a6',.72,.8,-.2,.08,3.4,4.8),...box('#9aa0a6',-.72,.8,-.2,.08,3.4,4.8),...box('#c9ccd0',0,4.3,-2.9,1.6,.2,1.6));return p},
  fire:()=>[...box('#c9201a',0,.3,0,3,3,10.5,'#d42a22'),...box('#e8e8e8',0,3.3,1.5,2.6,.5,5),...box('#2a2f35',0,1.6,-4.6,2.8,1.2,1.2),...box('#1a1a1a',0,0,-3.5,2.8,.7,1.2),...box('#1a1a1a',0,0,3.2,2.8,.7,1.2)]};
 /* ---------- Instanzen ---------- */
 const FL={};const instMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.1});
@@ -41,7 +44,7 @@ function pool(name,geo,n,col,mt){const m=new T.InstancedMesh(geo,mt||(col?new T.
  FL[name]={m,n,free:[...Array(n).keys()].reverse(),used:new Set()};m.count=0;return FL[name]}
 const LT={};for(const k of['n','w','r'])LT[k]=linerGeo(k);
 for(const k of['n','w','r']){pool('b'+k,LT[k].body,k==='n'?40:k==='w'?18:14,false,jetMat(k));pool('t'+k,LT[k].tail,k==='n'?40:k==='w'?18:14,true,new T.MeshStandardMaterial({roughness:.4,metalness:.05}))}
-pool('ga',gaGeo(),40);for(const k in VEH)pool(k,mesh(VEH[k]()).geometry,k==='bus'?6:k==='fire'?4:30);
+pool('ga',gaGeo(),40);for(const k in VEH)pool(k,mesh(VEH[k]()).geometry,k==='bus'?6:k==='fire'?4:k==='stairs'?24:k==='belt'||k==='gpu'?44:30);
 const LIVERY=['#1f4f8a','#c8352b','#2b7a4b','#0d2f6b','#e3a21a','#5a2a82','#2a8fc8','#6b6f75','#b0122a','#0e5e5a'].map(c=>new T.Color(c).convertSRGBToLinear());
 const _m4=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s=V(),_p=V();
 /* nur belegte Plätze zeichnen: count = höchster belegter Index + 1 */
@@ -115,7 +118,15 @@ function depPath(A,o,r){const gp=TXG[A.id]&&osmDep(A,o,r);if(gp)return gp;const 
 /* ---------- Fahrzeuge ---------- */
 function vehNew(A,k,p,yaw){const i=slot(k);if(i<0)return null;const v={k,i,p:p.clone(),yaw,v:0,path:null,pi:0,w:0,ret:0,home:p.clone()};A.veh.push(v);return v}
 function vehDel(A,v){unslot(v.k,v.i);A.veh.splice(A.veh.indexOf(v),1)}
-function serve(A,o){/* Tankwagen, Gepäckschlepper, Catering zum geparkten Flugzeug */const g=o.gate,ac=g.out,sd=V(ac.z,0,-ac.x),ln=LT[o.k].len,base=A.hub.clone().lerp(g.g,.4);
+/* Abfertigung am Stand: Gepäckband hinten rechts, Bodenstrom vorn, Treppe an der Tür ohne Brücke */
+function standVeh(A,o,g,keep){if(!g.door)return;const ln=LT[o.k].len,R={n:1.98,w:2.95,r:1.5}[o.k],nd=g.nd,left=g.left,right=left.clone().negate(),yawTo=v=>Math.atan2(-v.x,-v.z),L=[];
+ const add=(k,p,yaw)=>{const v=vehNew(A,k,p,yaw);if(!v)return;v.static=keep?1:0;v.wait=1e9;_p.copy(v.p);_p.y=A.el+.05;put(v.k,v.i,_p,v.yaw);L.push(v)};
+ add('belt',g.pos.clone().addScaledVector(nd,-ln*.22).addScaledVector(right,R+3.6),yawTo(left));
+ if(o.k==='w')add('belt',g.pos.clone().addScaledVector(nd,ln*.2).addScaledVector(right,R+3.6),yawTo(left));
+ add('gpu',g.pos.clone().addScaledVector(nd,ln*.36).addScaledVector(right,4),yawTo(nd));
+ if(!g.bridge)add('stairs',g.door.clone().addScaledVector(left,4.6),yawTo(right));
+ return L}
+function serve(A,o){/* Tankwagen, Gepäckschlepper, Catering zum geparkten Flugzeug */const g=o.gate;{const sv=standVeh(A,o,g,0);if(sv)o.veh.push(...sv)}const ac=g.out,sd=V(ac.z,0,-ac.x),ln=LT[o.k].len,base=A.hub.clone().lerp(g.g,.4);
  for(const[k,dx,dz]of[['fuel',8,.15],['tug',-6,.55],['cater',5,.12]]){const v=vehNew(A,k,base.clone().add(V(rnd(-20,20),0,rnd(-20,20))),0);if(!v)continue;const tgt=g.pos.clone().addScaledVector(ac,-ln*.5+ln*dz*2).addScaledVector(sd,dx*(LT[o.k].span/34));v.path=[g.E.clone().addScaledVector(sd,dx*2),tgt];v.pi=0;v.wait=1e9;o.veh.push(v)}}
 /* ---------- Simulation je Flughafen ---------- */
 function aptLife(A,dt){const L=A.L,el=A.el;
@@ -151,7 +162,7 @@ function aptLife(A,dt){const L=A.L,el=A.el;
  for(const v of A.bus)if(v.path&&v.pi>=v.path.length){v.li=1-v.li;v.path=[v.loop[v.li]];v.pi=0;v.w=8}
 }
 /* statische Belegung: einige Gates mit parkenden Flugzeugen und Fahrzeugen, Kleinflugzeuge auf den GA-Plätzen */
-function aptStatic(){const pr=JHI?.55:.3;for(const A of AIRL){for(const g of A.gates){if(Math.random()<pr){const o=acNew(A,g.k,'static');if(!o)continue;o.p.copy(g.pos);o.yaw=g.yaw;g.busy=2;o.gate=g;acPut(o);
+function aptStatic(){const pr=JHI?.55:.3;for(const A of AIRL){for(const g of A.gates){if(Math.random()<pr){const o=acNew(A,g.k,'static');if(!o)continue;o.p.copy(g.pos);o.yaw=g.yaw;g.busy=2;o.gate=g;acPut(o);if(g.door&&Math.random()<.75){const sv=standVeh(A,o,g,1);if(sv)o.veh.push(...sv)}
    if(Math.random()<.6){const v=vehNew(A,Math.random()<.5?'tug':'cater',g.pos.clone().addScaledVector(V(g.out.z,0,-g.out.x),7),g.yaw+1.2);if(v){v.static=1;_p.copy(v.p);_p.y=A.el+.05;put(v.k,v.i,_p,v.yaw)}}}}
   for(const[la0,lo0,la1,lo1]of A.L.ga){const p0=gv(la0,lo0,A.el),p1=gv(la1,lo1,A.el),d=p1.clone().sub(p0),n=Math.max(1,d.length()/16|0);for(let k=0;k<n;k++){if(Math.random()<.25)continue;const i=slot('ga');put('ga',i,p0.clone().lerp(p1,k/n).setY(A.el),Math.atan2(-d.z,d.x)+Math.PI/2)}}}
  /* kleine Plätze: Reihen von Kleinflugzeugen am Vorfeld des ersten Rollwegs */
@@ -177,14 +188,27 @@ function aptLifeUp(dt){const c=cam.position,dk=DK[G.env]||0;let any=false;const 
 function aptHit(p){for(const A of AIRL){if(A.c.distanceTo(p)>20000)continue;for(const o of A.ac){const r=LT[o.k].span*.45,dx=p.x-o.p.x,dz=p.z-o.p.z,dy=p.y-(o.p.y+LT[o.k].gh);if(dx*dx+dz*dz<r*r&&Math.abs(dy)<6)return true}}return false}
 
 /* ---------- Echte Abstellplätze und Rollwege (OpenStreetMap) ---------- */
-function osmGates(id,OS,el,gates,LP,LC,F){const S=[];for(const q of OS.pp){const p=gv(q[0],q[1],el);if(rwyZone(p.x,p.z,30))continue;S.push({q,p})}
+/* Terminalkanten für Fluggastbrücken (Terminals und große, hohe Gebäude) */
+function termEdges(OS){const E=[];for(const b of OS.bld){if(!(b.k==='t'||(b.h>=9&&b.p.length>5)))continue;const pts=b.p.map(([la,lo])=>geo(la,lo));let A_=0;for(let i=0;i<pts.length;i++){const[a,c]=pts[i],[d,e]=pts[(i+1)%pts.length];A_+=a*e-d*c}if(b.k!=='t'&&Math.abs(A_)/2<2500)continue;
+ for(let i=0;i<pts.length;i++){const[a,c]=pts[i],[d,e]=pts[(i+1)%pts.length];if(Math.hypot(d-a,e-c)>.5)E.push([a,c,d,e])}}return E}
+function nearEdge(E,p){let best=null,bd=1e9;for(const[a,c,d,e]of E){const ex=d-a,ez=e-c,L2=ex*ex+ez*ez,t=clamp(((p.x-a)*ex+(p.z-c)*ez)/L2,0,1),x=a+ex*t,z=c+ez*t,dd=Math.hypot(p.x-x,p.z-z);if(dd<bd){bd=dd;best=V(x,0,z)}}return best&&{p:best,d:bd}}
+/* Fluggastbrücke: Rotunde am Terminal, Tunnel, Kabine an der vorderen linken Tür, Stützbein mit Rädern */
+function jetBridge(F,el,root,door,dh){const d=door.clone().sub(root);d.y=0;const L=d.length();if(L<6)return;d.normalize();const yaw=Math.atan2(d.x,d.z),put_=(p,parts)=>{const o=new T.Object3D();o.position.set(p.x,el,p.z);o.rotation.y=yaw;o.updateMatrixWorld();for(const f of parts)F.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())])};
+ put_(root,[...box('#aeb4b8',0,0,0,4.6,dh+3.4,4.6,'#8e9599'),...box('#5d646a',0,dh-.3,0,4.8,.3,4.8)]);
+ const tl=L-3.2,mid=root.clone().addScaledVector(d,tl/2+1.2);put_(mid,[...box('#c3c8cb',0,dh-.1,0,3,3,tl,'#a9afb3'),...box('#3a4650',1.52,dh+.9,0,.04,.9,tl*.94),...box('#3a4650',-1.52,dh+.9,0,.04,.9,tl*.94)]);
+ const cab=root.clone().addScaledVector(d,L-1.6);put_(cab,[...box('#6e757b',0,dh-.3,0,4.2,3.3,3.2,'#5a6166'),...box('#2b2f33',0,dh-.3,1.65,3.6,3,.3)]);
+ const leg=root.clone().addScaledVector(d,L*.72);put_(leg,[...box('#5d6368',0,.9,0,.5,dh-1.1,.5),...box('#5d6368',0,.5,0,2.8,.5,1),...box('#1d1f21',-1.1,0,0,.6,.9,.9),...box('#1d1f21',1.1,0,0,.6,.9,.9)])}
+function osmGates(id,OS,el,gates,LP,LC,F){const S=[];const TE=termEdges(OS);for(const q of OS.pp){const p=gv(q[0],q[1],el);if(rwyZone(p.x,p.z,30))continue;S.push({q,p})}
  for(const s of S){let d=1e9;for(const t of S)if(t!==s)d=Math.min(d,s.p.distanceTo(t.p));s.sp=d}
  for(const s of S){if(s.sp<30)continue;let out;if(s.q[3]==='l'&&s.q.length>5){/* Abstelllinie: Ende näher am Rollweg = Einfahrt, anderes Ende = Halteposition der Bugnase */const b=gv(s.q[4],s.q[5],el),na=txNear(id,s.p,300),nb=txNear(id,b,300);
    if(na!=null&&nb!=null){const da=TXG[id].nodes.get(na).distanceTo(s.p),db=TXG[id].nodes.get(nb).distanceTo(b);if(da<db){const t=s.p.clone();s.p.copy(b);b.copy(t)}}out=b.sub(s.p);out.y=0;if(out.lengthSq()<1)out=null;else out.normalize()}
   const en=txNear(id,s.p,220);if(en==null)continue;const E0=TXG[id].nodes.get(en);if(!out){out=E0.clone().sub(s.p);out.y=0;if(out.lengthSq()<4)continue;out.normalize()}
   const k=s.sp>64?'w':s.sp>36?(Math.random()<.15?'r':'n'):'r',ln=LT[k].len,pos=s.p.clone().addScaledVector(out,ln*.42);pos.y=el;if(rwyZone(pos.x,pos.z,ln*.5))continue;
   const en2=txNear(id,s.p.clone().addScaledVector(out,ln+25),260)??en,E=TXG[id].nodes.get(en2).clone();E.y=el;
-  gates.push({g:s.p.clone().addScaledVector(out,-8),out,pos,E,en:en2,k,yaw:Math.atan2(out.x,out.z),busy:0,pier:s.q[2]||''});
+  const gate={g:s.p.clone().addScaledVector(out,-8),out,pos,E,en:en2,k,yaw:Math.atan2(out.x,out.z),busy:0,pier:s.q[2]||''};gates.push(gate);
+  /* Tür vorn links; Brücke nur, wenn ein Terminal links der Maschine in Reichweite ist */{const nd=out.clone().negate(),left=V(-out.z,0,out.x),R={n:1.98,w:2.95,r:1.5}[k],dh=LT[k].gh-.6;
+   const door=pos.clone().addScaledVector(nd,ln*.5-(k==='w'?9:5.8)).addScaledVector(left,R+.15);gate.door=door;gate.left=left;gate.nd=nd;gate.dh=dh;
+   const ne=TE.length?nearEdge(TE,door):null;if(ne&&ne.d>6&&ne.d<52&&ne.p.clone().sub(pos).dot(left)>1.5&&ne.p.clone().sub(door).dot(nd)>-4){const root=ne.p.clone().addScaledVector(ne.p.clone().sub(door).setY(0).normalize(),-2);jetBridge(F,el,root,door.clone().addScaledVector(left,1.2),dh);gate.bridge=1}}
   /* Betonfläche unter der Abstellposition */{const sd=V(out.z,0,-out.x),hl=ln*.6+6,hw=LT[k].span*.5+5,c=pos.clone();const q=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_));F.push(['#808286',...q.map(v=>[v.x,el+.09,v.z])]);F.push(['#d9b23a',...[[-.2,-hl],[.2,-hl],[.2,hl],[-.2,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_)).map(v=>[v.x,el+.11,v.z])])}
   if(gates.length%4===0){const mp=s.p.clone().addScaledVector(V(out.z,0,-out.x),s.sp*.5);LP.push(mp.x,el+22,mp.z);LC.push(1,.86,.62)}}
  /* blaue Rollwegrandfeuer entlang der echten Rollwege (alle 60 m) */for(const w of OS.tw){if(w.k!=='w')continue;let acc=0;for(let i=0;i<w.p.length-1;i++){const[x0,z0]=geo(w.p[i][0],w.p[i][1]),[x1,z1]=geo(w.p[i+1][0],w.p[i+1][1]),L=Math.hypot(x1-x0,z1-z0);if(L<1)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L;

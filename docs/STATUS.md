@@ -593,3 +593,23 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Erfasst werden Flugzeuge mit Transponder: zivile Flugzeuge in der Luft, Frachter und friedliche Ziele. Nicht erfasst werden feindliche Jäger, die Air Force One im Geleitschutz und die eigene Rotte.
   - Unter 300 m über Grund gibt es keine RA, unter 120 m keine Hinweise. Bei Formationsflug ohne Annäherung bleibt TCAS still.
   - Test (simuliert): Frachter frontal, 30 m höher, Annäherung 320 m/s. TA bei 9,0 km, RA „Descend“ bei 8,0 km (25 s), „Clear of conflict“ nach dem Vorbeiflug.
+
+## Ruhiger ILS-Anflug, Fluggastbrücken, Abfertigungsfahrzeuge
+
+- **Fehler beim ILS-Anflug (Steuerung „Einfach“):**
+  - Ursache: Sobald die Anflughilfe einrastete, wollte sie sofort auf den Gleitweg und drückte die Nase in etwa 1 s um rund 10° nach unten. Das passierte sogar, wenn das Flugzeug unter dem Gleitweg war.
+  - Jetzt blendet sich die Hilfe über 4 s ein. Den Gleitweg übernimmt sie erst nahe am Pfad, wie beim echten ILS von unten; vorher hält sie nur die Richtung. Ein Funkhinweis sagt, ob du über oder unter dem Gleitweg bist. Die Korrektur nach unten ist schwächer begrenzt.
+  - Gemessen (simuliert), Anflug Oakland 30 aus 12 km in 1 200, 630 und 400 m Höhe: keine Nickbewegung mehr beim Einrasten, vorher ging die Nase von +7° auf −3°. Aus 6 km auf dem Pfad geht das Sinken in etwa 4 s gleichmäßig auf 8 m/s.
+  - Trägerlandung im Test: Jetzt fängt auch der Testpilot in „Einfach“ (84 Punkte); Arcade 90, Simulation 90.
+- **Fluggastbrücken** an den OSM-Abstellplätzen:
+  - Aufbau: Rotunde am Terminal, Tunnel mit Fensterband, Kabine an der vorderen linken Tür, Stützbein mit Rädern.
+  - Eine Brücke entsteht nur, wenn eine Terminalwand höchstens etwa 50 m entfernt links vor der Tür liegt. Gezählt (simuliert): SFO 52, Oakland 7.
+  - Ohne Brücke steht ein Treppenwagen an der Tür.
+- **Abfertigungsfahrzeuge** am Stand:
+  - Gepäckband-Wagen hinten rechts, beim Großraumflugzeug zwei.
+  - Bodenstromaggregat vorn.
+  - Treppenwagen bei Ständen ohne Brücke.
+  - Dazu wie bisher Tankwagen, Gepäckschlepper, Catering, Pushback und Busse.
+  - Die Fahrzeuge fahren ab, wenn die Maschine zurückgeschoben wird.
+- **Flughafengelände frei:** Auf Rollwegen und Vorfeldern stehen keine zufälligen Stadt-Füllgebäude und keine Bäume mehr.
+- **Leistung** (simuliert): Innenstadt mobil weiter 495 000 Dreiecke. Brücken und Fahrzeuge sind zusammengefasst bzw. Instanzen.
