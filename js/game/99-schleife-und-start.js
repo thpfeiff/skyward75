@@ -10,6 +10,9 @@ function step(dt){if(G.cine&&G.ff){G.ff=false;btns()}if(G.mode==='fly'&&surv&&G.
     let rv=0,pn=0;if(fl&&s&&s.res&&s.res.k==='heli'){const hp=s.res.m.position,d=hp.distanceTo(cam.position),l=hp.clone().applyMatrix4(cam.matrixWorldInverse);rv=clamp(260/(d+80),0,1)*.4;pn=clamp(l.x/(Math.abs(l.z)+15),-1,1)}SND.rot.gain.setTargetAtTime(rv,t,.3);if(SND.pan.pan)SND.pan.pan.setTargetAtTime(pn,t,.1)}
   if(G.mode==='fly'&&P){if((G.mkT=(G.mkT||0)-dt)<0){G.mkT=1;const c=foes.some(f=>!f.calm&&f.pos.distanceTo(P.pos)<9000)||msls.some(m=>m.target===P),k=surv?.4:c?1:.72;if(k!==G.musK){G.musK=k;musGain()}}
     if(P.st==='air'&&opt.snd&&AC){if((P.gl>5.5||P.gl<-1.5||(P.gs||0)>.25)&&!(P.gloc>0)&&(G.brT=(G.brT||0)-dt)<0){G.brT=Math.max(.6,1.6-(P.gl-5)*.15);noise((view===0?.1:.05)+(P.gs||0)*.08,650,.5);if((P.gs||0)>.4)setTimeout(()=>noise(.07,420,.35),260)}if(P.stall&&(G.swT=(G.swT||0)-dt)<0){G.swT=.25;beep(880,.08,.04)}}}}
+/* „Zum Landeanflug“ nur zeigen, wenn er hilft: in der Luft, nicht im Endanflug (ILS aktiv oder mit Fahrwerk näher als 12 km am Landeziel) */
+let jvT=0;function jumpVis(){if((jvT+=1)%15)return;const b=$('b-jump');if(!b||b.hidden||!P)return;let weg=P.st!=='air'||!!(G.ILS&&G.ILS.on);
+ if(!weg&&P.gear){const sd=Math.hypot(P.pos.x-ship.position.x,P.pos.z-ship.position.z);weg=sd<12000||(APT.on&&APT.rw&&Math.hypot(P.pos.x-APT.rw.A.x,P.pos.z-APT.rw.A.z)<12000)}b.classList.toggle('weg',weg)}
 const _lw=V();function lamps(){const t=performance.now()/1000,dk=DK[G.env]??0;
   for(const L of LG){let on=1;if(L.blink){const[p,d,ph=0]=L.blink;on=((t+ph)%p)<d?1:0}L.sp.visible=!!on;L.sp.material.opacity=L.day?Math.max(L.day,.12+.88*dk):L.night?(dk>.25?dk:0):L.dayO&&dk<.2?L.dayO:.12+.88*dk;let sc=L.s*(L.screen||L.day?1:.55+.45*dk);if(L.min){L.sp.getWorldPosition(_lw);sc=Math.max(sc,cam.position.distanceTo(_lw)*L.min*(.4+.6*Math.max(dk,L.day||0)))}L.sp.scale.setScalar(sc)}
   winMat.color.set(0x26323a).lerp(new T.Color(0xffc56a),dk);for(const k in bMats)bMats[k].emissiveIntensity=dk*1.1;cityPts.material.opacity=dk;LM.gg.pts.material.opacity=dk;LM.bbw.bp.material.opacity=dk;LM.cars.pts.material.opacity=Math.max(.0,dk);if(LM.sfCrown)LM.sfCrown.emissiveIntensity=dk*.8;ship.userData.flood.intensity=dk*.3;
@@ -57,7 +60,7 @@ function performanceWindow(dt){
 function frame(dt){padPoll();mstickUp();
  const n=G.mode==='fly'?Math.max(1,Math.min(5,Math.ceil(dt/.0334))):1;
  for(let a=0;a<n;a++)step(dt/n);
- camera(dt);tzUp();aptLifeUp(dt);pipUp(dt);lamps();tuneScene();renderMain();pipRender();drawHud();fpsHud()
+ camera(dt);tzUp();aptLifeUp(dt);jumpVis();pipUp(dt);lamps();tuneScene();renderMain();pipRender();drawHud();fpsHud()
 }
 function tick(t){
  if(!loop)return;

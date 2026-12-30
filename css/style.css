@@ -141,3 +141,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
 #pip[hidden]{display:none}
 #pip span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:#000a;color:#fff1de;font:600 11px/1.25 system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pip span.hit{color:#7dff8a;font-size:16px}#pip span.miss{color:#ff7a6a;font-size:16px}
+/* „Zum Landeanflug“ rechts oben unter dem Aussteigen-Knopf, klein; im Anflug und am Boden ausgeblendet */
+#b-jump{left:auto!important;right:14px!important;top:160px!important;bottom:auto!important;transform:none!important;height:34px!important;padding:0 10px!important;font-size:12px!important;opacity:.85}
+#b-jump.weg{display:none!important}
+@media (orientation:landscape){#b-jump{right:118px!important;top:112px!important}}
