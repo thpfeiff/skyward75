@@ -26,7 +26,7 @@ function deckLife(dt){if(!DL.init)deckInit();DL.t+=dt;const near=cam.position.di
  /* Personal nur in Kameranähe (< 2 km) zeichnen */{const cn=cam.position.distanceToSquared(ship.position)<4e6;crewIM.visible=cn;if(crewIM2)crewIM2.visible=cn}
  /* Personal: Läufer gehen zwischen zwei Punkten, alle wippen leicht */if(near&&crewIM){const m=new T.Matrix4(),q=new T.Quaternion(),one=V(1,1,1);
   CREW.forEach((c,k)=>{if(c.b){c.t-=dt;if(c.t<0){const tg=c.go?c.a:c.b,d=tg.clone().sub(c.p);d.y=0;const L=d.length();if(L<.3){c.go=1-c.go;c.t=3+Math.random()*6}else{c.h=Math.atan2(-d.x,-d.z);c.p.addScaledVector(d.normalize(),Math.min(L,1.5*dt))}}}
-   c.ph+=dt*(c.b&&c.t<0?7:1.2);const bob=c.b&&c.t<0?Math.abs(Math.sin(c.ph))*.06:0;q.setFromAxisAngle(V(0,1,0),c.h+(c.b?0:Math.sin(c.ph*.3)*.3));const p=c.p.clone();p.y+=bob;m.compose(p,q,one);crewIM.setMatrixAt(k,m)});crewIM.instanceMatrix.needsUpdate=true;if(crewIM2)crewIM2.instanceMatrix.needsUpdate=true}
+   c.ph+=dt*(c.b&&c.t<0?7:1.2);const bob=c.b&&c.t<0?Math.abs(Math.sin(c.ph))*.06:0;q.setFromAxisAngle(V(0,1,0),c.h+(c.b?0:Math.sin(c.ph*.3)*.3));const p=c.p.clone();p.y+=bob;m.compose(p,q,one);crewPut(k,m,c.b&&c.t<0,c.ph)});crewFlush()}
  /* Schlepper */{const t=DL.tug;if(t.w>0)t.w-=dt;else{const tg=t.dir>0?t.b:t.a,d=tg.clone().sub(t.m.position);const L=d.length();if(L<.5){t.dir*=-1;t.w=8}else{t.m.position.addScaledVector(d.normalize(),Math.min(L,2.2*dt));t.m.rotation.y=Math.atan2(-d.x,-d.z)}}}
  /* Ferne Objekte ausblenden */DL.sup.visible=cam.position.distanceToSquared(DL.sup.position)<6.4e7;
  /* KI-Starts */aiUp(dt);if(DL.ai)DL.jm.visible=cam.position.distanceToSquared(DL.jm.position)<4.9e7;

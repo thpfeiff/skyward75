@@ -230,17 +230,17 @@ const CREW=[];let crewIM=null,crewIM2=null;
  const spots=[[20,-140],[22,-124],[20,-106],[-1,-150],[17,-150],[-1,-70],[16,-77],[30,60],[28,64],[24,90],[24,108],[22,128],[-44,-50],[-44,-12],[-34,24],[-36,50],[-20,96],[-30,108],[33,-40],[30,-44],[34,-80],[16,-60],[-1,-112],[18,-116],[-44,6],[-22,130],[20,140],[22,40]];
  /* eine Figur, Weste und Helm (cranial) weiß, über Instanzfarbe eingefärbt: alle Figuren in einem Zeichenaufruf */
  /* Figur in zwei Teilen: Trikot, Schwimmweste, Ärmel und Helm (cranial) in Westenfarbe; Hose, Stiefel, Gesicht, Brille, Reflexstreifen neutral */
- const cyl=(r1,r2,h,y,x=0,z=0)=>new T.CylinderGeometry(r2,r1,h,7).translate(x,y+h/2,z);
- const gCol=mergeG([[cyl(.19,.205,.56,.8),'#ffffff'],[cyl(.215,.215,.3,1.03),'#ffffff'],[new T.SphereGeometry(.19,8,3,0,Math.PI*2,0,Math.PI/2).scale(1.25,.5,.85).translate(0,1.34,0),'#ffffff'],
-  [limbG([-.24,1.33,0],[-.28,.98,-.03],.06,.05,6),'#ffffff'],[limbG([.24,1.33,0],[.28,.98,-.03],.06,.05,6),'#ffffff'],[new T.SphereGeometry(.128,9,5,0,Math.PI*2,0,Math.PI*.55).translate(0,1.55,.01),'#ffffff'],
-  [new T.BoxGeometry(.05,.1,.1).translate(-.13,1.55,0),'#ffffff'],[new T.BoxGeometry(.05,.1,.1).translate(.13,1.55,0),'#ffffff']]);
- const gNeu=mergeG([[cyl(.085,.075,.8,0,-.1),'#3b3a35'],[cyl(.085,.075,.8,0,.1),'#3b3a35'],[new T.BoxGeometry(.13,.12,.28).translate(-.1,.06,-.04),'#151515'],[new T.BoxGeometry(.13,.12,.28).translate(.1,.06,-.04),'#151515'],
-  [new T.SphereGeometry(.112,8,6).translate(0,1.52,0),'#b88466'],[new T.BoxGeometry(.2,.045,.04).translate(0,1.56,-.1),'#101112'],[cyl(.218,.218,.035,1.12),'#cfcfc6'],[cyl(.218,.218,.035,1.24),'#cfcfc6'],
-  [new T.BoxGeometry(.08,.1,.08).translate(-.29,.95,-.04),'#2a2724'],[new T.BoxGeometry(.08,.1,.08).translate(.29,.95,-.04),'#2a2724'],[cyl(.06,.06,.08,1.4),'#b88466']]);
- crewIM=new T.InstancedMesh(gCol,new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),spots.length);crewIM.castShadow=true;crewIM.instanceMatrix.setUsage(T.DynamicDrawUsage);
- crewIM2=new T.InstancedMesh(gNeu,new T.MeshStandardMaterial({vertexColors:true,roughness:.75}),spots.length);crewIM2.castShadow=true;crewIM2.instanceMatrix=crewIM.instanceMatrix;
- const WK={7:[24,90],13:[-44,-50],20:[33,-40],25:[-30,108],2:[22,-124]};
- spots.forEach(([x,z],k)=>{const dx=(sr()-.5)*2,dz=(sr()-.5)*2;crewIM.setColorAt(k,new T.Color(C[k%C.length]).convertSRGBToLinear());const p=V(x+dx,DECK,z+dz);CREW.push({p,a:p.clone(),b:WK[k]?V(WK[k][0],DECK,WK[k][1]):null,h:Math.random()*6.28,t:Math.random()*6,ph:Math.random()*6.28,go:0})});
- const m=new T.Matrix4(),q=new T.Quaternion();CREW.forEach((c,k)=>{q.setFromAxisAngle(V(0,1,0),c.h);m.compose(c.p,q,V(1,1,1));crewIM.setMatrixAt(k,m)});ship.add(crewIM,crewIM2)}
+ /* Figuren aus dem Menschenbaukasten (06b): stehen, gehen (im Wechsel gespiegelt), einweisen (gelbe Westen) */
+ const N=spots.length,WK={7:[24,90],13:[-44,-50],20:[33,-40],25:[-30,108],2:[22,-124]},isSig=k=>!WK[k]&&k%7===0;
+ /* nur so viele Instanzen je Pose wie Figuren sie brauchen: Stehen (alle außer Einweisern), Gehen (nur Läufer), Einweisen */
+ const IX=[[],[],[]];let n0=0,n1=0,n2=0;for(let k=0;k<N;k++){if(isSig(k))IX[2][k]=n2++;else{IX[0][k]=n0++;if(WK[k])IX[1][k]=n1++}}
+ const HS=[humanIM('stand','deck',n0),humanIM('walk','deck',n1),humanIM('signal','deck',n2)];HS.IX=IX;
+ HS[1].a.material.side=HS[1].b.material.side=HS[1].c.material.side=T.DoubleSide;crewIM=new T.Group();for(const h of HS)crewIM.add(h.a,h.b,h.c);window.__crewHS=HS;
+ spots.forEach(([x,z],k)=>{const dx=(sr()-.5)*2,dz=(sr()-.5)*2,col=new T.Color(C[k%C.length]).convertSRGBToLinear(),sk=SKINS[(k*7+3)%SKINS.length];for(let i=0;i<3;i++)if(IX[i][k]!==undefined)HS[i].color(IX[i][k],col,sk);
+  const p=V(x+dx,DECK,z+dz);CREW.push({p,a:p.clone(),b:WK[k]?V(WK[k][0],DECK,WK[k][1]):null,h:Math.random()*6.28,t:Math.random()*6,ph:Math.random()*6.28,go:0,sig:isSig(k)})});
+ const m=new T.Matrix4(),q=new T.Quaternion();CREW.forEach((c,k)=>{q.setFromAxisAngle(V(0,1,0),c.h);m.compose(c.p,q,V(1,1,1));crewPut(k,m,false,0)});crewFlush();ship.add(crewIM)}
+/* Pose je Figur wählen: die anderen beiden Instanzen bleiben unsichtbar (Maßstab 0) */
+function crewPut(k,m,moving,ph){const HS=window.__crewHS,IX=HS.IX,c=CREW[k],w=c.sig?2:moving?1:0;for(let i=0;i<3;i++){const j=IX[i][k];if(j===undefined)continue;HS[i].set(j,i===w?(i===1&&Math.sin(ph)<0?_cmM.copy(m).multiply(_csM.makeScale(-1,1,1)):m):_czM)}}
+function crewFlush(){for(const h of window.__crewHS)h.flush()}
 
 

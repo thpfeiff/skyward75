@@ -50,4 +50,4 @@ function rsResume(){const s=rsLoad();if(!s)return;start(idx('free'));if(s.st==='
 {const m0=menu;menu=function(){m0();const s=rsLoad(),L=$('list');if(!s||!L)return;const b=document.createElement('button');b.className='next';b.innerHTML=`<b>Freiflug fortsetzen</b>Gespeichert ${new Date(s.t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${s.st==='gnd'?'am Boden':Math.round(s.p[1])+' m Höhe'}`;b.onclick=e=>{e.stopPropagation();rsResume()};L.prepend(b)}}
 window.__komf={trafficList:()=>trafficList(),trafficHit:()=>trafficHit(),TCAS,tcasUp:d=>tcasUp(d),TXG,txNear:(i,p,m)=>txNear(i,p,m),rwyZone:(x,z,p)=>rwyZone(x,z,p),RZN,RPL,get WND(){return WND},rsSave:()=>rsSave(),end:(a,b,c)=>end(a,b,c),menu:()=>menu(),get own(){return own},AIRL,chatUp:()=>chatUp(),aptLifeUp:d=>aptLifeUp(d)};
 addEventListener('keydown',e=>{if(RPL.on&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();rplStop()}});
-window.__jg=(k,c)=>jetGroup(k,c);window.__af1=()=>af1Group();
+window.__jg=(k,c)=>jetGroup(k,c);window.__hp=(p,l)=>humanParts(p,l);window.__af1=()=>af1Group();

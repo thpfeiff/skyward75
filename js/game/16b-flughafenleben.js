@@ -102,7 +102,7 @@ for(const id in AL){const L=AL[id],a=AIRP.find(x=>x.id===id),el=a.el,F=[],WF=[],
 const ACPH={fin:'Endanflug',roll:'Ausrollen',taxiIn:'Rollt zum Gate',park:'Am Gate',push:'Zurückschieben',taxiOut:'Rollt zur Startbahn',hold:'Wartet am Rollhalt',line:'Rollt auf die Bahn',to:'Startlauf',climb:'Steigflug'};
 function acNew(A,k,ph){const i=slot('b'+k),j=slot('t'+k);if(i<0||j<0){unslot('b'+k,i);unslot('t'+k,j);return null}FL['t'+k].m.setColorAt(j,LIVERY[(Math.random()*LIVERY.length)|0]);FL['t'+k].m.instanceColor.needsUpdate=true;
  const o={A,k,i,j,ph,p:V(),yaw:0,pit:0,v:0,t:0,path:null,pi:0,gate:null,veh:[]};A.ac.push(o);return o}
-function acDel(A,o){unslot('b'+o.k,o.i);unslot('t'+o.k,o.j);A.ac.splice(A.ac.indexOf(o),1);if(o.gate)o.gate.busy=0;for(const v of o.veh)v.ret=1}
+function acDel(A,o){pplFree(o);unslot('b'+o.k,o.i);unslot('t'+o.k,o.j);A.ac.splice(A.ac.indexOf(o),1);if(o.gate)o.gate.busy=0;for(const v of o.veh)v.ret=1}
 function acPut(o){const gh=LT[o.k].gh;_p.copy(o.p);_p.y+=gh;put('b'+o.k,o.i,_p,o.yaw,o.pit);put('t'+o.k,o.j,_p,o.yaw,o.pit)}
 const rwOf=(A,id)=>A.rws.find(r=>r.id===id);
 function tside(A,r){return Math.sign((A.hub.x-r.A.x)*r.n.x+(A.hub.z-r.A.z)*r.n.z)||1}
@@ -118,6 +118,14 @@ function depPath(A,o,r){const gp=TXG[A.id]&&osmDep(A,o,r);if(gp)return gp;const 
 /* ---------- Fahrzeuge ---------- */
 function vehNew(A,k,p,yaw){const i=slot(k);if(i<0)return null;const v={k,i,p:p.clone(),yaw,v:0,path:null,pi:0,w:0,ret:0,home:p.clone()};A.veh.push(v);return v}
 function vehDel(A,v){unslot(v.k,v.i);A.veh.splice(A.veh.indexOf(v),1)}
+/* ---------- Vorfeldpersonal: Warnwesten, Gehörschutz; Einweiser mit erhobenen Armen ---------- */
+const PPL=(()=>{const st=humanIM('stand','apron',PHI?110:60),sg=humanIM('signal','apron',16),g=new T.Group();for(const h of[st,sg]){g.add(h.a,h.b,h.c);for(const m of[h.a,h.b,h.c])m.count=0}S.add(g);
+ return{g,st,sg,fs:[...Array(PHI?110:60).keys()].reverse(),fg:[...Array(16).keys()].reverse(),us:new Set(),ug:new Set()}})();
+const VESTC=['#ff7a1a','#d8ff2a','#ffb000'].map(c=>new T.Color(c).convertSRGBToLinear());
+function pplCnt(H,U){let m=-1;for(const i of U)if(i>m)m=i;for(const x of[H.a,H.b,H.c])x.count=m+1}
+function pplAdd(A,o,kind,p,yaw){const sg=kind==='sg',H=sg?PPL.sg:PPL.st,F=sg?PPL.fg:PPL.fs,U=sg?PPL.ug:PPL.us;if(!F.length)return;const i=F.pop();U.add(i);
+ _e.set(0,yaw,0,'YXZ');_q.setFromEuler(_e);_s.set(1,1,1);H.set(i,_m4.compose(V(p.x,A.el+.02,p.z),_q,_s));H.color(i,VESTC[(Math.random()*3)|0],SKINS[(Math.random()*SKINS.length)|0]);H.flush();pplCnt(H,U);(o.ppl=o.ppl||[]).push([kind,i])}
+function pplFree(o,only){if(!o.ppl)return;const keep=[];for(const e of o.ppl){const[k,i]=e;if(only&&k!==only){keep.push(e);continue}const sg=k==='sg',H=sg?PPL.sg:PPL.st;H.set(i,_m4.makeScale(0,0,0));H.flush();(sg?PPL.fg:PPL.fs).push(i);(sg?PPL.ug:PPL.us).delete(i);pplCnt(H,sg?PPL.ug:PPL.us)}o.ppl=keep}
 /* Abfertigung am Stand: Gepäckband hinten rechts, Bodenstrom vorn, Treppe an der Tür ohne Brücke */
 function standVeh(A,o,g,keep){if(!g.door)return;const ln=LT[o.k].len,R={n:1.98,w:2.95,r:1.5}[o.k],nd=g.nd,left=g.left,right=left.clone().negate(),yawTo=v=>Math.atan2(-v.x,-v.z),L=[];
  const add=(k,p,yaw)=>{const v=vehNew(A,k,p,yaw);if(!v)return;v.static=keep?1:0;v.wait=1e9;_p.copy(v.p);_p.y=A.el+.05;put(v.k,v.i,_p,v.yaw);L.push(v)};
@@ -125,6 +133,9 @@ function standVeh(A,o,g,keep){if(!g.door)return;const ln=LT[o.k].len,R={n:1.98,w
  if(o.k==='w')add('belt',g.pos.clone().addScaledVector(nd,ln*.2).addScaledVector(right,R+3.6),yawTo(left));
  add('gpu',g.pos.clone().addScaledVector(nd,ln*.36).addScaledVector(right,4),yawTo(nd));
  if(!g.bridge)add('stairs',g.door.clone().addScaledVector(left,4.6),yawTo(right));
+ /* Personal: zwei am Gepäckband, einer am Bug, einer an der Treppe */const bp=g.pos.clone().addScaledVector(nd,-ln*.22).addScaledVector(right,R+1.4);
+ pplAdd(A,o,'st',bp.clone().addScaledVector(nd,-2.6),yawTo(left)+.4);pplAdd(A,o,'st',bp.clone().addScaledVector(right,1.6).addScaledVector(nd,-4.5),yawTo(nd)+2.6);
+ pplAdd(A,o,'st',g.pos.clone().addScaledVector(nd,ln*.5+2.5).addScaledVector(right,2),yawTo(left.clone().negate().add(nd)));if(!g.bridge)pplAdd(A,o,'st',g.door.clone().addScaledVector(left,2.2).addScaledVector(nd,1.5),yawTo(right));
  return L}
 function serve(A,o){/* Tankwagen, Gepäckschlepper, Catering zum geparkten Flugzeug */const g=o.gate;{const sv=standVeh(A,o,g,0);if(sv)o.veh.push(...sv)}const ac=g.out,sd=V(ac.z,0,-ac.x),ln=LT[o.k].len,base=A.hub.clone().lerp(g.g,.4);
  for(const[k,dx,dz]of[['fuel',8,.15],['tug',-6,.55],['cater',5,.12]]){const v=vehNew(A,k,base.clone().add(V(rnd(-20,20),0,rnd(-20,20))),0);if(!v)continue;const tgt=g.pos.clone().addScaledVector(ac,-ln*.5+ln*dz*2).addScaledVector(sd,dx*(LT[o.k].span/34));v.path=[g.E.clone().addScaledVector(sd,dx*2),tgt];v.pi=0;v.wait=1e9;o.veh.push(v)}}
@@ -136,8 +147,8 @@ function aptLife(A,dt){const L=A.L,el=A.el;
  for(const o of [...A.ac]){o.t+=dt;const r=o.r;
   if(o.ph==='fin'){o.s+=o.v*dt;const gp=el+Math.max(0,(350-o.s))*Math.tan(3*D);o.p.copy(r.A).addScaledVector(r.d,o.s);o.p.y=Math.max(el,gp);o.yaw=Math.atan2(-r.d.x,-r.d.z);o.pit=-.02;if(o.s>=350){o.ph='roll';o.pit=0}}
   else if(o.ph==='roll'){o.v=Math.max(17,o.v-2.6*dt);o.s+=o.v*dt;o.p.copy(r.A).addScaledVector(r.d,o.s);o.p.y=el;if(o.v<=17.5){o.ph='taxiIn';o.path=arrPath(A,o);o.pi=0;if(Math.random()<.4){const v=vehNew(A,'follow',o.path[1].clone(),o.yaw);if(v){v.lead=o;o.veh.push(v)}}}}
-  else if(o.ph==='taxiIn'){if(follow(o,dt,o.pi<2?14:9)){o.ph='park';o.t=0;o.yaw=o.gate.yaw;o.v=0;o.p.copy(o.gate.pos);o.stay=rnd(80,170);serve(A,o)}}
-  else if(o.ph==='park'){if(o.t>o.stay-25)for(const v of o.veh)v.ret=1;if(o.t>o.stay){o.ph='push';o.t=0;const v=vehNew(A,'push',o.p.clone(),o.yaw);if(v){v.att=o;o.veh.push(v)}}}
+  else if(o.ph==='taxiIn'){if(!o.msh&&o.gate&&o.gate.nd&&o.pi>=o.path.length-3){o.msh=1;const g=o.gate;pplAdd(A,o,'sg',g.pos.clone().addScaledVector(g.nd,LT[o.k].len*.5+14),Math.atan2(g.nd.x,g.nd.z))}if(follow(o,dt,o.pi<2?14:9)){o.ph='park';o.t=0;setTimeout(()=>pplFree(o,'sg'),6000);o.yaw=o.gate.yaw;o.v=0;o.p.copy(o.gate.pos);o.stay=rnd(80,170);serve(A,o)}}
+  else if(o.ph==='park'){if(o.t>o.stay-25)for(const v of o.veh)v.ret=1;if(o.t>o.stay){o.ph='push';o.t=0;pplFree(o);const v=vehNew(A,'push',o.p.clone(),o.yaw);if(v){v.att=o;o.veh.push(v)}}}
   else if(o.ph==='push'){const ac=o.gate.out;o.p.addScaledVector(ac,1.6*dt);o.yaw+=dt*.02;if(o.t>32){o.ph='taxiOut';o.dr=rwOf(A,L.dep[(Math.random()*L.dep.length)|0]);o.path=depPath(A,o,o.dr);o.pi=0;o.gate.busy=0;o.gate=null;for(const v of o.veh)if(v.att===o){v.att=null;v.ret=1}}}
   else if(o.ph==='taxiOut'){if(follow(o,dt,10)){o.ph='hold';o.t=0;o.v=0}}
   else if(o.ph==='hold'){const r2=o.dr;const sd2=tside(A,r2),want=Math.atan2(r2.n.x*sd2,r2.n.z*sd2);o.yaw+=clamp(wrap(want-o.yaw),-dt*.4,dt*.4);
@@ -163,7 +174,7 @@ function aptLife(A,dt){const L=A.L,el=A.el;
 }
 /* statische Belegung: einige Gates mit parkenden Flugzeugen und Fahrzeugen, Kleinflugzeuge auf den GA-Plätzen */
 function aptStatic(){const pr=JHI?.55:.3;for(const A of AIRL){for(const g of A.gates){if(Math.random()<pr){const o=acNew(A,g.k,'static');if(!o)continue;o.p.copy(g.pos);o.yaw=g.yaw;g.busy=2;o.gate=g;acPut(o);if(g.door&&Math.random()<.75){const sv=standVeh(A,o,g,1);if(sv)o.veh.push(...sv)}
-   if(Math.random()<.6){const v=vehNew(A,Math.random()<.5?'tug':'cater',g.pos.clone().addScaledVector(V(g.out.z,0,-g.out.x),7),g.yaw+1.2);if(v){v.static=1;_p.copy(v.p);_p.y=A.el+.05;put(v.k,v.i,_p,v.yaw)}}}}
+   if(Math.random()<.6){/* Catering an der hinteren rechten Tür bzw. Schlepper mit Gepäckwagen hinter dem Flügel, nicht unter Flügel und Triebwerk */const ln_=LT[g.k].len,R_={n:1.98,w:2.95,r:1.5}[g.k],rt=V(g.out.z,0,-g.out.x),ct=Math.random()<.5,vp=ct?g.pos.clone().addScaledVector(g.out,ln_*.36).addScaledVector(rt,R_+2.4):g.pos.clone().addScaledVector(g.out,ln_*.3).addScaledVector(rt,R_+9);const v=vehNew(A,ct?'cater':'tug',vp,ct?Math.atan2(rt.x,rt.z):g.yaw+Math.PI/2);if(v){v.static=1;_p.copy(v.p);_p.y=A.el+.05;put(v.k,v.i,_p,v.yaw)}}}}
   for(const[la0,lo0,la1,lo1]of A.L.ga){const p0=gv(la0,lo0,A.el),p1=gv(la1,lo1,A.el),d=p1.clone().sub(p0),n=Math.max(1,d.length()/16|0);for(let k=0;k<n;k++){if(Math.random()<.25)continue;const i=slot('ga');put('ga',i,p0.clone().lerp(p1,k/n).setY(A.el),Math.atan2(-d.z,d.x)+Math.PI/2)}}}
  /* kleine Plätze: Reihen von Kleinflugzeugen am Vorfeld des ersten Rollwegs */
  for(const a of AIRP){if(a.closed||AL[a.id])continue;const r=a.rw[0],A0=gv(r[0][1],r[0][2],a.el),B0=gv(r[1][1],r[1][2],a.el),d=B0.clone().sub(A0),L=d.length();d.normalize();const n=V(-d.z,0,d.x),side=a.rw.length>2?-1:1,off=side*(r[2]/2+110),ao=off+side*(15/2+90);
@@ -183,7 +194,7 @@ function aptLifeUp(dt){const c=cam.position,dk=DK[G.env]||0;let any=false;const 
   for(const o of A.ac){if(li>=72)break;if(o.ph==='static'&&dk<.25)continue;const y=o.p.y+LT[o.k].gh,s=LT[o.k].span/2,cy=Math.cos(o.yaw),sy=Math.sin(o.yaw);
    for(const[x,z,r,g,b]of[[-s,0,1,.1,.08],[s,0,.15,1,.3],[0,LT[o.k].len*.5,bl?1:0,bl?1:0,bl?1:0]]){ap.setXYZ(li*3+(x<0?0:x>0?1:2),o.p.x+x*cy+z*sy,y+.5,o.p.z-x*sy+z*cy);ac.setXYZ(li*3+(x<0?0:x>0?1:2),r,g,b)}li++}}
  for(let k=li*3;k<216;k++){ap.setXYZ(k,0,-999,0)}ap.needsUpdate=ac.needsUpdate=true;ACL.visible=any;
- const dmin=Math.min(...AIRL.map(A=>c.distanceTo(A.c)));for(const k in FL){FL[k].m.visible=any&&(k[0]==='b'||k[0]==='t'||k==='ga'?dmin<11000:dmin<6500)}}
+ const dmin=Math.min(...AIRL.map(A=>c.distanceTo(A.c)));PPL.g.visible=any&&dmin<4500;for(const k in FL){FL[k].m.visible=any&&(k[0]==='b'||k[0]==='t'||k==='ga'?dmin<11000:dmin<6500)}}
 /* Zusammenstoß mit Verkehrsflugzeugen */
 function aptHit(p){for(const A of AIRL){if(A.c.distanceTo(p)>20000)continue;for(const o of A.ac){const r=LT[o.k].span*.45,dx=p.x-o.p.x,dz=p.z-o.p.z,dy=p.y-(o.p.y+LT[o.k].gh);if(dx*dx+dz*dz<r*r&&Math.abs(dy)<6)return true}}return false}
 

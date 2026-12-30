@@ -613,3 +613,28 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Die Fahrzeuge fahren ab, wenn die Maschine zurückgeschoben wird.
 - **Flughafengelände frei:** Auf Rollwegen und Vorfeldern stehen keine zufälligen Stadt-Füllgebäude und keine Bäume mehr.
 - **Leistung** (simuliert): Innenstadt mobil weiter 495 000 Dreiecke. Brücken und Fahrzeuge sind zusammengefasst bzw. Instanzen.
+
+## Personen mit mehr Details
+
+- Neuer Menschenbaukasten `06b-personen.js`, alles selbst gebaut.
+  - Körper: Proportionen eines Erwachsenen (1,78 m), Gelenke als Kapseln, ovaler Rumpf, Kopf mit Kinn, Nase und Ohren, Hände mit Daumen, Stiefel mit Spitze.
+  - Fünf Hauttöne.
+  - Drei Posen: stehen, gehen (Schritt, im Wechsel gespiegelt), einweisen (Arme oben bzw. seitlich).
+- **Flugdeck-Crew der Truman:**
+  - Trikot und Schwimmweste in der Funktionsfarbe mit silbernen Reflexstreifen.
+  - „Cranial“-Helm mit Gehörschutz-Kapseln, Brille und Reflexstreifen.
+  - Handschuhe, Knieschoner, Stiefel.
+  - Läufer gehen mit Schrittpose, gelbe Einweiser stehen mit erhobenen Armen.
+- **Vorfeldpersonal an SFO und Oakland** (neu):
+  - Warnweste (orange, gelb, gelbgrün) mit Streifen, Mütze und roter Gehörschutz.
+  - Je Stand zwei Leute am Gepäckband, einer am Bug und einer an der Treppe, wenn es keine Brücke gibt.
+  - Bei einer Ankunft wartet ein Einweiser mit erhobenen Armen vor dem Abstellplatz.
+  - Alle gehen weg, wenn die Maschine zurückgeschoben wird.
+- **Abgestellte Fahrzeuge:** Catering und Schlepper stehen nicht mehr unter Flügel oder Triebwerk, sondern an der hinteren rechten Tür bzw. hinter dem Flügel.
+- **Unverändert:** Der Pilot (Schleudersitz, Fallschirm, Rettung) und die Bootsbesatzung behalten ihr bisheriges, schon gegliedertes Modell.
+- **Detailstufe:** Auf „Mobil“ und „Lite“ hat eine Figur rund 1 250–1 550 Dreiecke, auf hohen Stufen mehr. Es gibt nur so viele Instanzen je Pose wie Figuren sie brauchen.
+- **Leistung** (simuliert, mobil, Dreiecke / Zeichenaufrufe):
+  - Deck 135 000 / 138, vorher 208 000 / 140.
+  - Innenstadt 256 000 / 53, vorher 367 000 / 62.
+  - SFO 339 000 / 60, vorher 261 000 / 57.
+  - Der Rückgang an Deck und in der Stadt kommt vor allem daher, dass auf den Flughafengeländen keine Füllhäuser und Bäume mehr stehen. In SFO kosten Personen, Fahrzeuge und Brücken etwa 78 000 Dreiecke mehr.
