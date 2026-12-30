@@ -33,8 +33,9 @@ function aptCall(r){const p=P.pos,dx=p.x-r.A.x,dz=p.z-r.A.z,nm=Math.round(Math.h
 function aptSet(r){if(APT.rw===r)return;aptLightsOff();APT.rw=r;APT.on=!!r;APT.clr=false;if(!r)return;aptLights(r);aptCall(r)}
 function aptUp(dt){/* Landemodus erkennen; läuft in jedem Spielschritt */
   if(G.mode!=='fly'||!P||surv){if(APT.on&&G.mode!=='fly')aptSet(null);return}
+  if(G.aptOff){if(APT.on)aptSet(null);return}
   if(P.st==='air'){const shipD=Math.hypot(P.pos.x-ship.position.x,P.pos.z-ship.position.z);
-    if(P.gear&&!G.ap&&!(G.m&&G.m.demo)){if(!APT.on){if((APT.t-=dt)<0){APT.t=1.5;const r=aptBest();if(r&&Math.hypot(P.pos.x-r.A.x,P.pos.z-r.A.z)<shipD-2000)aptSet(r)}}
+    if(P.gear&&!G.ap&&!(G.m&&G.m.demo)){if(!APT.on){if((APT.t-=dt)<0){APT.t=1.5;/* Einsätze können die Bahn vorgeben */const F=G.aptForce,r=F?RWY.find(x=>x.a.id===F[0]&&x.id===F[1]):aptBest();if(r&&(F?Math.hypot(P.pos.x-r.A.x,P.pos.z-r.A.z)<45000:Math.hypot(P.pos.x-r.A.x,P.pos.z-r.A.z)<shipD-2000))aptSet(r)}}
       else{const r=APT.rw,dd=Math.hypot(P.pos.x-r.A.x,P.pos.z-r.A.z);if(dd>45000)aptSet(null)}}
     else if(APT.on&&!P.gear)aptSet(null)}
   if(APT.lit)aptLightsUp(dt)}
@@ -88,7 +89,7 @@ function gndContact(){/* true = erledigt (gelandet oder abgestürzt) */
   if(!S_.ok)return cr(`Aufschlag in ${S_.n}. Außenlandungen gehen nur auf Pisten, Flughafengelände und freien Wiesen.`);
   if(!P.gear){if(vs<-3.5||b>8*D||v>95||pit<-3*D)return cr(`Bauchlandung zu hart (${Math.round(-vs*10)/10} m/s Sinken, ${Math.round(v*3.6)} km/h).`)}
   else{if(vs<S_.vsH)return cr(`Zu hart aufgesetzt: ${Math.round(-vs*10)/10} m/s Sinkrate auf ${S_.n}. Höchstens ${-S_.vsH}.`);if(b>15*D)return cr('Mit zu viel Schräglage aufgesetzt – Flügelspitze am Boden.');if(pit<-4*D)return cr('Mit dem Bugrad zuerst aufgeschlagen.');if(v>(sf.k==='feld'?100:125))return cr('Viel zu schnell aufgesetzt.')}
-  const hard=P.gear&&vs<S_.vs;P.st='gnd';P.belly=!P.gear;P.vel=null;P.w=V();P.gH=Math.atan2(f.x,-f.z);P.pos.y=g+hg;P.gT=G.t;P.stopped=false;P.td={vs,k:sf.k,rw:sf.rw||null,hard};
+  const hard=P.gear&&vs<S_.vs;P.st='gnd';P.belly=!P.gear;P.vel=null;P.w=V();P.gH=Math.atan2(f.x,-f.z);P.pos.y=g+hg;P.gT=G.t;P.stopped=false;P.td={vs,k:sf.k,rw:sf.rw||null,hard,p:P.pos.clone()};
   if(hard||P.belly)aptEmergency(P.pos);if(hard){P.hp=Math.max(5,(P.hp||100)-25);P.dmg.gearD=Math.min(1,(P.dmg.gearD||0)+.4)}
   noise(P.belly?.6:hard?.45:.25,P.belly?300:500,P.belly?1.5:.5);
   const where=sf.rw?`Piste ${sf.rw.id} in ${sf.rw.a.n}`:sf.k==='apt'?`dem Gelände von ${sf.ap.n}`:'einer Wiese';

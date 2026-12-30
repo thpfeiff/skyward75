@@ -492,3 +492,23 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Eigene Meldungen, z. B. „Die Flügelspitze hat ein Gebäude gestreift“ oder „Flügelspitze ins Wasser getaucht“.
 - Bei einer Landung mit Fahrwerk auf einer Piste ist eine Schräglage bis 15° erlaubt.
 - Tests (simuliert): 4 m über dem Wasser mit 70° Schräglage gibt Absturz, 10 m gerade nicht, ein Vorbeiflug knapp neben dem Salesforce Tower gibt Absturz.
+
+## Neue Einsätze und Landeschule
+
+- Neues Modul `js/game/26b-einsaetze-flughafen.js`, zwei neue Abschnitte im Menü.
+- **Flughafen-Einsätze:**
+  - **Notlandung in Oakland:** Das rechte Triebwerk fällt aus, der Treibstoff ist knapp. Der Tower gibt Piste 30 frei. Erfolg mit Stillstand auf einer Bahn in Oakland, bewertet nach Aufsetzpunkt, Mittellinie und Sinkrate.
+  - **Funkstille nach SFO:** Ein Verkehrsflugzeug ohne Funk hält auf die Innenstadt zu. Abfangen, 5 s auf unter 400 m danebenbleiben, dann folgt es. Es wird in den Endanflug auf 28R geführt und landet. Schießen oder ein Erreichen der Innenstadt bedeutet Scheitern.
+  - **Sperrgebiet Oracle Park:** Eine Drohne hält auf das Stadion zu. Abschuss nur über Wasser; Trümmer über Land oder eine Drohne am Stadion bedeuten Scheitern.
+  - **Nebel-ILS SFO:** Landung im dichten Nebel auf SFO 28L nach Instrumenten.
+- **Landeschule** (die beste Punktzahl steht in der Liste):
+  - **Platzrunde Oakland:** Start auf Piste 30, drei Ringe, Landung auf 30.
+  - **Seitenwind SFO 28R:** Wind aus 010° mit 22 kt.
+  - **Außenlandung:** Wiese am Ufer bei San Mateo an einer Rauchsäule, höchstens 400 m daneben.
+  - **Kurze Bahn Hayward 28R:** etwa 1 000 m lang und 23 m breit; Abzug, wenn die Maschine über das Bahnende rollt.
+- Einsätze können die Landebahn vorgeben (ILS, Funk und Befeuerung gelten dann dieser Bahn) oder die Anflughilfe abschalten.
+- **Fehler behoben:** Der Wind wurde vor dem Laden der Wetterstimmung berechnet; Sturm galt deshalb erst beim nächsten Einsatz.
+- **Tests (simuliert, Testpilot in „Einfach“):**
+  - Notlandung Oakland 81 Punkte, Nebel-ILS 64, Platzrunde 61, Kurze Bahn 58, Seitenwind 37 (der Testpilot korrigiert den Wind schlecht).
+  - Außenlandung direkt aufgesetzt: 40 Punkte.
+  - Funkstille: Das Abfangen löst das Folgen aus. Sperrgebiet: Ein Abschuss über Wasser erfüllt den Auftrag.
