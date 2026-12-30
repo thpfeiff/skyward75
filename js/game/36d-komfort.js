@@ -1,10 +1,11 @@
 /* ---------- Komfort: Landewetter und Sichtweite, ziviler Funk, Wiederholung der letzten 90 Sekunden, Freiflug fortsetzen ---------- */
 /* Einstellungen */
 const VISL=['normal','10','4','1.5'],VISN={normal:'normal','10':'10 km','4':'4 km','1.5':'1,5 km'},WXWL=['normal','stark'],WXWN={normal:'normal',stark:'stark und böig'};
-{const o0=opts;opts=function(){o0();const v=$('o-vis'),w=$('o-wxw'),a=$('o-atc');if(v)v.textContent='Sichtweite: '+VISN[opt.vis||'normal'];if(w)w.textContent='Landewind: '+WXWN[opt.wxw||'normal'];if(a)a.textContent='Ziviler Funk: '+(opt.atc===false?'aus':'an')}}
+{const o0=opts;opts=function(){o0();const v=$('o-vis'),w=$('o-wxw'),a=$('o-atc');if(v)v.textContent='Sichtweite: '+VISN[opt.vis||'normal'];if(w)w.textContent='Landewind: '+WXWN[opt.wxw||'normal'];if(a)a.textContent='Ziviler Funk: '+(opt.atc===false?'aus':'an');const tc=$('o-tcas');if(tc)tc.textContent='TCAS: '+(opt.tcas===false?'aus':'an')}}
 $('o-vis').onclick=()=>{opt.vis=VISL[(VISL.indexOf(opt.vis||'normal')+1)%VISL.length];save();opts()};
 $('o-wxw').onclick=()=>{opt.wxw=WXWL[(WXWL.indexOf(opt.wxw||'normal')+1)%WXWL.length];save();opts()};
 $('o-atc').onclick=()=>{opt.atc=opt.atc===false;save();opts()};
+$('o-tcas').onclick=()=>{opt.tcas=opt.tcas===false;save();opts()};
 /* Sichtweite: Dunst so dicht, dass in der gewählten Entfernung noch 5 % Kontrast bleiben (exp²-Nebel: Dichte = 1,73 / Sicht) */
 function visUp(){const v=opt.vis||'normal';if(v!=='normal'&&S.fog){const d=1.73/(+v*1000);if(S.fog.density<d)S.fog.density=d}}
 /* Landewind „stark“: 2,6-facher Wind mit Böen (höchstens etwa 28 kt) */
@@ -47,6 +48,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rsSave()});
 function rsResume(){const s=rsLoad();if(!s)return;start(idx('free'));if(s.st==='gnd'){P.st='gnd';P.pos.fromArray(s.p);P.gH=s.gH;P.v=0;P.gear=true;P.stopped=true;P.td=null;P.q.fromArray(s.q)}else{P.st='air';P.pos.fromArray(s.p);P.q.fromArray(s.q);P.v=s.v;P.vel=null;P.w=V();P.born=-99;P.gear=s.gear}
  P.thr=s.thr;P.fuel=s.fuel;P.flapM=s.flap||null;camP.copy(P.pos).add(V(0,10,40));btns();radio('Freiflug fortgesetzt.',4)}
 {const m0=menu;menu=function(){m0();const s=rsLoad(),L=$('list');if(!s||!L)return;const b=document.createElement('button');b.className='next';b.innerHTML=`<b>Freiflug fortsetzen</b>Gespeichert ${new Date(s.t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${s.st==='gnd'?'am Boden':Math.round(s.p[1])+' m Höhe'}`;b.onclick=e=>{e.stopPropagation();rsResume()};L.prepend(b)}}
-window.__komf={TXG,txNear:(i,p,m)=>txNear(i,p,m),rwyZone:(x,z,p)=>rwyZone(x,z,p),RZN,RPL,get WND(){return WND},rsSave:()=>rsSave(),end:(a,b,c)=>end(a,b,c),menu:()=>menu(),get own(){return own},AIRL,chatUp:()=>chatUp(),aptLifeUp:d=>aptLifeUp(d)};
+window.__komf={trafficList:()=>trafficList(),trafficHit:()=>trafficHit(),TCAS,tcasUp:d=>tcasUp(d),TXG,txNear:(i,p,m)=>txNear(i,p,m),rwyZone:(x,z,p)=>rwyZone(x,z,p),RZN,RPL,get WND(){return WND},rsSave:()=>rsSave(),end:(a,b,c)=>end(a,b,c),menu:()=>menu(),get own(){return own},AIRL,chatUp:()=>chatUp(),aptLifeUp:d=>aptLifeUp(d)};
 addEventListener('keydown',e=>{if(RPL.on&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();rplStop()}});
 window.__jg=(k,c)=>jetGroup(k,c);window.__af1=()=>af1Group();

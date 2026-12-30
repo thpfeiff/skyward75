@@ -571,3 +571,25 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Aufzug 4 als Ausbuchtung hinten links, eckiges Heck, Steuerbord gerade mit den Ausbuchtungen der Aufzüge.
 - Prüfung (simuliert): Trägerlandungen fangen in Arcade (91) und Simulation (82); der Testpilot in „Einfach“ verfehlt zufällig wie vorher.
 - Unverändert: Der Rumpf unter dem Deck bleibt rund geformt, wie beim echten Schiff.
+
+## Zusammenstöße mit anderen Luftfahrzeugen und TCAS
+
+- **Fehler:** Bisher prüfte das Spiel nur grob, ob der Mittelpunkt des eigenen Jets nahe an einem Verkehrsflugzeug am Flughafen war. Gegner, Air Force One, Frachter, Flugzeuge im Reiseflug, Kleinflugzeug, Hubschrauber und der startende KI-Jet auf dem Träger konnten durchflogen werden.
+- **Neu** (`30c-kollision-tcas.js`):
+  - Jedes andere Luftfahrzeug bekommt einmalig ein Belegungsraster aus seiner echten Form (Zellen 1,5 m, Flächen werden abgetastet).
+  - Geprüft werden die fünf Kollisionspunkte des eigenen Jets (Mitte, Nase, Heck, Flügelspitzen), und zwar entlang der Bewegung seit dem letzten Rechenschritt. So rutscht auch bei hoher Annäherungsgeschwindigkeit nichts durch.
+  - Beim Zusammenstoß explodiert auch das andere Flugzeug. Die Air Force One verschwindet, und der Einsatz scheitert.
+  - **Grenze:** Am eigenen Jet zählen nur diese fünf Punkte. Ein streifender Kontakt mit dem Rumpf zwischen zwei Punkten kann durchgehen.
+- **Tests (simuliert):**
+  - Frontal in einen Jäger und in die Air Force One: Absturz, das Ziel ist zerstört.
+  - Jäger 10 m seitlich (Flügel trifft Flügel): Absturz.
+  - Jäger 22 m seitlich, Air Force One 40 m seitlich, Frachter 8 m über dem eigenen Jet: kein Absturz.
+  - Am Boden in ein geparktes Verkehrsflugzeug: Absturz; 40 und 60 m daneben: nichts.
+  - Querdurchgänge durch die Air Force One in Schritten von 7 und 14 m: Treffer bis 28 m seitlich (Flügel), ab 35 m keiner.
+- **TCAS** (vereinfacht nach TCAS II, Einstellung „TCAS: an/aus“):
+  - Verkehrshinweis (TA) etwa 40 s vor der größten Annäherung: Ansage „Traffic, traffic“, Text „TCAS: VERKEHR“.
+  - Ausweichanweisung (RA) etwa 25 s vorher: „Climb, climb“ oder „Descend, descend“, Text „TCAS: STEIGEN/SINKEN“; danach „Clear of conflict“.
+  - Radar oben rechts: Raute für anderen Verkehr, gefüllte Raute für nahen Verkehr, gelber Kreis bei TA, rotes Quadrat bei RA. Dazu der Höhenunterschied in Hunderten Fuß und ein Pfeil für Steigen oder Sinken.
+  - Erfasst werden Flugzeuge mit Transponder: zivile Flugzeuge in der Luft, Frachter und friedliche Ziele. Nicht erfasst werden feindliche Jäger, die Air Force One im Geleitschutz und die eigene Rotte.
+  - Unter 300 m über Grund gibt es keine RA, unter 120 m keine Hinweise. Bei Formationsflug ohne Annäherung bleibt TCAS still.
+  - Test (simuliert): Frachter frontal, 30 m höher, Annäherung 320 m/s. TA bei 9,0 km, RA „Descend“ bei 8,0 km (25 s), „Clear of conflict“ nach dem Vorbeiflug.

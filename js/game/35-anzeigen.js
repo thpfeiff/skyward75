@@ -47,6 +47,6 @@ if(surv&&G.mode!=='menu'&&surv.ph!=='dead'){survHud();return}if(G.mode==='menu'|
   const r=42,rx=W-14-r,ry=12+r,rg=8000;H.fillStyle='#0c2830b8';H.strokeStyle='#fff1de80';H.lineWidth=1.5;H.beginPath();H.arc(rx,ry,r,0,7);H.fill();H.stroke();
   const blip=(p,c,s)=>{const dx=p.x-P.pos.x,dz=p.z-P.pos.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,-dz)-hd,q=Math.min(1,d/rg)*(r-4);H.fillStyle=c;H.beginPath();H.arc(rx+Math.sin(a)*q,ry-Math.cos(a)*q,s,0,7);H.fill()};
   H.save();H.beginPath();H.arc(rx,ry,r-1,0,7);H.clip();H.fillStyle='#6f8a4877';for(const key in CP){H.beginPath();CP[key].forEach(([x,z],j)=>{const dx=x-P.pos.x,dz=z-P.pos.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,-dz)-hd,q=d/rg*(r-4);const px=rx+Math.sin(a)*q,py=ry-Math.cos(a)*q;j?H.lineTo(px,py):H.moveTo(px,py)});H.closePath();H.fill()}H.restore();blip(ship.position,'#7fe0ff',3.5);for(const o of foes)if(!o.dive)blip(o.pos,o.calm?'#ffd66b':'#ff5a36',o.ship?4.5:3);for(const b of G.blips||[])if(!b.blink||(G.t*3|0)%2)blip(b.pos,b.c,3.5);if(G.lead)blip(G.lead.pos,'#7fe0ff',3);for(const m of msls)if(!m.mine)blip(m.m.position,'#fff',2);if(tgt&&!foes.includes(tgt))blip(tgt.pos,'#ffd66b',3);
-  H.fillStyle='#fff1de';H.beginPath();H.moveTo(rx,ry-5);H.lineTo(rx+4,ry+4);H.lineTo(rx-4,ry+4);H.fill()}
+  tcasDraw(H,W,Hh,rx,ry,r,rg,hd);H.fillStyle='#fff1de';H.beginPath();H.moveTo(rx,ry-5);H.lineTo(rx+4,ry+4);H.lineTo(rx-4,ry+4);H.fill()}
 
 

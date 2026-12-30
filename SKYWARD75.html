@@ -169,7 +169,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
   <header><h1>SKYWARD 75</h1><p class="sub">PACIFIC INTERCEPTOR</p><p class="tag">One Carrier. One Mission. Millions to Protect.</p><p>Du fliegst eine F/A-18 von der USS Harry S. Truman (CVN 75). Starten, Auftrag erfüllen, heil wieder landen.</p><button id="tourButton">Bucht ansehen</button><button id="mapButton">Kartendaten</button><button id="quickGq">Mobil Lite wählen</button></header>
   <section id="sheet"><p id="rank"></p>
     <div id="list"></div>
-    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-keys">Tasten</button><button id="o-mouse" hidden></button><button id="o-pip"></button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-tz"></button><button id="o-vis"></button><button id="o-wxw"></button><button id="o-atc"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
+    <div id="opts"><button id="o-log">Flugbuch</button><button id="o-keys">Tasten</button><button id="o-mouse" hidden></button><button id="o-pip"></button><button id="o-fm"></button><button id="o-cat"></button><button id="o-tilt" hidden></button><button id="o-assist"></button><button id="o-inv"></button><button id="o-snd"></button><button id="o-hq"></button><button id="o-fps"></button><button id="o-wx"></button><button id="o-tz"></button><button id="o-vis"></button><button id="o-wxw"></button><button id="o-atc"></button><button id="o-tcas"></button><button id="o-mus"></button><button id="o-radio"></button><button id="o-style"></button><label id="o-file" tabindex="0">Eigene Musik laden<input id="o-in" type="file" accept="audio/*" hidden></label><button id="o-del" hidden>Eigene Musik entfernen</button><label class="ckl">Kameravibration <input id="o-shk" type="range" min="0" max="100" step="5"><span id="o-shkV"></span></label><label class="ckl">Cockpitlicht <input id="o-ckl" type="range" min="10" max="100" step="5"><span id="o-cklV"></span></label></div>
     <p id="o-own" hidden></p>
     <p id="keys">Tastatur: Pfeile steuern, R/F Schub, N Musik, Enter Katapult, Leertaste Kanone, M Rakete oder Abwurf, C Täuschkörper, G Fahrwerk, T Ziel, V Sicht, P Pause.</p>
   <div id="mapAttribution" hidden><span id="mapOSM" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · Grundrisse unter „Kartendaten“ erhältlich. </span><span id="mapDEM" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles</a> · Mapzen / Tilezen · AWS Open Data. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.</span></div></section>
@@ -8108,7 +8108,7 @@ function fly(dt){aptUp(dt);if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
     if(P.gs>=1&&!(P.gloc>0)){P.gloc=sim?7:4.5;radio('Bewusstlos durch G-Last (G-LOC)!',6);noise(.3,300,.6)}if(P.gloc>0){P.gloc-=dt;sx=0;sy=0;if(P.gloc<=0){P.gs=.55;radio('Du kommst wieder zu dir.',4)}}}else{P.gs=P.rs=0;P.gloc=0}
   G.ejH=(keys.e||I.ej||EX.ej)&&!surv&&!(P.gloc>0)&&(P.st==='air'||P.st==='cat')?(G.ejH||0)+dt:0;if(G.ejH>=.6)eject();if(surv)survUp(dt,sx,sy);
   if(keys.r||keys.f)P.thr=clamp(P.thr+k('r','f')*dt*.7,0,1);if(EX.thr)P.thr=clamp(P.thr+EX.thr*dt*.7,0,1);P.ab=(P.thr>.97||keys.Shift)&&P.eng[0]+P.eng[1]>0&&P.fuel>0;if(keys.Shift&&P.st==='air')P.thr=1;
-  if(P.st==='gnd'){if(aptHit(P.pos)&&P.v>3)return crash('Am Boden mit einem Verkehrsflugzeug zusammengestoßen.');gndUp(dt,sx,sy);P.va=P.v;P.gl=1;P.al=0;own.position.copy(P.pos);own.quaternion.copy(P.q)}
+  if(P.st==='gnd'){{const th=trafficHit();if(th&&P.v>2)return trafficCrash(th)}gndUp(dt,sx,sy);P.va=P.v;P.gl=1;P.al=0;own.position.copy(P.pos);own.quaternion.copy(P.q)}
   else if(P.st==='deck'){P.v=0}
   else if(P.st==='cat'){P.v+=CAT1.acc*dt;P.pos.addScaledVector(CAT1.dir,P.v*dt);P.pos.y=DECK+2.5;if((G.stm=(G.stm||0)-dt)<0){G.stm=.05;puff(P.pos.clone().addScaledVector(CAT1.dir,-rnd(4,14)).setY(DECK+.6),'#f4f4f0',2.2,1.4,V(rnd(-1.5,1.5),rnd(.5,2),rnd(-1.5,1.5)))}if(P.pos.clone().sub(CAT1.start).dot(CAT1.dir)>CAT1.L){P.st='air';P.vel=null;P.q.setFromEuler(new T.Euler(.1,CAT1.yaw,0,'YXZ'));P.born=G.t;btns();setTimeout(()=>say('Departure',CS+', Departure, radar contact. Climb and maintain angels five.'),1500)}}
   else if(P.st==='trap'){P.v=Math.max(0,P.v-42*dt);P.pos.addScaledVector(V(fwd(P.q).x,0,-1),P.v*dt);P.pos.y=DECK+2.5;P.q.slerp(new T.Quaternion(),dt*3);if(P.v===0&&!P.ended){P.ended=1;const g=P.grade,rn=G.run;setTimeout(()=>G.run===rn&&end(true,(G.m.free||G.m.demo?'':'Auftrag erfüllt.\n')+`Landung: ${g} von 100 Punkten.\n${g>84?'Mustergültig.':g>60?'Ordentlich.':'Die Deckmannschaft hat sich kurz geduckt.'}`,g),900)}}
@@ -8142,7 +8142,7 @@ function fly(dt){aptUp(dt);if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
      for(let i=0;i<cp.length;i++){const q=cp[i],bh=bridgeHit(q);if(bh)return crash((i>2?'Mit der Flügelspitze an der ':i?'Mit '+(i===1?'der Nase':'dem Heck')+' an der ':'Du bist mit der ')+bh+(i?' hängen geblieben.':' kollidiert.'));if(buildingHit(q))return crash(i>2?'Die Flügelspitze hat ein Gebäude gestreift.':'Du bist in ein Gebäude geflogen.')}
      if(P.pos.y-ground(P.pos.x,P.pos.z)<20)for(let i=3;i<5;i++){const q=cp[i],gq=ground(q.x,q.z);if(q.y<gq+.1&&!(P.gear&&rwHit(q.x,q.z)&&Math.abs(V(1,0,0).applyQuaternion(P.q).y)<.26))return crash(gq<.5&&sdAt(q.x,q.z)<=0?'Flügelspitze ins Wasser getaucht – die Maschine überschlägt sich.':'Die Flügelspitze hat den Boden berührt.')}}
     for(const b of boats){const l=b.o.worldToLocal(P.pos.clone());if(Math.abs(l.x)<b.B&&Math.abs(l.z)<b.L/2&&l.y<b.h)return crash('Du bist mit einem Schiff kollidiert.')}
-    if(aptHit(P.pos))return crash('Zusammenstoß mit einem Verkehrsflugzeug.');if(gndContact())return;if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+.5)return crash('Du bist gegen eine Insel geflogen.');
+    {const th=trafficHit();if(th)return trafficCrash(th)}if(gndContact())return;if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+.5)return crash('Du bist gegen eine Insel geflogen.');
     smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');gpwsUp(dt);
     /* Kanone */
     P.cd-=dt;if((I.gun||keys[' ']||EX.gun)&&P.cd<=0&&P.gun>0){P.cd=.07;P.gun-=2;LG2('shots');const q=P.q.clone();q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rnd(-.003,.003),rnd(-.003,.003),0)));bullet(P.pos.clone().addScaledVector(f,14),q,P.v,true);noise(.16,1800,.09);$('b-gun').textContent=`Kanone ${P.gun}`}
@@ -8214,6 +8214,73 @@ function gpwsUp(dt){GP.tone-=dt;let lvl=0,msg='';
  if(lvl===2){if(GP.tone<=0){GP.tone=1.6;gpwsTone()}warn('Pull up, pull up')}else if(lvl===1)warn(msg==='TOO LOW'?'Too low, terrain':msg==='TERRAIN'?'Terrain, terrain':'Sink rate')}
 function gpwsTone(){if(!AC||!opt.snd)return;const n=AC.currentTime;for(const s of[0,.55]){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(320,n+s);o.frequency.exponentialRampToValueAtTime(980,n+s+.42);
  g.gain.setValueAtTime(.0001,n+s);g.gain.exponentialRampToValueAtTime(.06,n+s+.04);g.gain.exponentialRampToValueAtTime(.0001,n+s+.46);o.connect(g).connect(AC.destination);o.start(n+s);o.stop(n+s+.5)}}
+
+/* ---------- Zusammenstöße mit anderen Luftfahrzeugen und TCAS ----------
+   Kollision: Jedes andere Luftfahrzeug (Gegner, Air Force One, Frachter, Verkehrsflugzeuge am Flughafen und im Reiseflug,
+   Kleinflugzeug, Hubschrauber, KI-Jet auf dem Träger) bekommt einmalig ein Belegungsraster aus seiner Form (Zellen 1,5 m,
+   Dreiecke werden flächig abgetastet). Geprüft werden die fünf Kollisionspunkte des eigenen Jets, und zwar entlang der
+   Bewegung seit dem letzten Schritt im Bezugssystem des anderen Flugzeugs – so rutscht auch bei hoher Annäherung nichts durch.
+   TCAS (vereinfacht nach TCAS II): Verkehrshinweis (TA) etwa 40 s, Ausweichanweisung (RA) etwa 25 s vor der größten Annäherung,
+   Ansage „Traffic, traffic“, „Climb, climb“ / „Descend, descend“, „Clear of conflict“. Symbole auf dem Radar oben rechts mit
+   Höhenunterschied in Hunderten Fuß. Erfasst werden Flugzeuge mit Transponder (zivil, Air Force One, friedliche Ziele),
+   nicht feindliche Jäger. Unter 300 m über Grund keine RA, unter 120 m keine Hinweise (Landeanflug). */
+const CELL=1.5,OCC=new Map();
+function occOf(key,root,geos){if(OCC.has(key))return OCC.get(key);const S_=new Set();let R2=0;const inv=new T.Matrix4(),m=new T.Matrix4(),a=V(),b=V(),c=V(),p=V();
+ const addG=(g,M)=>{const pos=g.attributes.position;if(!pos)return;const idx=g.index,n=idx?idx.count:pos.count;
+  for(let t=0;t<n;t+=3){const i0=idx?idx.getX(t):t,i1=idx?idx.getX(t+1):t+1,i2=idx?idx.getX(t+2):t+2;a.fromBufferAttribute(pos,i0).applyMatrix4(M);b.fromBufferAttribute(pos,i1).applyMatrix4(M);c.fromBufferAttribute(pos,i2).applyMatrix4(M);
+   const L=Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a)),k=Math.min(40,Math.ceil(L/1.0));
+   for(let u=0;u<=k;u++)for(let v=0;v<=k-u;v++){const w=k?1/k:0;p.copy(a).multiplyScalar(1-(u+v)*w).addScaledVector(b,u*w).addScaledVector(c,v*w);
+    S_.add(((Math.floor(p.x/CELL)+512)*1024+(Math.floor(p.y/CELL)+512))*1024+(Math.floor(p.z/CELL)+512));R2=Math.max(R2,p.lengthSq())}}};
+ if(geos)for(const g of geos)addG(g,m.identity());
+ else{root.updateMatrixWorld(true);inv.copy(root.matrixWorld).invert();root.traverse(o=>{if(!o.isMesh||o.isPoints||o.isSprite)return;const mt=o.material;if(mt&&!Array.isArray(mt)&&mt.transparent&&!mt.depthWrite)return;addG(o.geometry,m.multiplyMatrices(inv,o.matrixWorld))})}
+ const r={S:S_,R:Math.sqrt(R2)+2};OCC.set(key,r);return r}
+const occHas=(O,p)=>O.S.has(((Math.floor(p.x/CELL)+512)*1024+(Math.floor(p.y/CELL)+512))*1024+(Math.floor(p.z/CELL)+512));
+/* Verkehrsliste: {id, M (Weltmatrix), occ, pos, name, civ (Transponder), ref} */
+const _tm=new T.Matrix4(),_tq=new T.Quaternion(),_te=new T.Euler(),_ts=V(1,1,1);
+function trafficList(){const L=[];
+ for(const f of foes){if(f.ship||!f.mesh||!f.mesh.visible||f.dive)continue;f.mesh.updateMatrixWorld();L.push({id:'f'+f.mesh.id,M:f.mesh.matrixWorld,occ:occOf('f'+f.mesh.id,f.mesh),pos:f.pos,name:f.kind==='af1'?'der Air Force One':f.kind==='cargo'?'dem Frachtflugzeug':f.kind==='drone'?'der Drohne':'einem Kampfflugzeug',civ:!!(f.calm||f.kind==='af1'||f.kind==='cargo'),ref:f,foe:1})}
+ if(typeof PLANES!=='undefined')for(const q of PLANES){const o=q.o;if(!o||!o.visible)continue;o.updateMatrixWorld();L.push({id:'p'+o.id,M:o.matrixWorld,occ:occOf('p'+o.id,o),pos:o.position,name:q.k==='hi'?'einem Verkehrsflugzeug':'einem Kleinflugzeug',civ:1})}
+ if(typeof AIRL!=='undefined')for(const A of AIRL)for(const o of A.ac){const gh=LT[o.k].gh;_te.set(o.pit||0,o.yaw,0,'YXZ');_tq.setFromEuler(_te);const p=V(o.p.x,o.p.y+gh,o.p.z);
+  L.push({id:'a'+A.id+o.i+o.k,M:new T.Matrix4().compose(p,_tq,_ts),occ:occOf('liner'+o.k,null,[LT[o.k].body,LT[o.k].tail]),pos:p,name:'einem Verkehrsflugzeug',civ:o.ph==='fin'||o.ph==='climb'||o.ph==='to',gnd:!(o.ph==='fin'||o.ph==='climb')})}
+ if(typeof DL!=='undefined'&&DL.init){if(DL.h&&DL.h.m&&DL.h.m.visible){const o=DL.h.m;o.updateMatrixWorld();L.push({id:'h',M:o.matrixWorld,occ:occOf('heli',o),pos:o.position,name:'dem Hubschrauber',civ:1})}
+  if(DL.jm&&DL.jm.visible){const o=DL.jm;o.updateMatrixWorld();L.push({id:'j',M:o.matrixWorld,occ:occOf('aijet',o),pos:o.position,name:'der startenden Maschine',civ:0,deck:1})}}
+ return L}
+/* Kollision im Flug und am Boden, entlang der Bewegung */
+const TPREV=new Map();let tLastPts=null;
+function trafficHit(){if(!P||!(P.st==="air"||P.st==="gnd"))return null;const cp=colPts().map(p=>p.clone()),prev=tLastPts;tLastPts=cp;const L=trafficList(),seen=new Set();let hit=null;const inv=new T.Matrix4(),ip=new T.Matrix4(),a=V(),b=V(),q=V();
+ for(const t of L){seen.add(t.id);const pm=TPREV.get(t.id);TPREV.set(t.id,t.M.clone());if(hit)continue;if(t.deck&&P.st!=='air')continue;
+  const d=P.pos.distanceTo(t.pos);if(d>t.occ.R*1.6+40)continue;inv.copy(t.M).invert();if(pm)ip.copy(pm).invert();
+  for(let i=0;i<cp.length&&!hit;i++){b.copy(cp[i]).applyMatrix4(inv);if(prev&&pm)a.copy(prev[i]).applyMatrix4(ip);else a.copy(b);const n=Math.min(30,Math.max(1,Math.ceil(a.distanceTo(b)/.7)));
+   for(let k=0;k<=n;k++){q.lerpVectors(a,b,k/n);if(occHas(t.occ,q)){hit=t;break}}}}
+ for(const k of TPREV.keys())if(!seen.has(k))TPREV.delete(k);return hit}
+function trafficCrash(t){if(t.foe&&t.ref&&foes.includes(t.ref)){const f=t.ref;try{boom(f.pos.clone(),22)}catch(e){}if(f.kind==='af1'||f.vip){foes.splice(foes.indexOf(f),1);S.remove(f.mesh)}else{f.hp=0;try{kill(f)}catch(e){foes.includes(f)&&foes.splice(foes.indexOf(f),1);S.remove(f.mesh)}}}
+ crash(`Zusammenstoß mit ${t.name}.`)}
+/* ---------- TCAS ---------- */
+const TCAS={st:'',t:0,list:[],ra:null,last:0,vel:new Map(),pp:new Map()};
+function tcasUp(dt){const on=opt.tcas!==false&&P&&P.st==='air'&&G.mode==='fly';TCAS.list.length=0;if(!on){TCAS.st='';TCAS.ra=null;return}
+ const agl=P.pos.y-Math.max(0,ground(P.pos.x,P.pos.z)),pv=P.vel||V();let worst=null,ws=0;
+ for(const t of trafficList()){if(!t.civ||t.gnd||t.deck)continue;if(t.ref&&(t.ref===G.vip||t.ref===G.lead))continue;
+  /* Geschwindigkeit des anderen aus der Positionsänderung, geglättet */const p0=TCAS.pp.get(t.id),v=TCAS.vel.get(t.id)||V();if(p0&&dt>0){const nv=t.pos.clone().sub(p0).multiplyScalar(1/dt);if(nv.length()<600)v.lerp(nv,.2)}TCAS.pp.set(t.id,t.pos.clone());TCAS.vel.set(t.id,v);
+  const rel=t.pos.clone().sub(P.pos),r=rel.length();if(r>15000)continue;const vr=v.clone().sub(pv),vv=vr.lengthSq(),tc=vv>1?Math.max(0,-rel.dot(vr)/vv):0,cpa=rel.clone().addScaledVector(vr,tc),missH=Math.hypot(cpa.x,cpa.z),missV=cpa.y;
+  const clos=-rel.dot(vr)/Math.max(r,1),tau=clos>1?r/clos:1e9;
+  let lv=0;if(Math.abs(rel.y)<370&&r<11000)lv=1;/* Nahverkehr */if((tau<40||(r<900&&clos>5))&&tc<45&&missH<1500&&Math.abs(missV)<260&&Math.abs(rel.y)<600)lv=2;if(agl>300&&clos>5&&tau<25&&tc<30&&missH<600&&Math.abs(missV)<180)lv=3;
+  if(agl<120)lv=Math.min(lv,1);TCAS.list.push({pos:t.pos,dy:rel.y,lv,vy:v.y});if(lv>ws||(lv===ws&&worst&&tau<worst.tau)){ws=lv;worst={tau,rel,missV,lv}}}
+ const prev=TCAS.st;
+ if(ws===3){const climb=TCAS.ra?TCAS.ra==='climb':(worst.rel.y<0||(worst.rel.y<60&&worst.missV<0));TCAS.ra=climb?'climb':'descend';TCAS.st='RA';if(prev!=='RA'||G.t-TCAS.last>6){warn(climb?'Climb, climb':'Descend, descend');TCAS.last=G.t}}
+ else if(ws===2){if(prev==='RA'){TCAS.st='TA';warn('Clear of conflict');TCAS.ra=null}else{TCAS.st='TA';if(prev!=='TA'){warn('Traffic, traffic');TCAS.last=G.t}}}
+ else{if(prev==='RA')warn('Clear of conflict');TCAS.st='';TCAS.ra=null}}
+/* Anzeige: Symbole im Radar und Hinweis im HUD (wird von drawHud aus aufgerufen) */
+function tcasDraw(H,W,Hh,rx,ry,r,rg,hd){if(opt.tcas===false||!P)return;
+ H.save();H.beginPath();H.arc(rx,ry,r-1,0,7);H.clip();
+ for(const t of TCAS.list){const dx=t.pos.x-P.pos.x,dz=t.pos.z-P.pos.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,-dz)-hd,q=Math.min(1,d/rg)*(r-4),x=rx+Math.sin(a)*q,y=ry-Math.cos(a)*q,s=4;
+  const col=t.lv===3?'#ff3b30':t.lv===2?'#ffb300':'#e8f4ff';H.fillStyle=col;H.strokeStyle=col;H.lineWidth=1.2;H.beginPath();
+  if(t.lv===3)H.rect(x-s,y-s,2*s,2*s),H.fill();else if(t.lv===2){H.arc(x,y,s,0,7);H.fill()}else{H.moveTo(x,y-s);H.lineTo(x+s,y);H.lineTo(x,y+s);H.lineTo(x-s,y);H.closePath();t.lv?H.fill():H.stroke()}
+  const ft=Math.round(t.dy*3.28/100);H.font='600 9px system-ui,sans-serif';H.textAlign='center';H.fillText((ft>=0?'+':'−')+String(Math.abs(ft)).padStart(2,'0'),x,ft>=0?y-s-2:y+s+9);
+  if(Math.abs(t.vy)>2.5){H.beginPath();const ax=x+s+3;H.moveTo(ax,y-3);H.lineTo(ax,y+3);if(t.vy>0){H.moveTo(ax-2,y-1);H.lineTo(ax,y-3);H.lineTo(ax+2,y-1)}else{H.moveTo(ax-2,y+1);H.lineTo(ax,y+3);H.lineTo(ax+2,y+1)}H.stroke()}}
+ H.restore();
+ if(TCAS.st){const blink=(G.t*3|0)%2,col=TCAS.st==='RA'?'#ff3b30':'#ffb300';H.font='800 20px system-ui,sans-serif';H.textAlign='center';H.fillStyle=col;
+  const msg=TCAS.st==='RA'?(TCAS.ra==='climb'?'TCAS: STEIGEN ▲':'TCAS: SINKEN ▼'):'TCAS: VERKEHR';H.globalAlpha=TCAS.st==='RA'&&!blink?.5:1;H.fillText(msg,W/2,Hh*.2);H.globalAlpha=1;
+  if(TCAS.st==='RA'){H.font='600 13px system-ui,sans-serif';H.fillText(TCAS.ra==='climb'?'mindestens 8 m/s steigen':'mindestens 8 m/s sinken',W/2,Hh*.2+18)}}}
 
 /* ---------- Explosionen, Rauch, Wasser, Schaden ---------- */
 const blobTex=(soft,col)=>new T.CanvasTexture(cv(128,(c,n)=>{for(let k=0;k<26;k++){const x=n/2+rnd(-1,1)*n*.22,y=n/2+rnd(-1,1)*n*.22,r=n*rnd(.12,.3),g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col(1));g.addColorStop(soft,col(.5));g.addColorStop(1,col(0));c.fillStyle=g;c.fillRect(0,0,n,n)}}));
@@ -8706,7 +8773,7 @@ if(surv&&G.mode!=='menu'&&surv.ph!=='dead'){survHud();return}if(G.mode==='menu'|
   const r=42,rx=W-14-r,ry=12+r,rg=8000;H.fillStyle='#0c2830b8';H.strokeStyle='#fff1de80';H.lineWidth=1.5;H.beginPath();H.arc(rx,ry,r,0,7);H.fill();H.stroke();
   const blip=(p,c,s)=>{const dx=p.x-P.pos.x,dz=p.z-P.pos.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,-dz)-hd,q=Math.min(1,d/rg)*(r-4);H.fillStyle=c;H.beginPath();H.arc(rx+Math.sin(a)*q,ry-Math.cos(a)*q,s,0,7);H.fill()};
   H.save();H.beginPath();H.arc(rx,ry,r-1,0,7);H.clip();H.fillStyle='#6f8a4877';for(const key in CP){H.beginPath();CP[key].forEach(([x,z],j)=>{const dx=x-P.pos.x,dz=z-P.pos.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,-dz)-hd,q=d/rg*(r-4);const px=rx+Math.sin(a)*q,py=ry-Math.cos(a)*q;j?H.lineTo(px,py):H.moveTo(px,py)});H.closePath();H.fill()}H.restore();blip(ship.position,'#7fe0ff',3.5);for(const o of foes)if(!o.dive)blip(o.pos,o.calm?'#ffd66b':'#ff5a36',o.ship?4.5:3);for(const b of G.blips||[])if(!b.blink||(G.t*3|0)%2)blip(b.pos,b.c,3.5);if(G.lead)blip(G.lead.pos,'#7fe0ff',3);for(const m of msls)if(!m.mine)blip(m.m.position,'#fff',2);if(tgt&&!foes.includes(tgt))blip(tgt.pos,'#ffd66b',3);
-  H.fillStyle='#fff1de';H.beginPath();H.moveTo(rx,ry-5);H.lineTo(rx+4,ry+4);H.lineTo(rx-4,ry+4);H.fill()}
+  tcasDraw(H,W,Hh,rx,ry,r,rg,hd);H.fillStyle='#fff1de';H.beginPath();H.moveTo(rx,ry-5);H.lineTo(rx+4,ry+4);H.lineTo(rx-4,ry+4);H.fill()}
 
 
 
@@ -9162,10 +9229,11 @@ $('o-mouse').hidden=!fineMouse;$('o-mouse').onclick=()=>{opt.mouse=!opt.mouse;sa
 /* ---------- Komfort: Landewetter und Sichtweite, ziviler Funk, Wiederholung der letzten 90 Sekunden, Freiflug fortsetzen ---------- */
 /* Einstellungen */
 const VISL=['normal','10','4','1.5'],VISN={normal:'normal','10':'10 km','4':'4 km','1.5':'1,5 km'},WXWL=['normal','stark'],WXWN={normal:'normal',stark:'stark und böig'};
-{const o0=opts;opts=function(){o0();const v=$('o-vis'),w=$('o-wxw'),a=$('o-atc');if(v)v.textContent='Sichtweite: '+VISN[opt.vis||'normal'];if(w)w.textContent='Landewind: '+WXWN[opt.wxw||'normal'];if(a)a.textContent='Ziviler Funk: '+(opt.atc===false?'aus':'an')}}
+{const o0=opts;opts=function(){o0();const v=$('o-vis'),w=$('o-wxw'),a=$('o-atc');if(v)v.textContent='Sichtweite: '+VISN[opt.vis||'normal'];if(w)w.textContent='Landewind: '+WXWN[opt.wxw||'normal'];if(a)a.textContent='Ziviler Funk: '+(opt.atc===false?'aus':'an');const tc=$('o-tcas');if(tc)tc.textContent='TCAS: '+(opt.tcas===false?'aus':'an')}}
 $('o-vis').onclick=()=>{opt.vis=VISL[(VISL.indexOf(opt.vis||'normal')+1)%VISL.length];save();opts()};
 $('o-wxw').onclick=()=>{opt.wxw=WXWL[(WXWL.indexOf(opt.wxw||'normal')+1)%WXWL.length];save();opts()};
 $('o-atc').onclick=()=>{opt.atc=opt.atc===false;save();opts()};
+$('o-tcas').onclick=()=>{opt.tcas=opt.tcas===false;save();opts()};
 /* Sichtweite: Dunst so dicht, dass in der gewählten Entfernung noch 5 % Kontrast bleiben (exp²-Nebel: Dichte = 1,73 / Sicht) */
 function visUp(){const v=opt.vis||'normal';if(v!=='normal'&&S.fog){const d=1.73/(+v*1000);if(S.fog.density<d)S.fog.density=d}}
 /* Landewind „stark“: 2,6-facher Wind mit Böen (höchstens etwa 28 kt) */
@@ -9208,7 +9276,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rsSave()});
 function rsResume(){const s=rsLoad();if(!s)return;start(idx('free'));if(s.st==='gnd'){P.st='gnd';P.pos.fromArray(s.p);P.gH=s.gH;P.v=0;P.gear=true;P.stopped=true;P.td=null;P.q.fromArray(s.q)}else{P.st='air';P.pos.fromArray(s.p);P.q.fromArray(s.q);P.v=s.v;P.vel=null;P.w=V();P.born=-99;P.gear=s.gear}
  P.thr=s.thr;P.fuel=s.fuel;P.flapM=s.flap||null;camP.copy(P.pos).add(V(0,10,40));btns();radio('Freiflug fortgesetzt.',4)}
 {const m0=menu;menu=function(){m0();const s=rsLoad(),L=$('list');if(!s||!L)return;const b=document.createElement('button');b.className='next';b.innerHTML=`<b>Freiflug fortsetzen</b>Gespeichert ${new Date(s.t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${s.st==='gnd'?'am Boden':Math.round(s.p[1])+' m Höhe'}`;b.onclick=e=>{e.stopPropagation();rsResume()};L.prepend(b)}}
-window.__komf={TXG,txNear:(i,p,m)=>txNear(i,p,m),rwyZone:(x,z,p)=>rwyZone(x,z,p),RZN,RPL,get WND(){return WND},rsSave:()=>rsSave(),end:(a,b,c)=>end(a,b,c),menu:()=>menu(),get own(){return own},AIRL,chatUp:()=>chatUp(),aptLifeUp:d=>aptLifeUp(d)};
+window.__komf={trafficList:()=>trafficList(),trafficHit:()=>trafficHit(),TCAS,tcasUp:d=>tcasUp(d),TXG,txNear:(i,p,m)=>txNear(i,p,m),rwyZone:(x,z,p)=>rwyZone(x,z,p),RZN,RPL,get WND(){return WND},rsSave:()=>rsSave(),end:(a,b,c)=>end(a,b,c),menu:()=>menu(),get own(){return own},AIRL,chatUp:()=>chatUp(),aptLifeUp:d=>aptLifeUp(d)};
 addEventListener('keydown',e=>{if(RPL.on&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();rplStop()}});
 window.__jg=(k,c)=>jetGroup(k,c);window.__af1=()=>af1Group();
 
@@ -9274,7 +9342,7 @@ function performanceWindow(dt){
 function frame(dt){padPoll();mstickUp();
  const n=G.mode==='fly'?Math.max(1,Math.min(5,Math.ceil(dt/.0334))):1;
  if(G.mode!=='replay')for(let a=0;a<n;a++)step(dt/n);else fxUp(dt);
- if(G.mode==='replay')rplUp(dt);camera(dt);if(G.mode==='replay')rplCam(dt);rplRec(dt);chatUp();rsUp(dt);tzUp();aptLifeUp(dt);jumpVis();pipUp(dt);lamps();tuneScene();visUp();renderMain();pipRender();drawHud();fpsHud()
+ if(G.mode==='replay')rplUp(dt);camera(dt);if(G.mode==='replay')rplCam(dt);rplRec(dt);tcasUp(dt);chatUp();rsUp(dt);tzUp();aptLifeUp(dt);jumpVis();pipUp(dt);lamps();tuneScene();visUp();renderMain();pipRender();drawHud();fpsHud()
 }
 function tick(t){
  if(!loop)return;
