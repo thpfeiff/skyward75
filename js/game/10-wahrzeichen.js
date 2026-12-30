@@ -2,7 +2,7 @@
 const LM={};const place=(o,la,lo,yOff=0,rot=0)=>{const p=gv(la,lo);p.y=ground(p.x,p.z)+yOff;o.position.copy(p);o.rotation.y=rot;S.add(o);return o};
 const glass=new T.MeshStandardMaterial({color:0x8fa4b4,roughness:.15,metalness:.75,envMapIntensity:1.2});
 /* Salesforce Tower */{const g=new T.Group(),b=new T.Mesh(new T.CylinderGeometry(19,25,300,4,1).rotateY(Math.PI/4),glass);b.scale.set(1,1,.8);b.position.y=150;g.add(b);
-  for(let y=6;y<300;y+=4.2){const r=new T.Mesh(new T.CylinderGeometry(25-(y/300)*6+.3,25-(y/300)*6+.3,.5,4,1).rotateY(Math.PI/4),new T.MeshStandardMaterial({color:0xd8dde0,roughness:.6}));r.scale.set(1,1,.8);r.position.y=y;g.add(r)}
+  /* Fassadenbänder als ein einziges Netz (vorher 70 Einzelteile mit je eigenem Material) */{const L=[];for(let y=6;y<300;y+=4.2)L.push([new T.CylinderGeometry(25-(y/300)*6+.3,25-(y/300)*6+.3,.5,4,1).rotateY(Math.PI/4).scale(1,1,.8).translate(0,y,0),'#d8dde0']);const rg=mergeG(L);rg.deleteAttribute('color');g.add(new T.Mesh(rg,new T.MeshStandardMaterial({color:0xd8dde0,roughness:.6})))}
   const crown=new T.Mesh(new T.CylinderGeometry(18,19,26,4,1,true).rotateY(Math.PI/4),new T.MeshStandardMaterial({color:0xe9ecee,roughness:.5,emissive:0xffffff,emissiveIntensity:0,side:T.DoubleSide}));crown.scale.set(1,1,.8);crown.position.y=313;g.add(crown);LM.sfCrown=crown.material;
   shade(g);LM.sf=place(g,37.7898,-122.3969,0,.79)}
 /* Transamerica Pyramid */{const g=new T.Group(),c=mesh([...[0,1,2,3].flatMap(i=>{const a=i*Math.PI/2+Math.PI/4,b=a+Math.PI/2,r=27;return[['#ece9e1',[Math.cos(a)*r,0,Math.sin(a)*r],[Math.cos(b)*r,0,Math.sin(b)*r],[0,212,0]]]}),...box('#e5e2da',-27,70,0,6,90,10),...box('#e5e2da',27,70,0,6,90,10)],mat);g.add(c);

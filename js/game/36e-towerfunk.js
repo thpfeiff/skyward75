@@ -67,7 +67,7 @@ function twrUp(dt){
  if(!twrOn()||G.mode!=='fly'||!P){twrUi();return}
  if(surv){if(TWR.st){TWR.st='';twrGreensOff()}twrUi();return}
  /* automatische Startfreigabe der alten Logik abschalten */APT.toClr=true;
- const st0=TWR.wasSt;TWR.wasSt=P.st;
+ const st0=TWR.wasSt;TWR.wasSt=P.st;if(st0!==P.st)btns();
  /* Aufsetzen */if(st0==='air'&&P.st==='gnd'){const rw=rwHit(P.pos.x,P.pos.z);if(rw&&rw.a.tw){if(TWR.st==='clr'){TWR.st='landed';G.twrNoClr=false}else if(!(G.m&&G.m.demo)){TWR.st='landed';G.twrNoClr=true;const cs=`Hornet ${CS}`;setTimeout(()=>say(aptName(rw),`${cs}, you landed without clearance. Vacate the runway and contact ground.`),2600);radio('Ohne Landefreigabe gelandet. Beim nächsten Mal vorher „Landung anfragen“ (Taste U).',7)}}else TWR.st=''}
  /* Abheben */if(st0==='gnd'&&P.st==='air'){if(TWR.st!=='to'){TWR.st=TWR.dep||rwHit(P.pos.x,P.pos.z)?'to':'';twrGreensOff()}}
  if(P.st==='air'){if(TWR.st==='to'&&TWR.r&&Math.hypot(P.pos.x-TWR.r.A.x,P.pos.z-TWR.r.A.z)>30000)TWR.st='';
