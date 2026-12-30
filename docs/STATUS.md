@@ -445,3 +445,18 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Nachts: Fassadenfenster wie bisher, dazu rote Hindernisfeuer auf den sechs höchsten Türmen, die beleuchtete Kuppel der City Hall und die Krone des Salesforce Tower.
 - Kollision gilt für alle neuen Gebäude.
 - Leistung unverändert, die Gebäude stecken in denselben Instanz-Gruppen.
+
+## Schritt 6: Bodentexturen (Splatting)
+
+- **Fehlerkorrektur vorab:** Radbremse und Klappen wirkten am Boden nicht. Beide Tasten waren auf „nur in der Luft“ beschränkt. Behoben; im Test Stillstand 18 s nach dem Aufsetzen.
+- Neues Modul `js/game/07d-bodentexturen.js`: vier nahtlose Texturen (Gras, trockenes Gras/Erde, Fels, Sand), jeweils mit Farb- und Normalenkarte, als Texturarray (WebGL 2).
+- **Mischung je Bildpunkt:**
+  - Fels nach Steilheit (ab etwa 20°).
+  - Sand an hellen, flachen Ufern unter 6 m.
+  - Sonst Gras oder trockenes Gras, je nach Grünheit der bisherigen Bodenfarbe.
+  - Die Bodenfarben aus Landnutzung, Hangrichtung und Höhe bleiben die Grundlage, die Texturen liefern Struktur und Lichtrelief. Stadtflächen bekommen nur schwache Struktur.
+- **Gegen sichtbare Wiederholung:** zwei Maßstäbe (7 m und 41 m). Die feine Struktur und die Normalenkarten wirken bis etwa 1 km, alles wird zwischen 4 und 11 km ausgeblendet.
+- **Stufen:** Mobil Lite ohne Texturen (wie bisher), Mobil nur Farbstruktur, ab Mittel zusätzlich Normalenkarten und feiner Maßstab.
+- **Ehrlich:** Die Texturen sind **selbst erzeugt** (`tools/make_ground_textures.py`, prozedural). Keine Fototexturen, weil Poly Haven und ambientCG aus der Arbeitsumgebung nicht erreichbar sind. Austausch gegen CC0-Fototexturen gleicher Größe ist vorbereitet (`assets/textures/LIESMICH.txt`).
+- **Leistung:** Zeichenaufrufe unverändert. Die Bildzeit in SwiftShader schwankt zu stark für eine Aussage; **auf dem Handy nicht gemessen.**
+- Download: +1 MB (acht JPG-Dateien). Die Einzeldatei enthält sie eingebettet.

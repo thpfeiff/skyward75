@@ -1,1 +1,4 @@
-Hier können später eigene oder lizenzierte Texturen liegen (z. B. CC0 von ambientCG oder Poly Haven). Derzeit erzeugt das Spiel alle Texturen zur Laufzeit; dieser Ordner wird noch nicht gelesen.
+Bodentexturen für das Splatting (js/game/07d-bodentexturen.js), je 512 × 512, nahtlos kachelnd:
+boden_<gras|trocken|fels|sand>_farbe.jpg und boden_<...>_normal.jpg.
+Derzeit selbst erzeugt mit tools/make_ground_textures.py (keine fremden Vorlagen).
+Austausch gegen CC0-Fototexturen (z. B. Poly Haven, ambientCG): gleiche Dateinamen, 512 × 512, Normalenkarte im OpenGL-Format.

@@ -33,7 +33,8 @@ try:
     if json.loads(rd('data/optional.json')).get('dem'): data['dem'] = json.loads(rd('data/dem.json'))
 except Exception: pass
 shaders = {k: rd(v) for k, v in shf.items()}
-maps = 'window.DATA=' + json.dumps(data, ensure_ascii=False) + ';window.SHADERS=' + json.dumps(shaders) + ';\n' + rd('js/skymaps.js')
+tex = {f: 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(P, 'assets/textures', f), 'rb').read()).decode() for f in sorted(os.listdir(os.path.join(P, 'assets/textures'))) if f.startswith('boden_')}
+maps = 'window.TEXDATA=' + json.dumps(tex) + ';window.DATA=' + json.dumps(data, ensure_ascii=False) + ';window.SHADERS=' + json.dumps(shaders) + ';\n' + rd('js/skymaps.js')
 sim = '\n'.join(rd('js/game/' + f) for f in mods)
 for tag in ('</script', '<!--'):
     assert tag not in sim.lower() or tag == '<!--', 'Spielcode enthält ' + tag
