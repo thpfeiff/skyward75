@@ -15,7 +15,7 @@ function gtxLoad(){const AT=T.DataArrayTexture||T.DataTexture2DArray;if(!AT||!R.
   for(let i=0;i<n;i++){A.set(L[i*2],i*N*N*4);B.set(L[i*2+1],i*N*N*4);let r=0,g=0,b=0;const d=L[i*2];for(let k=0;k<d.length;k+=64){r+=d[k];g+=d[k+1];b+=d[k+2]}const m=d.length/64*255;
    /* mittlere Farbe linear, damit die Textur nur Struktur liefert */GTX.U.uTM.value[i].set(Math.pow(r/m,2.2),Math.pow(g/m,2.2),Math.pow(b/m,2.2))}
   const mk=(D,srgb)=>{const t=new AT(D,N,N,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;if(srgb){if('colorSpace'in t)t.colorSpace=T.SRGBColorSpace;else t.encoding=T.sRGBEncoding}t.needsUpdate=true;return t};
-  GTX.U.uTA.value=mk(A,true);GTX.U.uTN.value=mk(B,false);GTX.ready=true;gtxQ()}).catch(e=>console.warn('Bodentexturen fehlen',e))}
+  GTX.U.uTA.value=mk(A,true);GTX.U.uTN.value=mk(B,false);GTX.ready=true;/* Bilder können vor dem Grafikmodul (36b) fertig sein: dann kurz warten */const q=()=>{try{gtxQ()}catch(e){setTimeout(q,50)}};q()}).catch(e=>console.warn('Bodentexturen fehlen',e))}
 function gtxQ(){const q=typeof GQ==='function'?GQ():{fast:1},i=typeof GQI==='function'?GQI():1;GTX.U.uTexK.value=GTX.ready&&opt.gq!=='niedrig'?1:0;GTX.U.uTexQ.value=i>=2?2:1}
 if(R.capabilities.isWebGL2){const ob=landMat.onBeforeCompile;landMat.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);Object.assign(sh.uniforms,GTX.U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;varying vec3 vGN;').replace('#include <project_vertex>','#include <project_vertex>\nvGW=(modelMatrix*vec4(transformed,1.0)).xyz;vGN=normalize(mat3(modelMatrix)*objectNormal);');

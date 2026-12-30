@@ -53,7 +53,7 @@ function slot(name){const f=FL[name];if(!f.free.length)return -1;const i=f.free.
 function unslot(name,i){if(i<0)return;const f=FL[name];f.m.setMatrixAt(i,_m4.makeScale(0,0,0));f.m.instanceMatrix.needsUpdate=true;f.free.push(i);f.free.sort((a,b)=>b-a);f.used.delete(i);flCount(f)}
 function put(name,i,p,yaw,pitch=0,roll=0,sc=1){if(i<0)return;const f=FL[name];_e.set(pitch,yaw,roll,'YXZ');_q.setFromEuler(_e);_s.set(sc,sc,sc);f.m.setMatrixAt(i,_m4.compose(p,_q,_s));f.m.instanceMatrix.needsUpdate=true}
 /* ---------- Aufbau je Flughafen ---------- */
-const AIRL=[];const glassN=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:true});
+const AIRL=[],OSMPOOL={};const POOLTEX=new T.CanvasTexture(cv(128,(c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,n,n)}));const glassN=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:true});
 for(const id in AL){const L=AL[id],a=AIRP.find(x=>x.id===id),el=a.el,F=[],WF=[],LP=[],LC=[],gates=[],rws=RWY.filter(r=>r.a===a);
  const dRw=(p)=>{let m=1e9;for(const r of rws){const dx=p.x-r.A.x,dz=p.z-r.A.z,s=dx*r.d.x+dz*r.d.z,c=Math.abs(dx*r.n.x+dz*r.n.z);if(s>-300&&s<r.L+300)m=Math.min(m,c)}return m};
  const addB=(x,z,yaw,parts,wparts)=>{const o=new T.Object3D();o.position.set(x,el,z);o.rotation.y=yaw;o.updateMatrixWorld();for(const f of parts)F.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())]);if(wparts)for(const f of wparts)WF.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())])};
@@ -95,7 +95,10 @@ for(const id in AL){const L=AL[id],a=AIRP.find(x=>x.id===id),el=a.el,F=[],WF=[],
  const wm=WF.length?new T.Mesh(mesh(WF).geometry,glassN):null;if(wm)grp.add(wm);
  let lights=null;if(LP.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(LP,3));g.setAttribute('color',new T.Float32BufferAttribute(LC,3));lights=new T.Points(g,new T.PointsMaterial({size:3,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));lights.visible=false;grp.add(lights)}
  S.add(grp);
- AIRL.push({id,L,a,el,grp,wm,lights,hub,gates,rws,ac:[],veh:[],nextArr:rnd(5,25),lastDep:-99,rwBusy:0,c:hub.clone(),fire:[]})}
+ let pools=null;if(OSMPOOL[id]){/* Lichtkegel der Vorfeldmasten: flache Kreise mit weichem Rand, additiv, nur nachts */const P_=[],U=[];for(const p of OSMPOOL[id]){const r=38;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P_.push(p.x+a*r,el+.25,p.z+b*r);U.push((a+1)/2,(b+1)/2)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeBoundingSphere();
+  pools=new T.Mesh(g,new T.MeshBasicMaterial({map:POOLTEX,color:0xffd7a0,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4}));pools.visible=false;grp.add(pools)}
+ AIRL.push({id,L,a,el,grp,wm,lights,pools,hub,gates,rws,ac:[],veh:[],nextArr:rnd(5,25),lastDep:-99,rwBusy:0,c:hub.clone(),fire:[]})}
 /* Fensterfarbe: tagsüber dunkles Glas, nachts warm beleuchtet */
 {const c=glassN;c.userData.day=new T.Color('#4c5a66'),c.userData.night=new T.Color('#ffd9a0')}
 /* ---------- Verkehr ---------- */
@@ -188,7 +191,7 @@ function aptEmergency(p){for(const A of AIRL){if(A.c.distanceTo(p)>4500)continue
 /* Positionslichter der Verkehrsflugzeuge: ein Punktwolken-Aufruf für alle */
 const ACL=(()=>{const n=3*72,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const m=new T.Points(g,new T.PointsMaterial({size:2.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));m.frustumCulled=false;S.add(m);return m})();
 function aptLifeUp(dt){const c=cam.position,dk=DK[G.env]||0;let any=false;const ap=ACL.geometry.attributes.position,ac=ACL.geometry.attributes.color;let li=0;const bl=(performance.now()/1000)%1.2<.1;
- for(const A of AIRL){const d=c.distanceTo(A.c),near=d<25000;A.grp.visible=d<34000;if(A.lights)A.lights.visible=A.grp.visible&&dk>.25;
+ for(const A of AIRL){const d=c.distanceTo(A.c),near=d<25000;A.grp.visible=d<34000;if(A.lights)A.lights.visible=A.grp.visible&&dk>.25;if(A.pools){A.pools.visible=A.grp.visible&&dk>.2;A.pools.material.opacity=clamp((dk-.2)/.5,0,1)*.55}
   if(A.wm){A.wm.material.color.copy(A.wm.material.userData.day).lerp(A.wm.material.userData.night,clamp((dk-.15)/.5,0,1))}
   if(near){any=true;if(G.mode!=='pause')aptLife(A,Math.min(dt,.1))}
   for(const o of A.ac){if(li>=72)break;if(o.ph==='static'&&dk<.25)continue;const y=o.p.y+LT[o.k].gh,s=LT[o.k].span/2,cy=Math.cos(o.yaw),sy=Math.sin(o.yaw);
@@ -221,7 +224,8 @@ function osmGates(id,OS,el,gates,LP,LC,F){const S=[];const TE=termEdges(OS);for(
    const door=pos.clone().addScaledVector(nd,ln*.5-(k==='w'?9:5.8)).addScaledVector(left,R+.15);gate.door=door;gate.left=left;gate.nd=nd;gate.dh=dh;
    const ne=TE.length?nearEdge(TE,door):null;if(ne&&ne.d>6&&ne.d<52&&ne.p.clone().sub(pos).dot(left)>1.5&&ne.p.clone().sub(door).dot(nd)>-4){const root=ne.p.clone().addScaledVector(ne.p.clone().sub(door).setY(0).normalize(),-2);jetBridge(F,el,root,door.clone().addScaledVector(left,1.2),dh);gate.bridge=1}}
   /* Betonfläche unter der Abstellposition */{const sd=V(out.z,0,-out.x),hl=ln*.6+6,hw=LT[k].span*.5+5,c=pos.clone();const q=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_));F.push(['#808286',...q.map(v=>[v.x,el+.09,v.z])]);F.push(['#d9b23a',...[[-.2,-hl],[.2,-hl],[.2,hl],[-.2,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_)).map(v=>[v.x,el+.11,v.z])])}
-  if(gates.length%4===0){const mp=s.p.clone().addScaledVector(V(out.z,0,-out.x),s.sp*.5);LP.push(mp.x,el+22,mp.z);LC.push(1,.86,.62)}}
+  if(gates.length%3===0){const mp=s.p.clone().addScaledVector(V(out.z,0,-out.x),s.sp*.5).addScaledVector(out,-6);LP.push(mp.x,el+22.5,mp.z);LC.push(1,.86,.62);
+   /* Vorfeldmast mit Strahlerkopf und Lichtkegel am Boden (nachts) */F.push(...box('#8d9399',mp.x,el,mp.z,.6,22,.6).map(f=>[f[0],...f.slice(1)]),...box('#cfd3d6',mp.x,el+22,mp.z,3,.8,1.4).map(f=>[f[0],...f.slice(1)]));(OSMPOOL[id]=OSMPOOL[id]||[]).push(mp.clone().addScaledVector(out,14))}}
  /* blaue Rollwegrandfeuer entlang der echten Rollwege (alle 60 m) */for(const w of OS.tw){if(w.k!=='w')continue;let acc=0;for(let i=0;i<w.p.length-1;i++){const[x0,z0]=geo(w.p[i][0],w.p[i][1]),[x1,z1]=geo(w.p[i+1][0],w.p[i+1][1]),L=Math.hypot(x1-x0,z1-z0);if(L<1)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L;
   for(;acc<L;acc+=60){const x=x0+(x1-x0)*acc/L,z=z0+(z1-z0)*acc/L;for(const sd of[-1,1]){const px=x+nx*sd*(w.w/2+1.5),pz=z+nz*sd*(w.w/2+1.5);if(rwHit(px,pz))continue;LP.push(px,el+.6,pz);LC.push(.15,.3,1)}}acc-=L}}}
 function osmArr(A,o){const id=A.id,r=o.r,g=o.gate;if(!g)return null;const sd=Math.sign((g.pos.x-r.A.x)*r.n.x+(g.pos.z-r.A.z)*r.n.z)||1;

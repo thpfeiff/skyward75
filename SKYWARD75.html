@@ -6392,7 +6392,7 @@ const OCEAN={wt:0};
   .replace('vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );','vec4 mvPosition = viewMatrix * wp0;');
  m.fragmentShader=m.fragmentShader.replace('uniform vec3 waterColor;','uniform vec3 waterColor;varying vec3 vWN;varying float vCrest;uniform float uFoamK;')
   .replace('vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );','/* ruhigere Oberfläche: feine Riffel schwächer und mit der Entfernung flacher (gegen Flimmern und Muster), Wellennormale gedämpft */float fdN=1.-smoothstep(250.,3500.,distance(worldPosition.xyz,eye));float rip=.62*(.22+.78*fdN);vec3 surfaceNormal = normalize( vec3(noise.x*1.5*rip,noise.z,noise.y*1.5*rip) + vec3(vWN.x,0.,vWN.z)*.6*(.3+.7*fdN) );')
-  .replace('float rf0 = 0.3;','float rf0 = 0.02;').replace('( sunColor * diffuseLight * 0.3 + scatter )','( sunColor * diffuseLight * 0.07 + scatter*1.35 )').replace('( vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight ), reflectance);','( vec3( 0.02,0.04,0.05 ) + reflectionSample*vec3(.74,.84,.92) + reflectionSample * specularLight ), reflectance*.72);').replace('gl_FragColor = vec4( mix(outgoingLight,','fo=max(fo,smoothstep(.72,.98,vCrest)*uFoamK*.42*smoothstep(.2,.75,noise.y+noise.w*.5));gl_FragColor = vec4( mix(outgoingLight,');
+  .replace('float rf0 = 0.3;','float rf0 = 0.02;').replace('( sunColor * diffuseLight * 0.3 + scatter )','( sunColor * diffuseLight * 0.07 + scatter*1.35*clamp(dot(sunColor,vec3(.3,.5,.2))*.8+.05,.05,1.) )').replace('( vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight ), reflectance);','( vec3( 0.02,0.04,0.05 ) + reflectionSample*vec3(.74,.84,.92) + reflectionSample * specularLight ), reflectance*.72);').replace('gl_FragColor = vec4( mix(outgoingLight,','fo=max(fo,smoothstep(.72,.98,vCrest)*uFoamK*.42*smoothstep(.2,.75,noise.y+noise.w*.5));gl_FragColor = vec4( mix(outgoingLight,');
  m.needsUpdate=true;/* weniger verzerrte Spiegelung: das Himmelsbild zerfällt nicht mehr in helle Schlieren */if(u.distortionScale)u.distortionScale.value=.8}
 const WX_WAVE={morgen:.75,mittag:1,nebel:.55,abend:1.05,nacht:.9,regen:1.45,gewitter:1.9};
 function oceanUp(dt){OCEAN.wt+=dt;const u=water.material.uniforms,q=(typeof GQ==='function')?GQ():{waves:1},w=G.windV||V(5,0,0),ws=w.length();
@@ -6679,7 +6679,7 @@ function gtxLoad(){const AT=T.DataArrayTexture||T.DataTexture2DArray;if(!AT||!R.
   for(let i=0;i<n;i++){A.set(L[i*2],i*N*N*4);B.set(L[i*2+1],i*N*N*4);let r=0,g=0,b=0;const d=L[i*2];for(let k=0;k<d.length;k+=64){r+=d[k];g+=d[k+1];b+=d[k+2]}const m=d.length/64*255;
    /* mittlere Farbe linear, damit die Textur nur Struktur liefert */GTX.U.uTM.value[i].set(Math.pow(r/m,2.2),Math.pow(g/m,2.2),Math.pow(b/m,2.2))}
   const mk=(D,srgb)=>{const t=new AT(D,N,N,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;if(srgb){if('colorSpace'in t)t.colorSpace=T.SRGBColorSpace;else t.encoding=T.sRGBEncoding}t.needsUpdate=true;return t};
-  GTX.U.uTA.value=mk(A,true);GTX.U.uTN.value=mk(B,false);GTX.ready=true;gtxQ()}).catch(e=>console.warn('Bodentexturen fehlen',e))}
+  GTX.U.uTA.value=mk(A,true);GTX.U.uTN.value=mk(B,false);GTX.ready=true;/* Bilder können vor dem Grafikmodul (36b) fertig sein: dann kurz warten */const q=()=>{try{gtxQ()}catch(e){setTimeout(q,50)}};q()}).catch(e=>console.warn('Bodentexturen fehlen',e))}
 function gtxQ(){const q=typeof GQ==='function'?GQ():{fast:1},i=typeof GQI==='function'?GQI():1;GTX.U.uTexK.value=GTX.ready&&opt.gq!=='niedrig'?1:0;GTX.U.uTexQ.value=i>=2?2:1}
 if(R.capabilities.isWebGL2){const ob=landMat.onBeforeCompile;landMat.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);Object.assign(sh.uniforms,GTX.U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;varying vec3 vGN;').replace('#include <project_vertex>','#include <project_vertex>\nvGW=(modelMatrix*vec4(transformed,1.0)).xyz;vGN=normalize(mat3(modelMatrix)*objectNormal);');
@@ -6952,7 +6952,7 @@ const OSMA=(DATA.airports&&DATA.airports.ap)||{};/* echte Flughafendaten (13c); 
    lights=new T.Points(lg,new T.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));lights.visible=false;grp.add(lights)}
   S.add(grp);AIRG.push({a,grp,lights,c:ctr.multiplyScalar(1/(2*a.rw.length))})}}
 /* Sichtbarkeit nach Entfernung, Befeuerung bei Dämmerung und Nacht */
-function airUp(){const dk=DK[G.env]||0;for(const id in OSMA){const o=OSMA[id];if(o.grp)o.grp.visible=cam.position.distanceToSquared(o.c)<(o.bld.length>600?1.0e8:2.0e8)}for(const g of AIRG){const d2=cam.position.distanceToSquared(g.c);g.grp.visible=d2<1.2e9;if(g.lights)g.lights.visible=g.grp.visible&&dk>.25&&d2<6.4e8}}
+function airUp(){const dk=DK[G.env]||0;if(OSMGLASS.mat)OSMGLASS.mat.color.copy(OSMGLASS.day).lerp(OSMGLASS.night,clamp((dk-.15)/.5,0,1));for(const id in OSMA){const o=OSMA[id];if(o.grp)o.grp.visible=cam.position.distanceToSquared(o.c)<(o.bld.length>600?1.0e8:2.0e8)}for(const g of AIRG){const d2=cam.position.distanceToSquared(g.c);g.grp.visible=d2<1.2e9;if(g.lights)g.lights.visible=g.grp.visible&&dk>.25&&d2<6.4e8}}
 LM.r28r={A:gv(37.61353362,-122.35714112),B:gv(37.62873872,-122.39339187)};
 /* Terminals und Tower von SFO jetzt im Flughafenbetrieb (16b) */
 
@@ -7080,10 +7080,13 @@ function gndUp(dt,sx,sy){const X=P.pos.x,Z=P.pos.z,sf=surfAt(X,Z,P.gH),S_=SURF[s
    Zeichnet Vorfelder, Rollwege mit gelber Mittellinie und Gebäude an den echten Stellen
    und baut je Flughafen den Rollweg-Graphen, auf dem der zivile Verkehr rollt (TXG).
    Gebäude in den hindernisfreien Zonen der Bahnen (rwyZone) werden weggelassen. */
-const TXG={};
+const TXG={},OSMGLASS={mat:null,day:new T.Color(0x3e5262),night:new T.Color(0xffd9a0)};
+/* Außenseite einer Wandkante: Normale (−dz, dx) zeigt vom Mittelpunkt weg? */function cwN(A,B,cx,cz){const ex=B.x-A.x,ez=B.y-A.y,mx=(A.x+B.x)/2-cx,mz=(A.y+B.y)/2-cz;return(-ez*mx+ex*mz)<0}
 {const colB=new T.Color(),mats={ground:new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),
   bld:new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.05})};
- for(const a of AIRP){const D=OSMA[a.id];if(!D||a.closed)continue;const el=a.el,P=[],C=[],BP=[],BC=[];
+ /* Glasbänder der Terminals: tagsüber dunkles Glas, nachts warm beleuchtet (Farbe folgt der Dunkelheit, airUp in 13) */
+ OSMGLASS.mat=new T.MeshBasicMaterial({color:0x3e5262,toneMapped:false,fog:true,polygonOffset:true,polygonOffsetFactor:-1});
+ for(const a of AIRP){const D=OSMA[a.id];if(!D||a.closed)continue;const el=a.el,P=[],C=[],BP=[],BC=[],GP=[],GC=[];
   const gy=(x,z)=>Math.max(ground(x,z),el*.5,.3);
   const tri=(cs,pa,pb,pc,arr=P,carr=C)=>{arr.push(pa.x,pa.y,pa.z,pb.x,pb.y,pb.z,pc.x,pc.y,pc.z);for(let k=0;k<3;k++)carr.push(cs.r,cs.g,cs.b)};
   const quad=(cs,a0,a1,a2,a3,arr,carr)=>{tri(cs,a0,a1,a2,arr,carr);tri(cs,a0,a2,a3,arr,carr)};
@@ -7113,12 +7116,13 @@ const TXG={};
    /* Wände: unten Wand, bei Terminals breites Glasband */const area=T.ShapeUtils.area(pts),cw=area<0;
    for(let i=0;i<pts.length;i++){const p0=pts[i],p1=pts[(i+1)%pts.length];/* Außenseite: Kantennormale zeigt vom Mittelpunkt weg */const ex=p1.x-p0.x,ez=p1.y-p0.y,mx=(p0.x+p1.x)/2-cx,mz=(p0.y+p1.y)/2-cz,sw_=(-ez*mx+ex*mz)<0;const A=sw_?p1:p0,Bp=sw_?p0:p1;
     const v=(p,y)=>V(p.x,y,p.y);
-    if(k==='t'&&h>9){const g0=base+h*.28,g1=base+h*.82;quad(wallC,v(A,base),v(Bp,base),v(Bp,g0),v(A,g0),BP,BC);quad(glass,v(A,g0),v(Bp,g0),v(Bp,g1),v(A,g1),BP,BC);quad(wallC,v(A,g1),v(Bp,g1),v(Bp,top),v(A,top),BP,BC)}
+    if(k==='t'&&h>9){const g0=base+h*.28,g1=base+h*.82;quad(wallC,v(A,base),v(Bp,base),v(Bp,g0),v(A,g0),BP,BC);quad(glass,v(A,g0),v(Bp,g0),v(Bp,g1),v(A,g1),BP,BC);{const o=V(-(Bp.y-A.y),0,Bp.x-A.x).normalize().multiplyScalar(.08);if(cwN(A,Bp,cx,cz))o.negate();const w=(p,y)=>v(p,y).add(o);quad(glass,w(A,g0+1),w(Bp,g0+1),w(Bp,g1-1),w(A,g1-1),GP,GC)}quad(wallC,v(A,g1),v(Bp,g1),v(Bp,top),v(A,top),BP,BC)}
     else if(k==='h'){const g1=base+h*.7;quad(lin('#6a7076'),v(A,base),v(Bp,base),v(Bp,g1),v(A,g1),BP,BC);quad(wallC,v(A,g1),v(Bp,g1),v(Bp,top),v(A,top),BP,BC)}
     else{quad(wallC,v(A,base),v(Bp,base),v(Bp,top),v(A,top),BP,BC);if(h>7){const g0=base+h*.45,g1=g0+1.2;quad(glass,v(A,g0).add(V(0,0,0)),v(Bp,g0),v(Bp,g1),v(A,g1),BP,BC)}}}
    let tr;try{tr=T.ShapeUtils.triangulateShape(pts,[])}catch(e){continue}for(const[i,j,kk]of tr){const v=[pts[i],pts[j],pts[kk]].map(p=>V(p.x,top,p.y));const n=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));if(n.y<0)tri(roofC,v[0],v[2],v[1],BP,BC);else tri(roofC,v[0],v[1],v[2],BP,BC)}}
   const grp=new T.Group();
   if(P.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));const N=new Float32Array(P.length);for(let i=1;i<N.length;i+=3)N[i]=1;g.setAttribute('normal',new T.BufferAttribute(N,3));g.computeBoundingSphere();const m=new T.Mesh(g,mats.ground);m.receiveShadow=true;grp.add(m)}
+  if(GP.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(GP,3));g.computeBoundingSphere();const m=new T.Mesh(g,OSMGLASS.mat);m.material.side=T.DoubleSide;grp.add(m)}
   if(BP.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(BP,3));g.setAttribute('color',new T.Float32BufferAttribute(BC,3));g.computeVertexNormals();g.computeBoundingSphere();
    /* flache Normalen je Dreieck (non-indexed: computeVertexNormals liefert Flächennormalen) */const m=new T.Mesh(g,mats.bld);m.castShadow=m.receiveShadow=true;grp.add(m)}
   /* Kollision: Gebäude ins Raster der Stadtgebäude (buildingHit) */
@@ -7228,7 +7232,7 @@ function slot(name){const f=FL[name];if(!f.free.length)return -1;const i=f.free.
 function unslot(name,i){if(i<0)return;const f=FL[name];f.m.setMatrixAt(i,_m4.makeScale(0,0,0));f.m.instanceMatrix.needsUpdate=true;f.free.push(i);f.free.sort((a,b)=>b-a);f.used.delete(i);flCount(f)}
 function put(name,i,p,yaw,pitch=0,roll=0,sc=1){if(i<0)return;const f=FL[name];_e.set(pitch,yaw,roll,'YXZ');_q.setFromEuler(_e);_s.set(sc,sc,sc);f.m.setMatrixAt(i,_m4.compose(p,_q,_s));f.m.instanceMatrix.needsUpdate=true}
 /* ---------- Aufbau je Flughafen ---------- */
-const AIRL=[];const glassN=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:true});
+const AIRL=[],OSMPOOL={};const POOLTEX=new T.CanvasTexture(cv(128,(c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,n,n)}));const glassN=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:true});
 for(const id in AL){const L=AL[id],a=AIRP.find(x=>x.id===id),el=a.el,F=[],WF=[],LP=[],LC=[],gates=[],rws=RWY.filter(r=>r.a===a);
  const dRw=(p)=>{let m=1e9;for(const r of rws){const dx=p.x-r.A.x,dz=p.z-r.A.z,s=dx*r.d.x+dz*r.d.z,c=Math.abs(dx*r.n.x+dz*r.n.z);if(s>-300&&s<r.L+300)m=Math.min(m,c)}return m};
  const addB=(x,z,yaw,parts,wparts)=>{const o=new T.Object3D();o.position.set(x,el,z);o.rotation.y=yaw;o.updateMatrixWorld();for(const f of parts)F.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())]);if(wparts)for(const f of wparts)WF.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())])};
@@ -7270,7 +7274,10 @@ for(const id in AL){const L=AL[id],a=AIRP.find(x=>x.id===id),el=a.el,F=[],WF=[],
  const wm=WF.length?new T.Mesh(mesh(WF).geometry,glassN):null;if(wm)grp.add(wm);
  let lights=null;if(LP.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(LP,3));g.setAttribute('color',new T.Float32BufferAttribute(LC,3));lights=new T.Points(g,new T.PointsMaterial({size:3,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));lights.visible=false;grp.add(lights)}
  S.add(grp);
- AIRL.push({id,L,a,el,grp,wm,lights,hub,gates,rws,ac:[],veh:[],nextArr:rnd(5,25),lastDep:-99,rwBusy:0,c:hub.clone(),fire:[]})}
+ let pools=null;if(OSMPOOL[id]){/* Lichtkegel der Vorfeldmasten: flache Kreise mit weichem Rand, additiv, nur nachts */const P_=[],U=[];for(const p of OSMPOOL[id]){const r=38;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P_.push(p.x+a*r,el+.25,p.z+b*r);U.push((a+1)/2,(b+1)/2)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeBoundingSphere();
+  pools=new T.Mesh(g,new T.MeshBasicMaterial({map:POOLTEX,color:0xffd7a0,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4}));pools.visible=false;grp.add(pools)}
+ AIRL.push({id,L,a,el,grp,wm,lights,pools,hub,gates,rws,ac:[],veh:[],nextArr:rnd(5,25),lastDep:-99,rwBusy:0,c:hub.clone(),fire:[]})}
 /* Fensterfarbe: tagsüber dunkles Glas, nachts warm beleuchtet */
 {const c=glassN;c.userData.day=new T.Color('#4c5a66'),c.userData.night=new T.Color('#ffd9a0')}
 /* ---------- Verkehr ---------- */
@@ -7363,7 +7370,7 @@ function aptEmergency(p){for(const A of AIRL){if(A.c.distanceTo(p)>4500)continue
 /* Positionslichter der Verkehrsflugzeuge: ein Punktwolken-Aufruf für alle */
 const ACL=(()=>{const n=3*72,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const m=new T.Points(g,new T.PointsMaterial({size:2.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));m.frustumCulled=false;S.add(m);return m})();
 function aptLifeUp(dt){const c=cam.position,dk=DK[G.env]||0;let any=false;const ap=ACL.geometry.attributes.position,ac=ACL.geometry.attributes.color;let li=0;const bl=(performance.now()/1000)%1.2<.1;
- for(const A of AIRL){const d=c.distanceTo(A.c),near=d<25000;A.grp.visible=d<34000;if(A.lights)A.lights.visible=A.grp.visible&&dk>.25;
+ for(const A of AIRL){const d=c.distanceTo(A.c),near=d<25000;A.grp.visible=d<34000;if(A.lights)A.lights.visible=A.grp.visible&&dk>.25;if(A.pools){A.pools.visible=A.grp.visible&&dk>.2;A.pools.material.opacity=clamp((dk-.2)/.5,0,1)*.55}
   if(A.wm){A.wm.material.color.copy(A.wm.material.userData.day).lerp(A.wm.material.userData.night,clamp((dk-.15)/.5,0,1))}
   if(near){any=true;if(G.mode!=='pause')aptLife(A,Math.min(dt,.1))}
   for(const o of A.ac){if(li>=72)break;if(o.ph==='static'&&dk<.25)continue;const y=o.p.y+LT[o.k].gh,s=LT[o.k].span/2,cy=Math.cos(o.yaw),sy=Math.sin(o.yaw);
@@ -7396,7 +7403,8 @@ function osmGates(id,OS,el,gates,LP,LC,F){const S=[];const TE=termEdges(OS);for(
    const door=pos.clone().addScaledVector(nd,ln*.5-(k==='w'?9:5.8)).addScaledVector(left,R+.15);gate.door=door;gate.left=left;gate.nd=nd;gate.dh=dh;
    const ne=TE.length?nearEdge(TE,door):null;if(ne&&ne.d>6&&ne.d<52&&ne.p.clone().sub(pos).dot(left)>1.5&&ne.p.clone().sub(door).dot(nd)>-4){const root=ne.p.clone().addScaledVector(ne.p.clone().sub(door).setY(0).normalize(),-2);jetBridge(F,el,root,door.clone().addScaledVector(left,1.2),dh);gate.bridge=1}}
   /* Betonfläche unter der Abstellposition */{const sd=V(out.z,0,-out.x),hl=ln*.6+6,hw=LT[k].span*.5+5,c=pos.clone();const q=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_));F.push(['#808286',...q.map(v=>[v.x,el+.09,v.z])]);F.push(['#d9b23a',...[[-.2,-hl],[.2,-hl],[.2,hl],[-.2,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_)).map(v=>[v.x,el+.11,v.z])])}
-  if(gates.length%4===0){const mp=s.p.clone().addScaledVector(V(out.z,0,-out.x),s.sp*.5);LP.push(mp.x,el+22,mp.z);LC.push(1,.86,.62)}}
+  if(gates.length%3===0){const mp=s.p.clone().addScaledVector(V(out.z,0,-out.x),s.sp*.5).addScaledVector(out,-6);LP.push(mp.x,el+22.5,mp.z);LC.push(1,.86,.62);
+   /* Vorfeldmast mit Strahlerkopf und Lichtkegel am Boden (nachts) */F.push(...box('#8d9399',mp.x,el,mp.z,.6,22,.6).map(f=>[f[0],...f.slice(1)]),...box('#cfd3d6',mp.x,el+22,mp.z,3,.8,1.4).map(f=>[f[0],...f.slice(1)]));(OSMPOOL[id]=OSMPOOL[id]||[]).push(mp.clone().addScaledVector(out,14))}}
  /* blaue Rollwegrandfeuer entlang der echten Rollwege (alle 60 m) */for(const w of OS.tw){if(w.k!=='w')continue;let acc=0;for(let i=0;i<w.p.length-1;i++){const[x0,z0]=geo(w.p[i][0],w.p[i][1]),[x1,z1]=geo(w.p[i+1][0],w.p[i+1][1]),L=Math.hypot(x1-x0,z1-z0);if(L<1)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L;
   for(;acc<L;acc+=60){const x=x0+(x1-x0)*acc/L,z=z0+(z1-z0)*acc/L;for(const sd of[-1,1]){const px=x+nx*sd*(w.w/2+1.5),pz=z+nz*sd*(w.w/2+1.5);if(rwHit(px,pz))continue;LP.push(px,el+.6,pz);LC.push(.15,.3,1)}}acc-=L}}}
 function osmArr(A,o){const id=A.id,r=o.r,g=o.gate;if(!g)return null;const sd=Math.sign((g.pos.x-r.A.x)*r.n.x+(g.pos.z-r.A.z)*r.n.z)||1;
@@ -9257,7 +9265,7 @@ const fastSea=(()=>{
   float viewCos=clamp(dot(n,v)*.62+v.y*.38,0.,1.);
   float fres=.035+.49*pow(1.-viewCos,4.);
   vec3 sky=mix(horizon,vec3(.11,.38,.72)*max(.12,sunColor.b),smoothstep(.0,.8,reflected.y));
-  vec3 outSea=mix(wc*(sunColor*light+.28)*mask,sky,fres)+sunColor*sheen*mask*2.1;
+  vec3 outSea=mix(wc*(sunColor*light+.28*clamp(dot(sunColor,vec3(.3,.5,.2))*1.2,.1,1.))*mask,sky,fres)+sunColor*sheen*mask*2.1;
   vec2 hull=abs(mat2(.9877,-.1564,.1564,.9877)*(vW.xz-vec2(15.5,-12.)));
   outSea*=.54+.46*smoothstep(0.,29.,length(max(hull-vec2(12.,130.),0.)));
   float coast=dm.b*(.52+.44*sin(vW.x*.05+vW.z*.04+time*1.7))*smoothstep(-.05,.25,a.x+b.y);

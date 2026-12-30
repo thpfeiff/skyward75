@@ -258,7 +258,7 @@ const fastSea=(()=>{
   float viewCos=clamp(dot(n,v)*.62+v.y*.38,0.,1.);
   float fres=.035+.49*pow(1.-viewCos,4.);
   vec3 sky=mix(horizon,vec3(.11,.38,.72)*max(.12,sunColor.b),smoothstep(.0,.8,reflected.y));
-  vec3 outSea=mix(wc*(sunColor*light+.28)*mask,sky,fres)+sunColor*sheen*mask*2.1;
+  vec3 outSea=mix(wc*(sunColor*light+.28*clamp(dot(sunColor,vec3(.3,.5,.2))*1.2,.1,1.))*mask,sky,fres)+sunColor*sheen*mask*2.1;
   vec2 hull=abs(mat2(.9877,-.1564,.1564,.9877)*(vW.xz-vec2(15.5,-12.)));
   outSea*=.54+.46*smoothstep(0.,29.,length(max(hull-vec2(12.,130.),0.)));
   float coast=dm.b*(.52+.44*sin(vW.x*.05+vW.z*.04+time*1.7))*smoothstep(-.05,.25,a.x+b.y);

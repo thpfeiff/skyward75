@@ -49,6 +49,6 @@ const OSMA=(DATA.airports&&DATA.airports.ap)||{};/* echte Flughafendaten (13c); 
    lights=new T.Points(lg,new T.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));lights.visible=false;grp.add(lights)}
   S.add(grp);AIRG.push({a,grp,lights,c:ctr.multiplyScalar(1/(2*a.rw.length))})}}
 /* Sichtbarkeit nach Entfernung, Befeuerung bei Dämmerung und Nacht */
-function airUp(){const dk=DK[G.env]||0;for(const id in OSMA){const o=OSMA[id];if(o.grp)o.grp.visible=cam.position.distanceToSquared(o.c)<(o.bld.length>600?1.0e8:2.0e8)}for(const g of AIRG){const d2=cam.position.distanceToSquared(g.c);g.grp.visible=d2<1.2e9;if(g.lights)g.lights.visible=g.grp.visible&&dk>.25&&d2<6.4e8}}
+function airUp(){const dk=DK[G.env]||0;if(OSMGLASS.mat)OSMGLASS.mat.color.copy(OSMGLASS.day).lerp(OSMGLASS.night,clamp((dk-.15)/.5,0,1));for(const id in OSMA){const o=OSMA[id];if(o.grp)o.grp.visible=cam.position.distanceToSquared(o.c)<(o.bld.length>600?1.0e8:2.0e8)}for(const g of AIRG){const d2=cam.position.distanceToSquared(g.c);g.grp.visible=d2<1.2e9;if(g.lights)g.lights.visible=g.grp.visible&&dk>.25&&d2<6.4e8}}
 LM.r28r={A:gv(37.61353362,-122.35714112),B:gv(37.62873872,-122.39339187)};
 /* Terminals und Tower von SFO jetzt im Flughafenbetrieb (16b) */

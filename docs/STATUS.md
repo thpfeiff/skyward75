@@ -723,3 +723,11 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Danach ist alles wie vorher: Zerstörte bleiben weg, lebende stehen an ihrem aktuellen Ort.
 - **Grenzen:** Rauchspuren, Leuchtspur der Kanone und Täuschkörper werden nicht nachgespielt.
 - Test (simuliert): Drohne abgeschossen, danach Wiederholung. Beide Drohnen waren zu sehen, die Explosion wurde abgespielt, danach war der Zustand korrekt wiederhergestellt.
+
+## Nachtbeleuchtung an den Flughäfen, dunkles Wasser bei Nacht
+
+- **Terminals (OSM):** Das Glasband ist ein eigenes, leicht vorgesetztes Band. Tagsüber ist es dunkles Glas, mit der Dunkelheit wird es warm beleuchtet (ein Zeichenaufruf je Flughafen).
+- **Vorfeldmasten:** An jedem dritten Abstellplatz steht ein 22-m-Mast mit Strahlerkopf. Nachts wirft er einen weichen, warmen Lichtkegel (38 m) aufs Vorfeld, alle Kegel eines Flughafens in einem Zeichenaufruf.
+- **Wasser bei Nacht:** Die Eigenfarbe des Wassers hing nicht am Licht und leuchtete nachts türkis. Jetzt folgt sie der Helligkeit der Sonne bzw. des Mondes, auf allen Stufen.
+- Schon vorher vorhanden: Fenster in der Stadt, Straßenlichter, Brückenbeleuchtung, Bahn- und Rollwegfeuer.
+- **Fehler behoben:** Wenn die Bodentexturen schneller geladen waren als das Grafikmodul, blieben die Fototexturen ausgeschaltet; die Konsole meldete „Bodentexturen fehlen“. Jetzt wird kurz gewartet.

@@ -3,10 +3,13 @@
    Zeichnet Vorfelder, Rollwege mit gelber Mittellinie und Gebäude an den echten Stellen
    und baut je Flughafen den Rollweg-Graphen, auf dem der zivile Verkehr rollt (TXG).
    Gebäude in den hindernisfreien Zonen der Bahnen (rwyZone) werden weggelassen. */
-const TXG={};
+const TXG={},OSMGLASS={mat:null,day:new T.Color(0x3e5262),night:new T.Color(0xffd9a0)};
+/* Außenseite einer Wandkante: Normale (−dz, dx) zeigt vom Mittelpunkt weg? */function cwN(A,B,cx,cz){const ex=B.x-A.x,ez=B.y-A.y,mx=(A.x+B.x)/2-cx,mz=(A.y+B.y)/2-cz;return(-ez*mx+ex*mz)<0}
 {const colB=new T.Color(),mats={ground:new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),
   bld:new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.05})};
- for(const a of AIRP){const D=OSMA[a.id];if(!D||a.closed)continue;const el=a.el,P=[],C=[],BP=[],BC=[];
+ /* Glasbänder der Terminals: tagsüber dunkles Glas, nachts warm beleuchtet (Farbe folgt der Dunkelheit, airUp in 13) */
+ OSMGLASS.mat=new T.MeshBasicMaterial({color:0x3e5262,toneMapped:false,fog:true,polygonOffset:true,polygonOffsetFactor:-1});
+ for(const a of AIRP){const D=OSMA[a.id];if(!D||a.closed)continue;const el=a.el,P=[],C=[],BP=[],BC=[],GP=[],GC=[];
   const gy=(x,z)=>Math.max(ground(x,z),el*.5,.3);
   const tri=(cs,pa,pb,pc,arr=P,carr=C)=>{arr.push(pa.x,pa.y,pa.z,pb.x,pb.y,pb.z,pc.x,pc.y,pc.z);for(let k=0;k<3;k++)carr.push(cs.r,cs.g,cs.b)};
   const quad=(cs,a0,a1,a2,a3,arr,carr)=>{tri(cs,a0,a1,a2,arr,carr);tri(cs,a0,a2,a3,arr,carr)};
@@ -36,12 +39,13 @@ const TXG={};
    /* Wände: unten Wand, bei Terminals breites Glasband */const area=T.ShapeUtils.area(pts),cw=area<0;
    for(let i=0;i<pts.length;i++){const p0=pts[i],p1=pts[(i+1)%pts.length];/* Außenseite: Kantennormale zeigt vom Mittelpunkt weg */const ex=p1.x-p0.x,ez=p1.y-p0.y,mx=(p0.x+p1.x)/2-cx,mz=(p0.y+p1.y)/2-cz,sw_=(-ez*mx+ex*mz)<0;const A=sw_?p1:p0,Bp=sw_?p0:p1;
     const v=(p,y)=>V(p.x,y,p.y);
-    if(k==='t'&&h>9){const g0=base+h*.28,g1=base+h*.82;quad(wallC,v(A,base),v(Bp,base),v(Bp,g0),v(A,g0),BP,BC);quad(glass,v(A,g0),v(Bp,g0),v(Bp,g1),v(A,g1),BP,BC);quad(wallC,v(A,g1),v(Bp,g1),v(Bp,top),v(A,top),BP,BC)}
+    if(k==='t'&&h>9){const g0=base+h*.28,g1=base+h*.82;quad(wallC,v(A,base),v(Bp,base),v(Bp,g0),v(A,g0),BP,BC);quad(glass,v(A,g0),v(Bp,g0),v(Bp,g1),v(A,g1),BP,BC);{const o=V(-(Bp.y-A.y),0,Bp.x-A.x).normalize().multiplyScalar(.08);if(cwN(A,Bp,cx,cz))o.negate();const w=(p,y)=>v(p,y).add(o);quad(glass,w(A,g0+1),w(Bp,g0+1),w(Bp,g1-1),w(A,g1-1),GP,GC)}quad(wallC,v(A,g1),v(Bp,g1),v(Bp,top),v(A,top),BP,BC)}
     else if(k==='h'){const g1=base+h*.7;quad(lin('#6a7076'),v(A,base),v(Bp,base),v(Bp,g1),v(A,g1),BP,BC);quad(wallC,v(A,g1),v(Bp,g1),v(Bp,top),v(A,top),BP,BC)}
     else{quad(wallC,v(A,base),v(Bp,base),v(Bp,top),v(A,top),BP,BC);if(h>7){const g0=base+h*.45,g1=g0+1.2;quad(glass,v(A,g0).add(V(0,0,0)),v(Bp,g0),v(Bp,g1),v(A,g1),BP,BC)}}}
    let tr;try{tr=T.ShapeUtils.triangulateShape(pts,[])}catch(e){continue}for(const[i,j,kk]of tr){const v=[pts[i],pts[j],pts[kk]].map(p=>V(p.x,top,p.y));const n=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));if(n.y<0)tri(roofC,v[0],v[2],v[1],BP,BC);else tri(roofC,v[0],v[1],v[2],BP,BC)}}
   const grp=new T.Group();
   if(P.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));const N=new Float32Array(P.length);for(let i=1;i<N.length;i+=3)N[i]=1;g.setAttribute('normal',new T.BufferAttribute(N,3));g.computeBoundingSphere();const m=new T.Mesh(g,mats.ground);m.receiveShadow=true;grp.add(m)}
+  if(GP.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(GP,3));g.computeBoundingSphere();const m=new T.Mesh(g,OSMGLASS.mat);m.material.side=T.DoubleSide;grp.add(m)}
   if(BP.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(BP,3));g.setAttribute('color',new T.Float32BufferAttribute(BC,3));g.computeVertexNormals();g.computeBoundingSphere();
    /* flache Normalen je Dreieck (non-indexed: computeVertexNormals liefert Flächennormalen) */const m=new T.Mesh(g,mats.bld);m.castShadow=m.receiveShadow=true;grp.add(m)}
   /* Kollision: Gebäude ins Raster der Stadtgebäude (buildingHit) */
