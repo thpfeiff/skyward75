@@ -7,7 +7,8 @@ Reines Web-Projekt ohne Build-Schritt: HTML, CSS, JavaScript, GLSL und Daten. L�
 
 `SKYWARD75.html` ist direkt spielbar (Doppelklick, ohne Webserver). Sie wird aus dem Projekt erzeugt:
 
-    python3 tools/build_single.py
+    python3 tools/build_single.py              # vollständig, ca. 13 MB, mit OSM-Gebäuden und -Flughäfen
+    python3 tools/build_single.py klein.html --ohne-osm   # ca. 8 MB, geschätzte Stadt und Flughafenanlagen
 
 Nach jeder Änderung an Modulen, Shadern oder Daten neu bauen.
 

@@ -763,3 +763,8 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Am Boden: „Rollfreigabe anfordern“ → Ground wählt die Abflugbahn (Abflugbahnen des Flughafens, Gegenwind bevorzugt) und zeigt den Weg mit grünen Mittellinienfeuern über den OSM-Rollweggraphen bis zur Halteposition. „Startbereit melden“ → ggf. „Halten, Landeverkehr“ → „Aufrollen und warten“ → Startfreigabe.
 - Ohne Freigabe: Warnung des Towers beim Startversuch und Hinweis nach einer Landung ohne Freigabe (keine Punktabzüge).
 - Simuliert geprüft: kompletter Ablauf in SFO (Rollfreigabe 1L, Halteposition, Aufrollen, Startfreigabe), Landefreigabe 28R, Staffelung hinter zivilem Anflug, Warnung bei Start ohne Freigabe. Landeeinsätze f1, f4, l4 wie vorher. Zusatzlast: ein Zeichenaufruf nur während des Rollens.
+
+## Punkt 9: Ein-Datei-Version mit OSM-Daten (30.12.2026)
+- `SKYWARD75.html` enthält jetzt auch die OSM-Gebäude (`buildings.json`) und die OSM-Flughafendaten (`airports.json`): 13,1 MB statt 8,3 MB. Damit hat die Einzeldatei dieselben Gebäude, Rollwege, Gates, Fluggastbrücken und grünen Rollwegfeuer wie die Web-Version.
+- Kleine Fassung weiter möglich: `python3 tools/build_single.py klein.html --ohne-osm` (8,3 MB).
+- Simuliert geprüft (Datei direkt geöffnet, ohne Server): startet fehlerfrei, Rollweggraphen aller sechs Flughäfen geladen, SFO mit 202 Gates wie die Web-Version. Ladezeit und Speicher auf dem Handy nicht gemessen.

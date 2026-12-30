@@ -12,7 +12,8 @@ Benötigt nur Python 3.
 import re, json, base64, os, sys
 P = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 rd = lambda f: open(os.path.join(P, f), encoding='utf-8').read()
-out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(P, 'SKYWARD75.html')
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+out = args[0] if args else os.path.join(P, 'SKYWARD75.html')
 boot = rd('js/boot.js')
 mods = json.loads(re.search(r'const MODS=(\[.*?\])', boot).group(1))
 vendor = json.loads('[' + re.search(r"const VENDOR=\[(.*?)\]", boot).group(1).replace("'", '"') + ']')
@@ -29,12 +30,18 @@ credits = rd('js/vendor/three188/LICENSE') + '\n\n' + rd('assets/fonts/OFL-Saira
 mp3 = base64.b64encode(open(os.path.join(P, 'assets/sounds/blue-water-seven.mp3'), 'rb').read()).decode()
 vend = '\n;\n'.join(rd('js/vendor/' + f) for f in vendor) + '\n;\n'
 data = {'coast': json.loads(rd('data/coast.json'))}
-try:
-    if json.loads(rd('data/optional.json')).get('dem'): data['dem'] = json.loads(rd('data/dem.json'))
-except Exception: pass
+# Optionale Daten (Höhenmodell, OSM-Gebäude, OSM-Flughäfen) einbetten, soweit vorhanden und in optional.json eingeschaltet.
+# Mit --ohne-osm entsteht die kleine Fassung ohne Gebäude- und Flughafendaten.
+lite = '--ohne-osm' in sys.argv
+try: opt_ = json.loads(rd('data/optional.json'))
+except Exception: opt_ = {}
+for k in ('dem', 'buildings', 'airports'):
+    if not opt_.get(k) or (lite and k != 'dem'): continue
+    try: data[k] = json.loads(rd('data/' + k + '.json'))
+    except Exception: pass
 shaders = {k: rd(v) for k, v in shf.items()}
 tex = {f: 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(P, 'assets/textures', f), 'rb').read()).decode() for f in sorted(os.listdir(os.path.join(P, 'assets/textures'))) if f.startswith('boden_')}
-maps = 'window.TEXDATA=' + json.dumps(tex) + ';window.DATA=' + json.dumps(data, ensure_ascii=False) + ';window.SHADERS=' + json.dumps(shaders) + ';\n' + rd('js/skymaps.js')
+maps = 'window.TEXDATA=' + json.dumps(tex) + ';window.DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';window.SHADERS=' + json.dumps(shaders) + ';\n' + rd('js/skymaps.js')
 sim = '\n'.join(rd('js/game/' + f) for f in mods)
 for tag in ('</script', '<!--'):
     assert tag not in sim.lower() or tag == '<!--', 'Spielcode enthält ' + tag
@@ -45,4 +52,4 @@ blocks = ('<script type="text/plain" id="credits">' + credits + '</script>\n'
           '<script id="simulator">\n' + sim + '</script>\n')
 html = html.replace('</body>', blocks + '\n</body>')
 open(out, 'w', encoding='utf-8').write(html)
-print(f'{out}: {os.path.getsize(out)/1e6:.1f} MB, {len(mods)} Module')
+print(f'{out}: {os.path.getsize(out)/1e6:.1f} MB, {len(mods)} Module, Daten: {", ".join(data)}')
