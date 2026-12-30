@@ -1,0 +1,39 @@
+{
+ "gras": {
+  "asset": "aerial_grass_rock",
+  "name": "Aerial Grass Rock",
+  "quelle": "https://polyhaven.com/a/aerial_grass_rock",
+  "lizenz": "CC0",
+  "autoren": [
+   "Rob Tuytel"
+  ]
+ },
+ "trocken": {
+  "asset": "dry_ground_01",
+  "name": "Dry Ground 01",
+  "quelle": "https://polyhaven.com/a/dry_ground_01",
+  "lizenz": "CC0",
+  "autoren": [
+   "Rob Tuytel"
+  ]
+ },
+ "fels": {
+  "asset": "rock_face",
+  "name": "Rock Face",
+  "quelle": "https://polyhaven.com/a/rock_face",
+  "lizenz": "CC0",
+  "autoren": [
+   "Greg Zaal",
+   "Dario Barresi"
+  ]
+ },
+ "sand": {
+  "asset": "coast_sand_01",
+  "name": "Coast Sand 01",
+  "quelle": "https://polyhaven.com/a/coast_sand_01",
+  "lizenz": "CC0",
+  "autoren": [
+   "Rob Tuytel"
+  ]
+ }
+}
