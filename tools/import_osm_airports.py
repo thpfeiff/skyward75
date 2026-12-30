@@ -28,14 +28,15 @@ R6 = lambda v: round(v, 6)
 
 def fetch(q):
     data = urllib.parse.urlencode({'data': q}).encode()
-    for k in range(4):
+    servers = [a.server, 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
+    for k in range(8):
         try:
-            req = urllib.request.Request(a.server, data=data, headers={'User-Agent': 'skyward75-import/1.0'})
+            req = urllib.request.Request(servers[k % len(servers)], data=data, headers={'User-Agent': 'skyward75-import/1.0'})
             with urllib.request.urlopen(req, timeout=300) as r:
                 return json.load(r)
         except Exception as e:
             print('  Versuch', k + 1, 'fehlgeschlagen:', e, file=sys.stderr)
-            time.sleep(20 * (k + 1))
+            time.sleep(10 + 5 * k)
     raise SystemExit('Overpass nicht erreichbar')
 
 def rings_of(rel):
