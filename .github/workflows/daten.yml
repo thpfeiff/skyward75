@@ -1,0 +1,25 @@
+# Lädt freie Daten ins Projekt: CC0-Bodentexturen (Poly Haven) und Gebäudegrundrisse (OpenStreetMap, ODbL).
+# Start von Hand: Actions → „Freie Daten laden“ → Run workflow.
+name: Freie Daten laden
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  daten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pillow installieren
+        run: pip install pillow==11.3.0
+      - name: CC0-Texturen von Poly Haven
+        run: python3 tools/import_polyhaven.py
+      - name: Gebäude aus OpenStreetMap (Innenstadt San Francisco)
+        run: python3 tools/import_osm_buildings.py --bbox 37.768,-122.430,37.812,-122.385 --min-area 80
+      - name: Ins Projekt übernehmen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add assets/textures data/buildings.json data/optional.json
+          git commit -m "Freie Daten: CC0-Texturen (Poly Haven), Gebäude (© OpenStreetMap-Mitwirkende, ODbL)"
+          git push

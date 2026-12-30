@@ -18,6 +18,7 @@ import json, sys, urllib.request, urllib.parse, argparse, os
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--bbox', default='37.705,-122.525,37.835,-122.355', help='Süd,West,Nord,Ost (Standard: Stadt San Francisco)')
+ap.add_argument('--min-area', type=float, default=80.0, help='kleinere Grundrisse (m²) weglassen')
 ap.add_argument('--server', default='https://overpass-api.de/api/interpreter')
 ap.add_argument('--out', default=os.path.join(os.path.dirname(__file__), '..', 'data', 'buildings.json'))
 a = ap.parse_args()
@@ -44,11 +45,24 @@ def height(t):
         except ValueError: pass
     return {'house': 8, 'residential': 10, 'apartments': 14, 'commercial': 16, 'office': 30, 'industrial': 9, 'garage': 3}.get(t.get('building'), 10)
 
+import math
+def area(p):
+    k=111050.0;kx=87960.0;s=0
+    for i in range(len(p)):
+        a,b=p[i],p[(i+1)%len(p)];s+=(a[1]*kx)*(b[0]*k)-(b[1]*kx)*(a[0]*k)
+    return abs(s)/2
+def simplify(p,tol=1.2e-5):
+    if len(p)<5: return p
+    o=[p[0]]
+    for q in p[1:]:
+        if abs(q[0]-o[-1][0])+abs(q[1]-o[-1][1])>tol: o.append(q)
+    return o if len(o)>=3 else p
 out = []
 for e in els:
     g = e.get('geometry')
     if not g or len(g) < 4: continue
-    p = [[round(v['lat'], 6), round(v['lon'], 6)] for v in g][:-1]
+    p = simplify([[round(v['lat'], 6), round(v['lon'], 6)] for v in g][:-1])
+    if area(p) < a.min_area: continue
     out.append({'p': p, 'h': round(height(e.get('tags', {})), 1)})
 json.dump({'_quelle': '© OpenStreetMap-Mitwirkende, ODbL 1.0', 'bbox': a.bbox, 'b': out}, open(a.out, 'w'), separators=(',', ':'))
 _mark()
