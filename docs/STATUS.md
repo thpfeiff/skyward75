@@ -750,3 +750,9 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Steht eine Maschine am Stand (abgestellt oder in Abfertigung), fährt die Brücke in etwa 9 s an die vordere linke Tür.
 - Beim Zurückschieben und an leeren Ständen zieht sie sich auf etwa 40 % ihrer Länge zurück.
 - Test (simuliert): 10 min Flughafenbetrieb in SFO. Brücken an belegten Ständen fahren aus, beim Pushback wieder ein.
+
+## Fehlerbehebung: Pilot versinkt an Land, Knacken im Hintergrund (30.12.2026)
+- Gestrandeter Pilot steht jetzt auf der **gezeichneten** Geländefläche (Strahl auf die Geländekachel). Vorher wurde die fein gerechnete Höhe benutzt; das gezeichnete 100-m-Raster liegt an Kuppen mehrere Meter höher. Simuliert geprüft: Fußhöhe = Kachelhöhe an zwei Hängen, Bild ohne Versinken.
+- Funkrauschen nur noch, wenn tatsächlich eine Stimme spricht. Ohne Sprachausgabe oder bei laufender Ansage blieb vorher nur ein kurzes Knacken (Hintergrundfunk alle 16–50 s, ziviler Funk). Am Boden nach dem Ausstieg kein Hintergrundfunk mehr.
+- Rauschen, Piepton und Geräusche mit kurzem Einblenden statt hartem Einsatz (verhindert Klicks). Ungültige Lautstärkewerte werden abgefangen.
+- Ob das Knacken auf dem Samsung damit ganz weg ist, ist **nicht gemessen** – bitte auf dem Gerät prüfen.

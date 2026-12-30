@@ -14,7 +14,7 @@ function visUp(){const v=opt.vis||'normal';if(v!=='normal'&&S.fog){const d=1.73/
 const AIRLN=['United','Alaska','Delta','American','Southwest','JetBlue','Lufthansa','Air Canada','Hawaiian','Cathay'];
 const CHATC={last:-99};
 function acCall(o){if(!o.cs){o.cs=AIRLN[(Math.random()*AIRLN.length)|0]+' '+(100+((Math.random()*890)|0))}return o.cs}
-function chatUp(){if(opt.atc===false||G.mode!=='fly'||!P)return;for(const A of AIRL){const near=P.pos.distanceTo(A.c)<26000;for(const o of A.ac){const ph=o.ph;if(o.lastPh===ph)continue;const was=o.lastPh;o.lastPh=ph;if(!near||was===undefined)continue;
+function chatUp(){if(opt.atc===false||G.mode!=='fly'||!P||surv)return;for(const A of AIRL){const near=P.pos.distanceTo(A.c)<26000;for(const o of A.ac){const ph=o.ph;if(o.lastPh===ph)continue;const was=o.lastPh;o.lastPh=ph;if(!near||was===undefined)continue;
   if(G.t-CHATC.last<16||(G.ct2||0)>0)continue;const tw=TWRN[A.id]||(A.id+' Tower'),w=G.windTxt?G.windTxt.replace(' kt',' knots').replace('°','').replace(' böig',' gusting'):'calm';let t=null;
   if(ph==='roll'&&o.r)t=`${acCall(o)}, ${tw}, welcome, exit next taxiway, contact ground.`;
   else if(ph==='hold'&&o.dr)t=`${acCall(o)}, hold short runway ${o.dr.id}, traffic landing.`;

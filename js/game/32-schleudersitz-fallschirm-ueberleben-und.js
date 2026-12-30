@@ -140,7 +140,7 @@ function survUp(dt,sx,sy){const s=surv;if(!s||s.done&&s.ph!=='done'&&false)retur
       const sw=m>.08?s.T*3.2:s.T*1.2;u.aL.rotation.x=Math.sin(sw)*1.1-.4;u.aR.rotation.x=Math.sin(sw+Math.PI)*1.1-.4;u.lL.rotation.x=Math.sin(sw)*.4;u.lR.rotation.x=-Math.sin(sw)*.4;
       if(s.raft){s.raft.position.set(s.pos.x,Math.sin(s.T*1.3)*.18+.15,s.pos.z);s.raft.rotation.z=Math.sin(s.T*.9)*.06;u.lL.rotation.x=u.lR.rotation.x=-1.4;s.pos.y=s.raft.position.y+.55}
       s.pil.rotation.set(s.raft?0:(m>.08?-.9:-.25),-s.hd,0,'YXZ');if(Math.random()<.04)sp_(s.pos.clone().setY(.2),'#f2f6f7',.6,1.4,V(0,.5,0))}
-    else{const g=ground(s.pos.x,s.pos.z);if(!bd&&g<.3&&sdAt(s.pos.x,s.pos.z)<0){s.ph='water';s.pil.userData.vest.visible=true;radio('Du bist im Wasser. Die Rettungsweste hat sich aufgeblasen.',4)}if(!bd)s.pos.y=g+1.38;const wk=m>.08?s.T*6:0;u.lL.rotation.x=Math.sin(wk)*.6;u.lR.rotation.x=-Math.sin(wk)*.6;u.aL.rotation.x=-Math.sin(wk)*.5;u.aR.rotation.x=Math.sin(wk)*.5;s.pil.rotation.set(0,-s.hd,0,'YXZ')}
+    else{const g=ground(s.pos.x,s.pos.z);if(!bd&&g<.3&&sdAt(s.pos.x,s.pos.z)<0){s.ph='water';s.pil.userData.vest.visible=true;radio('Du bist im Wasser. Die Rettungsweste hat sich aufgeblasen.',4)}if(!bd)s.pos.y=visGround(s.pos.x,s.pos.z)+1.38;const wk=m>.08?s.T*6:0;u.lL.rotation.x=Math.sin(wk)*.6;u.lR.rotation.x=-Math.sin(wk)*.6;u.aL.rotation.x=-Math.sin(wk)*.5;u.aR.rotation.x=Math.sin(wk)*.5;s.pil.rotation.set(0,-s.hd,0,'YXZ')}
     s.pil.position.copy(s.pos);if(s.hang){s.hang.updateMatrixWorld(true);s.pil.position.copy(s.hang.localToWorld(V(0,-1,0))).add(V(0,-1.1,0));s.pil.rotation.set(0,s.pil.rotation.y+dt*.5,0)}
     if(s.ch&&s.chW!==undefined){s.chW+=dt;const c=s.ch;c.userData.can.scale.y=Math.max(.06,c.userData.can.scale.y-dt*.4);c.position.y=Math.max(.3,c.position.y-dt*1.6);c.position.x+=W0.x*dt*.25;c.position.z+=W0.z*dt*.25;c.userData.lines.visible=false;c.position.y-=s.chW>8?dt*.5:0;if(s.chW>14){drop(c);s.ch=null}}
     resUp(s,dt)}
@@ -201,3 +201,11 @@ function survHud(){const s=surv,cx=W/2,land=W>Hh,my=land?Hh*.46:Hh*.4,W0=G.windV
   bl(ship.position,'#7fe0ff',3.5);for(const e of ESC)bl(e.o.position,'#9fb8c8',2.5);if(s.res&&(s.res.m||s.res.ship))bl((s.res.m||s.res.ship).position,'#ffd66b',3.5);H.fillStyle='#fff1de';H.beginPath();H.moveTo(rx,ry-5);H.lineTo(rx+4,ry+4);H.lineTo(rx-4,ry+4);H.fill()}
 
 
+
+/* Höhe des gezeichneten Geländes: Die Kacheln haben ein 100-m-Raster (weiter weg gröber), ground() rechnet fein.
+   An Kuppen liegt die gezeichnete Fläche deshalb über ground() und die Figur versank. Strahl von oben auf die Kachel unter dem Punkt. */
+const _vgr=new T.Raycaster(),_vgd=V(0,-1,0),_vgo=V(),_vgb=new T.Box3();
+function visGround(x,z){const g0=ground(x,z);if(typeof TILES==='undefined')return g0;let best=-1e9;_vgo.set(x,g0+800,z);_vgr.set(_vgo,_vgd);_vgr.far=1600;
+ for(const t of TILES){const g=t.geometry;if(!g.boundingBox)g.computeBoundingBox();_vgb.copy(g.boundingBox).translate(t.position);if(x<_vgb.min.x||x>_vgb.max.x||z<_vgb.min.z||z>_vgb.max.z)continue;
+  const h=_vgr.intersectObject(t,false);if(h.length&&h[0].point.y>best)best=h[0].point.y}
+ return best>-1e8&&Math.abs(best-g0)<40?best:g0}
