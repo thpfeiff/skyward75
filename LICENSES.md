@@ -21,3 +21,7 @@ Die Küstenlinien in `data/coast.json` sind aus bekannten Koordinaten realer Ort
 ## Hinweis zu Marken
 „USS Harry S. Truman“, „F/A-18 Hornet“ und die Namen realer Bauwerke werden beschreibend verwendet. Die Gegnermodelle sind eigene,
 vereinfachte Entwürfe im Stil bekannter Flugzeugtypen, keine Nachbildungen geschützter Vorlagen.
+
+## Bodentexturen von Poly Haven (CC0 1.0)
+
+Die Dateien `assets/textures/boden_*_farbe.jpg` und `boden_*_normal.jpg` sind verkleinerte Fassungen von Poly-Haven-Texturen. Sie stehen unter CC0 1.0 (gemeinfrei, keine Namensnennung nötig). Die Autoren nennen wir trotzdem: aerial_grass_rock und rock_face von Rob Tuytel, dry_ground_01 von Greg Zaal, coast_sand_01 von Dario Barresi. Herkunft und Links stehen in `assets/textures/quellen.json`.

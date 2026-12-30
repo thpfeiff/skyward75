@@ -105,3 +105,11 @@ Three.js 0.188.0 (MIT-Lizenz), lokal eingebunden unter `js/vendor/three188/`. Zu
 
 ### Tageszeit
 In den Einstellungen „Tageszeit“ wählen: wie Einsatz, jetzt (echte Uhrzeit in San Francisco) oder eine feste Uhrzeit. Der Sonnenstand wird für San Francisco berechnet; die Sonne wandert im Flug weiter.
+
+
+## Fremde Daten und Texturen
+
+- **Bodentexturen:** Fotos von [Poly Haven](https://polyhaven.com), Lizenz CC0. Autoren: Rob Tuytel, Greg Zaal, Dario Barresi. Liste in `assets/textures/quellen.json`.
+- **Gebäude:** © OpenStreetMap-Mitwirkende, Lizenz ODbL (`data/buildings.json`).
+- **Höhenmodell:** frei verfügbare Daten (siehe `LICENSES.md`).
+- Alle Flugzeug-, Schiffs-, Brücken- und Wahrzeichenmodelle sind im Code selbst gebaut. Aus anderen Flugsimulatoren wurde nichts übernommen.

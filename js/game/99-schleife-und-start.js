@@ -59,8 +59,8 @@ function performanceWindow(dt){
 }
 function frame(dt){padPoll();mstickUp();
  const n=G.mode==='fly'?Math.max(1,Math.min(5,Math.ceil(dt/.0334))):1;
- for(let a=0;a<n;a++)step(dt/n);
- camera(dt);tzUp();aptLifeUp(dt);jumpVis();pipUp(dt);lamps();tuneScene();renderMain();pipRender();drawHud();fpsHud()
+ if(G.mode!=='replay')for(let a=0;a<n;a++)step(dt/n);else fxUp(dt);
+ if(G.mode==='replay')rplUp(dt);camera(dt);if(G.mode==='replay')rplCam(dt);rplRec(dt);chatUp();rsUp(dt);tzUp();aptLifeUp(dt);jumpVis();pipUp(dt);lamps();tuneScene();visUp();renderMain();pipRender();drawHud();fpsHud()
 }
 function tick(t){
  if(!loop)return;

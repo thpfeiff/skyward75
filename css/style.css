@@ -145,3 +145,7 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
 #b-jump{left:auto!important;right:14px!important;top:160px!important;bottom:auto!important;transform:none!important;height:34px!important;padding:0 10px!important;font-size:12px!important;opacity:.85}
 #b-jump.weg{display:none!important}
 @media (orientation:landscape){#b-jump{right:118px!important;top:112px!important}}
+
+/* Wiederholung */
+#rpl{position:fixed;inset:0;z-index:40;cursor:pointer}#rpl[hidden]{display:none}
+#rpl span{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;border-radius:6px;background:#0c2830c0;color:#fff1de;font:600 13px system-ui,sans-serif;white-space:nowrap}

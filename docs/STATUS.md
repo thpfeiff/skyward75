@@ -512,3 +512,27 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Notlandung Oakland 81 Punkte, Nebel-ILS 64, Platzrunde 61, Kurze Bahn 58, Seitenwind 37 (der Testpilot korrigiert den Wind schlecht).
   - Außenlandung direkt aufgesetzt: 40 Punkte.
   - Funkstille: Das Abfangen löst das Folgen aus. Sperrgebiet: Ein Abschuss über Wasser erfüllt den Auftrag.
+
+## Komfort: Landewetter, ziviler Funk, Wiederholung, Freiflug fortsetzen
+
+- Neues Modul `js/game/36d-komfort.js`. Es zeichnet nichts zusätzlich: gemessen keine weiteren Zeichenaufrufe (simuliert).
+- **Einstellungen** (im Menü bei den Optionen, werden gespeichert):
+  - **Sichtweite** normal, 10 km, 4 km oder 1,5 km. Der Dunst wird so dicht, dass in dieser Entfernung kaum noch etwas zu sehen ist.
+  - **Landewind** normal oder „stark und böig“: Der zufällige Wind wird 2,6-mal so stark, höchstens etwa 28 kt, mit Böen. Einsätze mit festem Wind (zum Beispiel Seitenwind SFO) bleiben unverändert.
+  - **Ziviler Funk** an oder aus.
+- **Ziviler Funk:** Sind Sie näher als 26 km an einem Flughafen, spricht der Tower (englisch) mit den Verkehrsflugzeugen: Landung abrollen, vor der Bahn warten, aufrollen, Startfreigabe mit Wind, Übergabe an den Abflug. Die Rufzeichen sind zufällig, etwa „United 482“. Höchstens alle 16 s; Militärfunk und eigene Meldungen gehen vor.
+- **Wiederholung:** Das Spiel merkt sich die letzten 90 s des eigenen Flugs, 15 Mal pro Sekunde. Am Ende eines Einsatzes zeigt die Schaltfläche „Wiederholung“ den Flug mit wechselnden Kameras: Verfolger, Vorbeiflug, Seitenansicht. Ein Tippen, Esc oder die Leertaste beendet sie.
+  - **Grenze:** Gezeigt wird nur das eigene Flugzeug. Gegner, Schüsse und Explosionen werden nicht nachgespielt. Rauch, der noch in der Luft hängt, bleibt stehen.
+- **Freiflug fortsetzen:** Im Freiflug werden Position, Lage, Tempo, Schub, Fahrwerk und Treibstoff alle 5 s gespeichert, außerdem bei Pause und beim Wechsel in eine andere App. Gespeichert wird nur in der Luft oder an Land auf einem Flughafen, nicht auf dem Träger. Ganz oben in der Einsatzliste steht dann „Freiflug fortsetzen“; der Stand gilt 14 Tage.
+- **Tests (simuliert):**
+  - Optionen schalten um.
+  - Bei 4 km Sicht steigt die Nebeldichte von 0,00003 auf 0,00043.
+  - Starker Wind: 18 bis 28 kt mit Böen.
+  - Wiederholung mit Bildschirmfotos geprüft: Das Flugzeug ist sichtbar, die Kameras wechseln, danach kehrt das Spiel zum Abschlussfenster zurück.
+  - Gespeicherter Freiflug startet wieder in 895 m Höhe.
+  - Ziviler Funk: In 4 min bei SFO und Oakland kamen 2 Tower-Funksprüche.
+  - Nachprüfung nach dem Einbau:
+    - Alle Trägereinsätze laufen wie vorher.
+    - Trägerlandungen: Arcade 78 und Simulation 87 Punkte. Der Testpilot in „Einfach“ verfehlt zufällig wie schon vorher.
+    - Flughafentests, Notlandung 77, Nebel-ILS 59, Kurze Bahn 75.
+  - Leistung (simuliert, Stufe „mobil“): Deck 140 Zeichenaufrufe, Stadt 62, wie vorher.
