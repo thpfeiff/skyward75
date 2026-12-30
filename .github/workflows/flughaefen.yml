@@ -1,0 +1,21 @@
+# Lädt Flughafendaten (Rollwege, Vorfelder, Abstellplätze, Gebäude) aus OpenStreetMap (ODbL).
+# Start von Hand: Actions → „Flughafendaten laden“ → Run workflow.
+name: Flughafendaten laden
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  daten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flughäfen aus OpenStreetMap
+        run: python3 tools/import_osm_airports.py
+      - name: Ins Projekt übernehmen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data/airports.json data/optional.json
+          git commit -m "Freie Daten: Flughäfen (© OpenStreetMap-Mitwirkende, ODbL)"
+          git push
