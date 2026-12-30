@@ -50,4 +50,4 @@ const AIRG=[];
 /* Sichtbarkeit nach Entfernung, Befeuerung bei Dämmerung und Nacht */
 function airUp(){const dk=DK[G.env]||0;for(const g of AIRG){const d2=cam.position.distanceToSquared(g.c);g.grp.visible=d2<1.2e9;if(g.lights)g.lights.visible=g.grp.visible&&dk>.25&&d2<6.4e8}}
 LM.r28r={A:gv(37.61353362,-122.35714112),B:gv(37.62873872,-122.39339187)};
-{const t=new T.Group(),F=[];for(let k=0;k<9;k++){const a=-1+k*.25;F.push(...box('#d9d9d4',Math.cos(a)*300,0,Math.sin(a)*300,60,16,90,'#9ea3a6'))}F.push(...box('#cfd2d0',0,0,0,12,58,12),...box('#33424c',0,58,0,22,8,22,'#c6c9c7'),...box('#cfd2d0',0,66,0,24,2,24));t.add(mesh(F));shade(t);place(t,37.6160,-122.3890,0,-.2)}
+/* Terminals und Tower von SFO jetzt im Flughafenbetrieb (16b) */

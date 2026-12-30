@@ -403,3 +403,30 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Einfach, Anflug Oakland 30: ILS erfasst, Tower-Freigabe, Aufsetzen mit 3,6 m/s, Stillstand auf der Mittellinie, Start mit Freigabe.
   - Außenlandung auf einer Wiese bei San Mateo, Bauchlandung auf SFO 28L, Aufschlag in der Stadt (Absturz, wie gewollt).
   - Alle Trägerlandungen, Einsätze und Kurventests laufen wie vorher.
+
+## Flughafenbetrieb, Teil 2: Gebäude, Vorfeld, Flug- und Bodenverkehr (SFO, Oakland, kleine Plätze)
+
+- Neues Modul `js/game/16b-flughafenleben.js`. Die Lage der Terminals, Piers, Hallen und des Towers ist **nach Kartenkenntnis geschätzt, nicht vermessen**; Pisten und Betriebsrichtungen sind echt.
+- **SFO:**
+  - Sieben Piers (Boarding Areas A–G) mit 63 Gates beidseitig, Fluggastbrücken, gelben Einfahrlinien und Vorfeldmasten mit Strahlern.
+  - International Terminal, Terminals 1–3, Parkhaus, Tower (67 m), Wartungshallen im Norden, Frachthallen, Feuerwache.
+  - Rollwege mit Mittellinie, Rollhaltschilder, blaue Rollwegfeuer.
+  - Betrieb nach dem „West Plan“: Landungen auf 28L/28R, Starts auf 1L/1R.
+- **Oakland:** Terminals 1 und 2 mit 24 Gates, Fracht- und Wartungshallen, Tower, North Field mit Kleinflugzeugen. Landungen und Starts auf 30.
+- **Hayward, Half Moon Bay, San Carlos, Buchanan:** Reihen geparkter Kleinflugzeuge.
+- **Verkehrsflugzeuge in drei Größen:** Mittelstrecke (39 m, wie A320/737), Großraum (65 m, wie 777) und Regionaljet (32 m, wie E175), mit zehn Airline-Farben am Leitwerk.
+- **Ablauf einer Maschine:** Endanflug ab 14 km auf 3°, Aufsetzen, Ausrollen, Rollen zum freien Gate (manchmal mit Follow-me-Wagen), Abfertigung, Zurückschieben mit Schlepper, Rollen zum Rollhalt, Warten, Aufrollen, Startlauf, Steigflug.
+  - Bei der Abfertigung fahren Tankwagen, Gepäckschlepper mit Wagen und Cateringwagen zum Flugzeug und wieder zurück.
+- **Staffelung:**
+  - Eine Bahn ist belegt, solange eine Landung näher als 4,5 km ist oder eine Maschine ausrollt, aufrollt oder startet. Starts warten, bis sie frei ist.
+  - Zwischen zwei Starts liegen mindestens 55 s, zwischen zwei neuen Anflügen 70–130 s, und es sind höchstens zwei Anflüge gleichzeitig unterwegs.
+  - Fliegt der Spieler eine Bahn dieses Flughafens an oder steht er auf einer, warten Starts und neue Anflüge.
+- **Weitere Fahrzeuge:** Busse pendeln zwischen Terminal und Vorfeld. Die Flughafenfeuerwehr rückt bei harter Landung, Bauchlandung oder Absturz in Flughafennähe aus.
+- **Nachts:** Terminalfenster und Towerkanzel leuchten, dazu Vorfeldstrahler, Rollwegfeuer, Hindernisfeuer am Tower und Positionslichter samt Blitzlicht aller Verkehrsflugzeuge.
+- **Zusammenstoß** mit einem Verkehrsflugzeug in der Luft oder am Boden ist ein Absturz.
+- **Leistung:**
+  - Alle Flugzeuge und Fahrzeuge sind Instanzen, je Typ ein Zeichenaufruf. Gebäude sind je Flughafen zu einem Aufruf zusammengefasst, Lichter ebenfalls.
+  - Die Simulation läuft nur im Umkreis von 25 km, Fahrzeuge sind nur bis 6,5 km sichtbar.
+  - Gemessen (simuliert, Stufe Mobil, Blick auf SFO): 112–116 → 122–134 Zeichenaufrufe, 107 000 → 155 000 Dreiecke.
+- Die alten, schematischen Terminals von SFO und die beiden festen Anflüge auf 28R sind ersetzt.
+- „Einfach“-Anflug: kräftigeres Abfangen unter 25 m. Drei Landungen in Oakland setzten mit 2,1 bis 2,8 m/s auf.

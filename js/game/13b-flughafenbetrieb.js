@@ -89,7 +89,7 @@ function gndContact(){/* true = erledigt (gelandet oder abgestürzt) */
   if(!P.gear){if(vs<-3.5||b>8*D||v>95||pit<-3*D)return cr(`Bauchlandung zu hart (${Math.round(-vs*10)/10} m/s Sinken, ${Math.round(v*3.6)} km/h).`)}
   else{if(vs<S_.vsH)return cr(`Zu hart aufgesetzt: ${Math.round(-vs*10)/10} m/s Sinkrate auf ${S_.n}. Höchstens ${-S_.vsH}.`);if(b>15*D)return cr('Mit zu viel Schräglage aufgesetzt – Flügelspitze am Boden.');if(pit<-4*D)return cr('Mit dem Bugrad zuerst aufgeschlagen.');if(v>(sf.k==='feld'?100:125))return cr('Viel zu schnell aufgesetzt.')}
   const hard=P.gear&&vs<S_.vs;P.st='gnd';P.belly=!P.gear;P.vel=null;P.w=V();P.gH=Math.atan2(f.x,-f.z);P.pos.y=g+hg;P.gT=G.t;P.stopped=false;P.td={vs,k:sf.k,rw:sf.rw||null,hard};
-  if(hard){P.hp=Math.max(5,(P.hp||100)-25);P.dmg.gearD=Math.min(1,(P.dmg.gearD||0)+.4)}
+  if(hard||P.belly)aptEmergency(P.pos);if(hard){P.hp=Math.max(5,(P.hp||100)-25);P.dmg.gearD=Math.min(1,(P.dmg.gearD||0)+.4)}
   noise(P.belly?.6:hard?.45:.25,P.belly?300:500,P.belly?1.5:.5);
   const where=sf.rw?`Piste ${sf.rw.id} in ${sf.rw.a.n}`:sf.k==='apt'?`dem Gelände von ${sf.ap.n}`:'einer Wiese';
   radio(P.belly?`Bauchlandung auf ${where}! Die Maschine rutscht aus.`:`${hard?'Harte Landung':'Aufgesetzt'} auf ${where}${sf.k==='feld'?' – Außenlandung':''}, ${Math.round(-vs*10)/10} m/s Sinken. Bremse (B) zum Anhalten, Stick seitlich lenkt.`,7);
