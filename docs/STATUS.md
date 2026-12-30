@@ -682,3 +682,31 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Dazu Grafikstufe, Auflösung, Pixelfaktor und Grafikchip.
 - **Ausgabe:** Kurzfassung im Abschlussfenster. „Ergebnis kopieren“ legt die volle Fassung in die Zwischenablage, sonst erscheint sie im Fenster zum Markieren. Gespeichert wird sie unter `skyward75_messflug`.
 - Hinweis: Die Bildrate ist durch die Bildwiederholrate des Bildschirms begrenzt (meist 60 oder 120).
+
+## Messung auf dem Samsung (echt, nicht simuliert)
+
+- Gerät: Samsung mit Xclipse 950 (ANGLE/Vulkan), Stufe „Mobil“, 411×806, Pixelfaktor 1,32.
+- Ergebnis: in allen fünf Abschnitten im Schnitt 60 FPS, das ist die Bildschirmgrenze. Die langsamsten 1 % der Bilder liegen bei 49–50 FPS.
+- Zeichenaufrufe: Träger 134, Golden Gate 391, Innenstadt 112, Bucht 109, SFO 110.
+- Dreiecke: 162 k bis 447 k.
+- Die Golden Gate fällt mit den meisten Zeichenaufrufen auf, bremst aber nicht.
+
+## Küste bei SFO: Anflug über Wasser
+
+- Um jeden Flughafen wird eine Landfläche aufgeschüttet (konvexe Hülle in `07`). Bisher reichte sie 260 m über jedes Pistenende hinaus, deshalb lag vor SFO 28L/28R Land statt Bucht.
+- An SFO und Oakland bildet sich die Hülle jetzt aus den Pistenenden mit 130 m Rand und allen echten Rollwegen und Vorfeldern (OSM). Kleine Plätze im Inland behalten 260 m, damit beim Überrollen des Bahnendes kein Abhang kommt.
+- Ergebnis: Vor 28L/28R und im Norden liegt Wasser, die Anflugbefeuerung steht über der Bucht.
+- Flughafentests (simuliert) wie vorher, auch die Landeschule Hayward.
+
+## Katapultstart mit Startteam
+
+- Zwei feste Mitglieder der Deck-Crew in Gelb gehören zum gewählten Katapult.
+  - Einweiser 34 m vor dem Jet.
+  - Shooter 9 m voraus und 14 m seitlich.
+- **Ablauf:**
+  - Schub unter 80 %: Der Einweiser winkt mit erhobenen Armen ein.
+  - Schub voll: Der Shooter grüßt 1,6 s und gibt dann das Startzeichen, den Arm flach nach vorn. Funk: „Hornet, you are ready. Launch.“
+  - Das Zeichen bleibt während des Katapultstarts und 4 s danach, danach verschwindet das Team.
+- Zwei neue Posen im Baukasten: Gruß und Startzeichen. Der Shooter nutzt eine eigene Instanz, deren Form je Pose getauscht wird; das sind 3 Zeichenaufrufe mehr, nur in der Nähe des Trägers.
+- Der Strahlabweiser fährt wie bisher hoch.
+- Test (simuliert): alle vier Katapulte; der Ablauf Einwinken → Gruß → Startzeichen → Start → ausgeblendet stimmt.

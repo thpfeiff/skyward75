@@ -24,6 +24,7 @@ function aiCat(){const pc=(P&&(P.st==='deck'||P.st==='cat'))?CAT1.n:0;const c=pc
 function deckLife(dt){if(!DL.init)deckInit();DL.t+=dt;const near=cam.position.distanceToSquared(ship.position)<8.1e7;
  /* Strahlabweiser */for(const c of CATS){const want=(P&&P.st==='deck'&&CAT1===c)||(DL.ai&&DL.ai.cat===c&&(DL.ai.st==='hold'||DL.ai.st==='run'))?1:0,u=c.jbd.userData;u.up+=clamp(want-u.up,-dt*.6,dt*.6);c.jbd.rotation.x=-.95*u.up}
  /* Personal nur in Kameranähe (< 2 km) zeichnen */{const cn=cam.position.distanceToSquared(ship.position)<4e6;crewIM.visible=cn;if(crewIM2)crewIM2.visible=cn}
+ /* Startteam am gewählten Katapult */launchCrew(dt);
  /* Personal: Läufer gehen zwischen zwei Punkten, alle wippen leicht */if(near&&crewIM){const m=new T.Matrix4(),q=new T.Quaternion(),one=V(1,1,1);
   CREW.forEach((c,k)=>{if(c.b){c.t-=dt;if(c.t<0){const tg=c.go?c.a:c.b,d=tg.clone().sub(c.p);d.y=0;const L=d.length();if(L<.3){c.go=1-c.go;c.t=3+Math.random()*6}else{c.h=Math.atan2(-d.x,-d.z);c.p.addScaledVector(d.normalize(),Math.min(L,1.5*dt))}}}
    c.ph+=dt*(c.b&&c.t<0?7:1.2);const bob=c.b&&c.t<0?Math.abs(Math.sin(c.ph))*.06:0;q.setFromAxisAngle(V(0,1,0),c.h+(c.b?0:Math.sin(c.ph*.3)*.3));const p=c.p.clone();p.y+=bob;m.compose(p,q,one);crewPut(k,m,c.b&&c.t<0,c.ph)});crewFlush()}
@@ -50,3 +51,17 @@ function vertUp(dt,near){const H=DL.h,m=H.m,u=m.userData;m.visible=cam.position.
  if(H.pal){const e=m.localToWorld(u.cab.position.clone().add(V(0,-cabLen,0)));H.pal.position.copy(e).add(V(0,-1.4,0))}
  /* abgesetzte Paletten werden nach einer Weile vom Deckpersonal weggeräumt */for(let i=DL.pal.length-1;i>=0;i--){const p=DL.pal[i];p.t+=dt;if(p.t>45){drop2(p.m);DL.pal.splice(i,1)}}}
 function drop2(o){if(o.parent)o.parent.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
+
+/* ---------- Startteam: Einweiser (gelb) vor dem Jet, Shooter seitlich am Katapult ----------
+   Schub unter 80 %: Einweiser winkt ein, Shooter steht. Schub voll: Shooter grüßt 1,2 s, dann Startzeichen (Arm nach vorn).
+   Während des Katapultstarts und 4 s danach bleibt das Zeichen; sonst ist das Team nicht zu sehen. */
+const LCH={t:0,ready:0,launchT:-99};
+function launchCrew(dt){const HS=window.__crewHS;if(!HS)return;const D=CREW[HS.DIR],Sh=CREW[HS.SHO],c=CAT1,onDeck=P&&(P.st==='deck'||P.st==='cat');
+ if(P&&P.st==='cat')LCH.launchT=G.t;const after=G.t-LCH.launchT<4;
+ if(!c||!(onDeck||after)||G.mode!=='fly'){D.hide=Sh.hide=true;D.sig=false;Sh.spose=null;LCH.ready=0;LCH.said=0;return}D.hide=Sh.hide=false;
+ const fx=-Math.sin(c.a),fz=-Math.cos(c.a),side=[1,-1,1,-1][c.n-1],px=-fz*side,pz=fx*side;
+ D.p.set(c.x+fx*34+px*5,DECK,c.z+fz*34+pz*5);D.h=Math.atan2(fx,fz);/* schaut zum Jet zurück */
+ Sh.p.set(c.x+fx*9+px*14,DECK,c.z+fz*9+pz*14);Sh.h=Math.atan2(-fx,-fz);/* schaut in Startrichtung */
+ if(P.st==='deck'&&P.thr<.8){D.sig=true;Sh.spose=null;LCH.ready=0;LCH.said=0}
+ else{D.sig=false;if(P.st==='deck'){if(!LCH.ready)LCH.ready=G.t;const w=G.t-LCH.ready;Sh.spose=w<1.6?'salute':'point';if(w>=1.6&&!LCH.said){LCH.said=1;say('Shooter','Hornet, you are ready. Launch.',false)}}else Sh.spose='point'}
+ D.b=null;Sh.b=null}

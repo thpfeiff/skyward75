@@ -243,16 +243,19 @@ const CREW=[];let crewIM=null,crewIM2=null;
    spots[i]=f||spots[i];taken.push(spots[i])}}
  window.__deckSafe=deckSafe;
  /* Figuren aus dem Menschenbaukasten (06b): stehen, gehen (im Wechsel gespiegelt), einweisen (gelbe Westen) */
- const N=spots.length,WK={7:[24,90],13:[-44,-50],20:[33,-40],25:[-30,108],2:[22,-124]},isSig=k=>!WK[k]&&k%7===0;
+ spots.push([30,-30],[30,-26]);/* zwei Plätze für das Startteam (Einweiser, Shooter), Lage folgt dem gewählten Katapult (33b) */
+ const N=spots.length,LDIR=N-2,LSHO=N-1,WK={7:[24,90],13:[-44,-50],20:[33,-40],25:[-30,108],2:[22,-124]},isSig=k=>!WK[k]&&k%7===0&&k<LDIR;
  /* nur so viele Instanzen je Pose wie Figuren sie brauchen: Stehen (alle außer Einweisern), Gehen (nur Läufer), Einweisen */
- const IX=[[],[],[]];let n0=0,n1=0,n2=0;for(let k=0;k<N;k++){if(isSig(k))IX[2][k]=n2++;else{IX[0][k]=n0++;if(WK[k])IX[1][k]=n1++}}
- const HS=[humanIM('stand','deck',n0),humanIM('walk','deck',n1),humanIM('signal','deck',n2)];HS.IX=IX;
+ const IX=[[],[],[]];let n0=0,n1=0,n2=0;for(let k=0;k<N;k++){if(isSig(k))IX[2][k]=n2++;else{IX[0][k]=n0++;if(WK[k])IX[1][k]=n1++;if(k===LDIR)IX[2][k]=n2++}}
+ const HS=[humanIM('stand','deck',n0),humanIM('walk','deck',n1),humanIM('signal','deck',n2),humanIM('salute','deck',1)];HS.IX=IX;HS.SHO=LSHO;HS.DIR=LDIR;HS.gSalute=HS[3].a.geometry;HS.gSaluteN=HS[3].b.geometry;HS.gSaluteF=HS[3].c.geometry;{const pp=humanParts('point','deck');HS.gPoint=pp.col;HS.gPointN=pp.neu;HS.gPointF=pp.fix}
  HS[1].a.material.side=HS[1].b.material.side=HS[1].c.material.side=T.DoubleSide;crewIM=new T.Group();for(const h of HS)crewIM.add(h.a,h.b,h.c);window.__crewHS=HS;
- spots.forEach(([x,z],k)=>{const dx=(sr()-.5)*2,dz=(sr()-.5)*2,col=new T.Color(C[k%C.length]).convertSRGBToLinear(),sk=SKINS[(k*7+3)%SKINS.length];for(let i=0;i<3;i++)if(IX[i][k]!==undefined)HS[i].color(IX[i][k],col,sk);
+ spots.forEach(([x,z],k)=>{const dx=(sr()-.5)*2,dz=(sr()-.5)*2,col=new T.Color(C[k%C.length]).convertSRGBToLinear(),sk=SKINS[(k*7+3)%SKINS.length];const cc=k>=LDIR?new T.Color('#f2c230').convertSRGBToLinear():col;for(let i=0;i<3;i++)if(IX[i][k]!==undefined)HS[i].color(IX[i][k],cc,sk);if(k===LSHO)HS[3].color(0,cc,sk);
   const jx=deckSafe(x+dx,z+dz)?dx:0,jz=deckSafe(x+dx,z+dz)?dz:0;const p=V(x+jx,DECK,z+jz);let wb=WK[k]?fixSpot(WK[k]):null;if(wb)for(let t=0;t<=1;t+=.05)if(!deckSafe(p.x+(wb[0]-p.x)*t,p.z+(wb[1]-p.z)*t)){wb=null;break}CREW.push({p,a:p.clone(),b:wb?V(wb[0],DECK,wb[1]):null,h:Math.random()*6.28,t:Math.random()*6,ph:Math.random()*6.28,go:0,sig:isSig(k)})});
  const m=new T.Matrix4(),q=new T.Quaternion();CREW.forEach((c,k)=>{q.setFromAxisAngle(V(0,1,0),c.h);m.compose(c.p,q,V(1,1,1));crewPut(k,m,false,0)});crewFlush();ship.add(crewIM)}
 /* Pose je Figur wählen: die anderen beiden Instanzen bleiben unsichtbar (Maßstab 0) */
-function crewPut(k,m,moving,ph){const HS=window.__crewHS,IX=HS.IX,c=CREW[k],w=c.sig?2:moving?1:0;for(let i=0;i<3;i++){const j=IX[i][k];if(j===undefined)continue;HS[i].set(j,i===w?(i===1&&Math.sin(ph)<0?_cmM.copy(m).multiply(_csM.makeScale(-1,1,1)):m):_czM)}}
+function crewPut(k,m,moving,ph){const HS=window.__crewHS,IX=HS.IX,c=CREW[k];if(c.hide)m=_czM;let w=c.sig?2:moving?1:0;
+ /* Shooter: Gruß oder Startzeichen über eine eigene Instanz, deren Geometrie je Pose getauscht wird */if(k===HS.SHO){const sp=c.spose;if(sp){const H=HS[3];const pt=sp==='point';H.a.geometry=pt?HS.gPoint:HS.gSalute;H.b.geometry=pt?HS.gPointN:HS.gSaluteN;H.c.geometry=pt?HS.gPointF:HS.gSaluteF;H.set(0,m);w=-1}else HS[3].set(0,_czM)}
+ for(let i=0;i<3;i++){const j=IX[i][k];if(j===undefined)continue;HS[i].set(j,i===w?(i===1&&Math.sin(ph)<0?_cmM.copy(m).multiply(_csM.makeScale(-1,1,1)):m):_czM)}}
 function crewFlush(){for(const h of window.__crewHS)h.flush()}
 
 

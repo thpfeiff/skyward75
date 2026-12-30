@@ -6172,6 +6172,9 @@ function hpose(pose){const J={hipL:[-.095,.93,0],hipR:[.095,.93,0],knL:[-.1,.5,-
   shL:[-.205,1.43,0],shR:[.205,1.43,0],elL:[-.25,1.15,.02],elR:[.25,1.15,.02],wrL:[-.27,.9,-.03],wrR:[.27,.9,-.03],lean:0};
  if(pose==='walk'){Object.assign(J,{knL:[-.1,.52,-.17],anL:[-.105,.1,-.21],knR:[.1,.49,.1],anR:[.105,.14,.3],elL:[-.245,1.16,.14],wrL:[-.255,.94,.22],elR:[.245,1.16,-.14],wrR:[.26,.95,-.24]})}
  if(pose==='signal'){Object.assign(J,{elL:[-.42,1.55,-.05],wrL:[-.5,1.82,-.12],elR:[.47,1.43,-.06],wrR:[.74,1.44,-.12],anL:[-.15,.09,.02],anR:[.15,.09,.02],knL:[-.13,.5,-.01],knR:[.13,.5,-.01]})}
+ /* Gruß des Shooters (rechte Hand an der Stirn) und Startzeichen (rechter Arm weist flach nach vorn über das Deck) */
+ if(pose==='salute'){Object.assign(J,{elR:[.36,1.47,-.1],wrR:[.12,1.66,-.13]})}
+ if(pose==='point'){Object.assign(J,{elR:[.29,1.3,-.3],wrR:[.33,1.14,-.6],elL:[-.3,1.2,.14],wrL:[-.36,1.04,.3],knL:[-.11,.51,-.12],anL:[-.11,.09,-.2],knR:[.1,.5,.06],anR:[.1,.1,.16]})}
  if(pose==='sit'){Object.assign(J,{knL:[-.11,.93,-.42],anL:[-.11,.5,-.48],knR:[.11,.93,-.42],anR:[.11,.5,-.48],elL:[-.25,1.17,-.16],wrL:[-.17,1.05,-.4],elR:[.25,1.17,-.16],wrR:[.17,1.05,-.4]})}
  return J}
 /* Hand mit Daumen am Handgelenk, Richtung vom Ellbogen */
@@ -6234,7 +6237,12 @@ const AIRP=[
  const ngz=AIRP.find(a=>a.id==='NGZ');ngz.rw.push(est(['13','31'],[37.7878,-122.3225],146,2438),est(['7','25'],[37.7830,-122.3160],86,2195))}
 /* Hülle je Flughafen (konvexe Hülle der Pistenenden plus Rand) für Landfläche, Einebnung und Landnutzung */
 const hull2=P=>{P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
-for(const a of AIRP){const pts=[];for(const r of a.rw)for(const e of[r[0],r[1]]){const[x,z]=geo(e[1],e[2]);for(let k=0;k<8;k++){const t=k/8*6.283;pts.push([x+Math.cos(t)*260,z+Math.sin(t)*260])}}a.hull=hull2(pts);
+/* Landfläche je Flughafen: konvexe Hülle aus Pistenenden und – mit echten Daten – allen Rollwegen und Vorfeldern.
+   An SFO und Oakland (Bahnenden am Wasser) mit OSM-Daten nur 130 m Rand hinter den Pistenenden, damit vor 28L/28R wie in Wirklichkeit Wasser liegt;
+   ohne Daten bleibt der alte Rand von 260 m. */
+for(const a of AIRP){const pts=[],OA=DATA.airports&&DATA.airports.ap&&DATA.airports.ap[a.id],pad=OA&&(a.id==='SFO'||a.id==='OAK')?130:260;for(const r of a.rw)for(const e of[r[0],r[1]]){const[x,z]=geo(e[1],e[2]);for(let k=0;k<8;k++){const t=k/8*6.283;pts.push([x+Math.cos(t)*pad,z+Math.sin(t)*pad])}}
+ if(OA){const add=(la,lo,r)=>{const[x,z]=geo(la,lo);for(let k=0;k<4;k++){const t=k/4*6.283+.4;pts.push([x+Math.cos(t)*r,z+Math.sin(t)*r])}};for(const w of OA.tw)for(let i=0;i<w.p.length;i+=2)add(w.p[i][0],w.p[i][1],w.w/2+12);for(const q of OA.apr)for(let i=0;i<q.length;i+=2)add(q[i][0],q[i][1],15)}
+ a.hull=hull2(pts);
  let b=[1e9,-1e9,1e9,-1e9];for(const[x,z]of a.hull){b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],z),Math.max(b[3],z)]}a.bb=[b[0]-470,b[1]+470,b[2]-470,b[3]+470];CP['ap_'+a.id]=a.hull}
 /* Hindernisfreie Zonen: Bahn mit Streifen (±160 m) und Anflug- und Abflugtrichter 1 200 m vor jedem Bahnende (auf ±300 m aufweitend). Dort stehen keine Gebäude oder Bäume. */
 const RZN=[];for(const a of AIRP){if(a.closed)continue;for(const r of a.rw){const[x0,z0]=geo(r[0][1],r[0][2]),[x1,z1]=geo(r[1][1],r[1][2]),L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L;RZN.push({x0,z0,dx,dz,L,id:a.id,
@@ -6637,16 +6645,19 @@ const CREW=[];let crewIM=null,crewIM2=null;
    spots[i]=f||spots[i];taken.push(spots[i])}}
  window.__deckSafe=deckSafe;
  /* Figuren aus dem Menschenbaukasten (06b): stehen, gehen (im Wechsel gespiegelt), einweisen (gelbe Westen) */
- const N=spots.length,WK={7:[24,90],13:[-44,-50],20:[33,-40],25:[-30,108],2:[22,-124]},isSig=k=>!WK[k]&&k%7===0;
+ spots.push([30,-30],[30,-26]);/* zwei Plätze für das Startteam (Einweiser, Shooter), Lage folgt dem gewählten Katapult (33b) */
+ const N=spots.length,LDIR=N-2,LSHO=N-1,WK={7:[24,90],13:[-44,-50],20:[33,-40],25:[-30,108],2:[22,-124]},isSig=k=>!WK[k]&&k%7===0&&k<LDIR;
  /* nur so viele Instanzen je Pose wie Figuren sie brauchen: Stehen (alle außer Einweisern), Gehen (nur Läufer), Einweisen */
- const IX=[[],[],[]];let n0=0,n1=0,n2=0;for(let k=0;k<N;k++){if(isSig(k))IX[2][k]=n2++;else{IX[0][k]=n0++;if(WK[k])IX[1][k]=n1++}}
- const HS=[humanIM('stand','deck',n0),humanIM('walk','deck',n1),humanIM('signal','deck',n2)];HS.IX=IX;
+ const IX=[[],[],[]];let n0=0,n1=0,n2=0;for(let k=0;k<N;k++){if(isSig(k))IX[2][k]=n2++;else{IX[0][k]=n0++;if(WK[k])IX[1][k]=n1++;if(k===LDIR)IX[2][k]=n2++}}
+ const HS=[humanIM('stand','deck',n0),humanIM('walk','deck',n1),humanIM('signal','deck',n2),humanIM('salute','deck',1)];HS.IX=IX;HS.SHO=LSHO;HS.DIR=LDIR;HS.gSalute=HS[3].a.geometry;HS.gSaluteN=HS[3].b.geometry;HS.gSaluteF=HS[3].c.geometry;{const pp=humanParts('point','deck');HS.gPoint=pp.col;HS.gPointN=pp.neu;HS.gPointF=pp.fix}
  HS[1].a.material.side=HS[1].b.material.side=HS[1].c.material.side=T.DoubleSide;crewIM=new T.Group();for(const h of HS)crewIM.add(h.a,h.b,h.c);window.__crewHS=HS;
- spots.forEach(([x,z],k)=>{const dx=(sr()-.5)*2,dz=(sr()-.5)*2,col=new T.Color(C[k%C.length]).convertSRGBToLinear(),sk=SKINS[(k*7+3)%SKINS.length];for(let i=0;i<3;i++)if(IX[i][k]!==undefined)HS[i].color(IX[i][k],col,sk);
+ spots.forEach(([x,z],k)=>{const dx=(sr()-.5)*2,dz=(sr()-.5)*2,col=new T.Color(C[k%C.length]).convertSRGBToLinear(),sk=SKINS[(k*7+3)%SKINS.length];const cc=k>=LDIR?new T.Color('#f2c230').convertSRGBToLinear():col;for(let i=0;i<3;i++)if(IX[i][k]!==undefined)HS[i].color(IX[i][k],cc,sk);if(k===LSHO)HS[3].color(0,cc,sk);
   const jx=deckSafe(x+dx,z+dz)?dx:0,jz=deckSafe(x+dx,z+dz)?dz:0;const p=V(x+jx,DECK,z+jz);let wb=WK[k]?fixSpot(WK[k]):null;if(wb)for(let t=0;t<=1;t+=.05)if(!deckSafe(p.x+(wb[0]-p.x)*t,p.z+(wb[1]-p.z)*t)){wb=null;break}CREW.push({p,a:p.clone(),b:wb?V(wb[0],DECK,wb[1]):null,h:Math.random()*6.28,t:Math.random()*6,ph:Math.random()*6.28,go:0,sig:isSig(k)})});
  const m=new T.Matrix4(),q=new T.Quaternion();CREW.forEach((c,k)=>{q.setFromAxisAngle(V(0,1,0),c.h);m.compose(c.p,q,V(1,1,1));crewPut(k,m,false,0)});crewFlush();ship.add(crewIM)}
 /* Pose je Figur wählen: die anderen beiden Instanzen bleiben unsichtbar (Maßstab 0) */
-function crewPut(k,m,moving,ph){const HS=window.__crewHS,IX=HS.IX,c=CREW[k],w=c.sig?2:moving?1:0;for(let i=0;i<3;i++){const j=IX[i][k];if(j===undefined)continue;HS[i].set(j,i===w?(i===1&&Math.sin(ph)<0?_cmM.copy(m).multiply(_csM.makeScale(-1,1,1)):m):_czM)}}
+function crewPut(k,m,moving,ph){const HS=window.__crewHS,IX=HS.IX,c=CREW[k];if(c.hide)m=_czM;let w=c.sig?2:moving?1:0;
+ /* Shooter: Gruß oder Startzeichen über eine eigene Instanz, deren Geometrie je Pose getauscht wird */if(k===HS.SHO){const sp=c.spose;if(sp){const H=HS[3];const pt=sp==='point';H.a.geometry=pt?HS.gPoint:HS.gSalute;H.b.geometry=pt?HS.gPointN:HS.gSaluteN;H.c.geometry=pt?HS.gPointF:HS.gSaluteF;H.set(0,m);w=-1}else HS[3].set(0,_czM)}
+ for(let i=0;i<3;i++){const j=IX[i][k];if(j===undefined)continue;HS[i].set(j,i===w?(i===1&&Math.sin(ph)<0?_cmM.copy(m).multiply(_csM.makeScale(-1,1,1)):m):_czM)}}
 function crewFlush(){for(const h of window.__crewHS)h.flush()}
 
 
@@ -8794,6 +8805,7 @@ function aiCat(){const pc=(P&&(P.st==='deck'||P.st==='cat'))?CAT1.n:0;const c=pc
 function deckLife(dt){if(!DL.init)deckInit();DL.t+=dt;const near=cam.position.distanceToSquared(ship.position)<8.1e7;
  /* Strahlabweiser */for(const c of CATS){const want=(P&&P.st==='deck'&&CAT1===c)||(DL.ai&&DL.ai.cat===c&&(DL.ai.st==='hold'||DL.ai.st==='run'))?1:0,u=c.jbd.userData;u.up+=clamp(want-u.up,-dt*.6,dt*.6);c.jbd.rotation.x=-.95*u.up}
  /* Personal nur in Kameranähe (< 2 km) zeichnen */{const cn=cam.position.distanceToSquared(ship.position)<4e6;crewIM.visible=cn;if(crewIM2)crewIM2.visible=cn}
+ /* Startteam am gewählten Katapult */launchCrew(dt);
  /* Personal: Läufer gehen zwischen zwei Punkten, alle wippen leicht */if(near&&crewIM){const m=new T.Matrix4(),q=new T.Quaternion(),one=V(1,1,1);
   CREW.forEach((c,k)=>{if(c.b){c.t-=dt;if(c.t<0){const tg=c.go?c.a:c.b,d=tg.clone().sub(c.p);d.y=0;const L=d.length();if(L<.3){c.go=1-c.go;c.t=3+Math.random()*6}else{c.h=Math.atan2(-d.x,-d.z);c.p.addScaledVector(d.normalize(),Math.min(L,1.5*dt))}}}
    c.ph+=dt*(c.b&&c.t<0?7:1.2);const bob=c.b&&c.t<0?Math.abs(Math.sin(c.ph))*.06:0;q.setFromAxisAngle(V(0,1,0),c.h+(c.b?0:Math.sin(c.ph*.3)*.3));const p=c.p.clone();p.y+=bob;m.compose(p,q,one);crewPut(k,m,c.b&&c.t<0,c.ph)});crewFlush()}
@@ -8820,6 +8832,20 @@ function vertUp(dt,near){const H=DL.h,m=H.m,u=m.userData;m.visible=cam.position.
  if(H.pal){const e=m.localToWorld(u.cab.position.clone().add(V(0,-cabLen,0)));H.pal.position.copy(e).add(V(0,-1.4,0))}
  /* abgesetzte Paletten werden nach einer Weile vom Deckpersonal weggeräumt */for(let i=DL.pal.length-1;i>=0;i--){const p=DL.pal[i];p.t+=dt;if(p.t>45){drop2(p.m);DL.pal.splice(i,1)}}}
 function drop2(o){if(o.parent)o.parent.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
+
+/* ---------- Startteam: Einweiser (gelb) vor dem Jet, Shooter seitlich am Katapult ----------
+   Schub unter 80 %: Einweiser winkt ein, Shooter steht. Schub voll: Shooter grüßt 1,2 s, dann Startzeichen (Arm nach vorn).
+   Während des Katapultstarts und 4 s danach bleibt das Zeichen; sonst ist das Team nicht zu sehen. */
+const LCH={t:0,ready:0,launchT:-99};
+function launchCrew(dt){const HS=window.__crewHS;if(!HS)return;const D=CREW[HS.DIR],Sh=CREW[HS.SHO],c=CAT1,onDeck=P&&(P.st==='deck'||P.st==='cat');
+ if(P&&P.st==='cat')LCH.launchT=G.t;const after=G.t-LCH.launchT<4;
+ if(!c||!(onDeck||after)||G.mode!=='fly'){D.hide=Sh.hide=true;D.sig=false;Sh.spose=null;LCH.ready=0;LCH.said=0;return}D.hide=Sh.hide=false;
+ const fx=-Math.sin(c.a),fz=-Math.cos(c.a),side=[1,-1,1,-1][c.n-1],px=-fz*side,pz=fx*side;
+ D.p.set(c.x+fx*34+px*5,DECK,c.z+fz*34+pz*5);D.h=Math.atan2(fx,fz);/* schaut zum Jet zurück */
+ Sh.p.set(c.x+fx*9+px*14,DECK,c.z+fz*9+pz*14);Sh.h=Math.atan2(-fx,-fz);/* schaut in Startrichtung */
+ if(P.st==='deck'&&P.thr<.8){D.sig=true;Sh.spose=null;LCH.ready=0;LCH.said=0}
+ else{D.sig=false;if(P.st==='deck'){if(!LCH.ready)LCH.ready=G.t;const w=G.t-LCH.ready;Sh.spose=w<1.6?'salute':'point';if(w>=1.6&&!LCH.said){LCH.said=1;say('Shooter','Hornet, you are ready. Launch.',false)}}else Sh.spose='point'}
+ D.b=null;Sh.b=null}
 
 /* ---------- Kamera ---------- */
 function camera(dt){

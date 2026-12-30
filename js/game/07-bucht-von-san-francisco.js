@@ -18,7 +18,12 @@ const AIRP=[
  const ngz=AIRP.find(a=>a.id==='NGZ');ngz.rw.push(est(['13','31'],[37.7878,-122.3225],146,2438),est(['7','25'],[37.7830,-122.3160],86,2195))}
 /* Hülle je Flughafen (konvexe Hülle der Pistenenden plus Rand) für Landfläche, Einebnung und Landnutzung */
 const hull2=P=>{P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
-for(const a of AIRP){const pts=[];for(const r of a.rw)for(const e of[r[0],r[1]]){const[x,z]=geo(e[1],e[2]);for(let k=0;k<8;k++){const t=k/8*6.283;pts.push([x+Math.cos(t)*260,z+Math.sin(t)*260])}}a.hull=hull2(pts);
+/* Landfläche je Flughafen: konvexe Hülle aus Pistenenden und – mit echten Daten – allen Rollwegen und Vorfeldern.
+   An SFO und Oakland (Bahnenden am Wasser) mit OSM-Daten nur 130 m Rand hinter den Pistenenden, damit vor 28L/28R wie in Wirklichkeit Wasser liegt;
+   ohne Daten bleibt der alte Rand von 260 m. */
+for(const a of AIRP){const pts=[],OA=DATA.airports&&DATA.airports.ap&&DATA.airports.ap[a.id],pad=OA&&(a.id==='SFO'||a.id==='OAK')?130:260;for(const r of a.rw)for(const e of[r[0],r[1]]){const[x,z]=geo(e[1],e[2]);for(let k=0;k<8;k++){const t=k/8*6.283;pts.push([x+Math.cos(t)*pad,z+Math.sin(t)*pad])}}
+ if(OA){const add=(la,lo,r)=>{const[x,z]=geo(la,lo);for(let k=0;k<4;k++){const t=k/4*6.283+.4;pts.push([x+Math.cos(t)*r,z+Math.sin(t)*r])}};for(const w of OA.tw)for(let i=0;i<w.p.length;i+=2)add(w.p[i][0],w.p[i][1],w.w/2+12);for(const q of OA.apr)for(let i=0;i<q.length;i+=2)add(q[i][0],q[i][1],15)}
+ a.hull=hull2(pts);
  let b=[1e9,-1e9,1e9,-1e9];for(const[x,z]of a.hull){b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],z),Math.max(b[3],z)]}a.bb=[b[0]-470,b[1]+470,b[2]-470,b[3]+470];CP['ap_'+a.id]=a.hull}
 /* Hindernisfreie Zonen: Bahn mit Streifen (±160 m) und Anflug- und Abflugtrichter 1 200 m vor jedem Bahnende (auf ±300 m aufweitend). Dort stehen keine Gebäude oder Bäume. */
 const RZN=[];for(const a of AIRP){if(a.closed)continue;for(const r of a.rw){const[x0,z0]=geo(r[0][1],r[0][2]),[x1,z1]=geo(r[1][1],r[1][2]),L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L;RZN.push({x0,z0,dx,dz,L,id:a.id,

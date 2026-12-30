@@ -19,6 +19,9 @@ function hpose(pose){const J={hipL:[-.095,.93,0],hipR:[.095,.93,0],knL:[-.1,.5,-
   shL:[-.205,1.43,0],shR:[.205,1.43,0],elL:[-.25,1.15,.02],elR:[.25,1.15,.02],wrL:[-.27,.9,-.03],wrR:[.27,.9,-.03],lean:0};
  if(pose==='walk'){Object.assign(J,{knL:[-.1,.52,-.17],anL:[-.105,.1,-.21],knR:[.1,.49,.1],anR:[.105,.14,.3],elL:[-.245,1.16,.14],wrL:[-.255,.94,.22],elR:[.245,1.16,-.14],wrR:[.26,.95,-.24]})}
  if(pose==='signal'){Object.assign(J,{elL:[-.42,1.55,-.05],wrL:[-.5,1.82,-.12],elR:[.47,1.43,-.06],wrR:[.74,1.44,-.12],anL:[-.15,.09,.02],anR:[.15,.09,.02],knL:[-.13,.5,-.01],knR:[.13,.5,-.01]})}
+ /* Gruß des Shooters (rechte Hand an der Stirn) und Startzeichen (rechter Arm weist flach nach vorn über das Deck) */
+ if(pose==='salute'){Object.assign(J,{elR:[.36,1.47,-.1],wrR:[.12,1.66,-.13]})}
+ if(pose==='point'){Object.assign(J,{elR:[.29,1.3,-.3],wrR:[.33,1.14,-.6],elL:[-.3,1.2,.14],wrL:[-.36,1.04,.3],knL:[-.11,.51,-.12],anL:[-.11,.09,-.2],knR:[.1,.5,.06],anR:[.1,.1,.16]})}
  if(pose==='sit'){Object.assign(J,{knL:[-.11,.93,-.42],anL:[-.11,.5,-.48],knR:[.11,.93,-.42],anR:[.11,.5,-.48],elL:[-.25,1.17,-.16],wrL:[-.17,1.05,-.4],elR:[.25,1.17,-.16],wrR:[.17,1.05,-.4]})}
  return J}
 /* Hand mit Daumen am Handgelenk, Richtung vom Ellbogen */
