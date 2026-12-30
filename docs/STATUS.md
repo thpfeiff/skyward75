@@ -669,3 +669,16 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Liegt ein Platz in einer Sperrfläche, rückt die Figur seitlich heraus. Geht das nicht, nimmt sie den nächsten sicheren Platz im 2-m-Raster, mit 2,5 m Abstand zur Deckkante, nicht in der Insel und mindestens 3 m neben anderen.
   - **Läufer:** Kreuzt ihr Weg eine Sperrfläche, bleiben sie stehen.
 - **Test** (simuliert): In 40 s Spielzeit mit Messung alle 0,5 s stand keine der 28 Figuren in einer Sperrfläche oder außerhalb des Decks. Vorher lagen 9 Plätze auf oder an den Bahnen.
+
+## Messflug: Bildrate auf dem eigenen Gerät messen
+
+- Neuer Eintrag „Messflug (Leistung)“ unter Ausbildung (`26c-messflug.js`).
+- **Ablauf:**
+  - Die Maschine fliegt etwa 2½ Minuten von allein eine feste Strecke: Truman, Golden Gate, Innenstadt (430 m), Bucht (160 m), SFO.
+  - Gemessen wird die echte Zeit zwischen zwei gezeichneten Bildern. Die ersten 3 s zählen nicht.
+- **Ergebnis je Abschnitt:**
+  - Bildrate: Durchschnitt, Median und die langsamsten 1 % der Bilder.
+  - Zeichenaufrufe und Dreiecke.
+  - Dazu Grafikstufe, Auflösung, Pixelfaktor und Grafikchip.
+- **Ausgabe:** Kurzfassung im Abschlussfenster. „Ergebnis kopieren“ legt die volle Fassung in die Zwischenablage, sonst erscheint sie im Fenster zum Markieren. Gespeichert wird sie unter `skyward75_messflug`.
+- Hinweis: Die Bildrate ist durch die Bildwiederholrate des Bildschirms begrenzt (meist 60 oder 120).
