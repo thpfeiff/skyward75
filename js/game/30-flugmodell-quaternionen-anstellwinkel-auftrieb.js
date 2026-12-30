@@ -36,6 +36,8 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   const k1=Math.min(1,dt*(sim?4.5:6.5));P.w.x+=(wx-P.w.x)*k1;P.w.y+=(wy-P.w.y)*Math.min(1,dt*4);P.w.z+=(wz-P.w.z)*Math.min(1,dt*(sim?4:5.5));
   P.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(P.w.x*dt,P.w.y*dt,-P.w.z*dt,'XYZ'))).normalize();
   P.pos.addScaledVector(P.vel,dt);P.v=P.vel.length()}
+const _cp=[V(),V(),V(),V(),V()],_cpO=[[0,0,0],[0,0,-8.5],[0,.5,8.5],[-6.15,0,1.5],[6.15,0,1.5]];
+function colPts(){for(let i=0;i<5;i++)_cp[i].set(..._cpO[i]).applyQuaternion(P.q).add(P.pos);return _cp}
 function fly(dt){aptUp(dt);if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
   const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft')+EX.x,-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp')+EX.y)*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
   {const rz=clamp(k('d','a')+EX.rz,-1,1);P.rz=(P.rz||0)+(rz-(P.rz||0))*Math.min(1,dt*5)}G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
@@ -73,7 +75,9 @@ function fly(dt){aptUp(dt);if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
         P.pos.y=DECK+2.5;
         if(Z>25&&P.v<112&&hookOn()&&G.t-(P.born||-9)>5){P.st='trap';noise(.5,600,1.2);say('Paddles','Nice trap, '+CS+'.',true);if(!G.home){G.mode='fly';P.st='gone';end(false,'Gelandet, bevor der Auftrag erfüllt war.');return}P.grade=Math.round(clamp(100-Math.abs(X)*2.5-Math.abs(Z-61)*.5-Math.max(0,-vs-6)*4-(100-P.hp)*.1,10,100));return}
         say('Paddles','Bolter, bolter, bolter!',true);radio(!hookOn()?'Fanghaken eingefahren (Taste H)! Durchstarten.':P.v>=112?'Zu schnell! Durchstarten.':'Haken verfehlt! Vollschub und durchstarten.',5);const h=Math.atan2(f.x,-f.z);P.q.setFromEuler(new T.Euler(.06,-h,0,'YXZ'));P.vel=null}}
-    {const bh=bridgeHit(P.pos);if(bh)return crash('Du bist mit der '+bh+' kollidiert.');const bb=buildingHit(P.pos);if(bb)return crash('Du bist in ein Gebäude geflogen.')}
+    {/* Kollision an fünf Punkten: Mitte, Nase, Heck, beide Flügelspitzen (Spannweite 12,3 m, Länge 17 m) */const cp=colPts();
+     for(let i=0;i<cp.length;i++){const q=cp[i],bh=bridgeHit(q);if(bh)return crash((i>2?'Mit der Flügelspitze an der ':i?'Mit '+(i===1?'der Nase':'dem Heck')+' an der ':'Du bist mit der ')+bh+(i?' hängen geblieben.':' kollidiert.'));if(buildingHit(q))return crash(i>2?'Die Flügelspitze hat ein Gebäude gestreift.':'Du bist in ein Gebäude geflogen.')}
+     if(P.pos.y-ground(P.pos.x,P.pos.z)<20)for(let i=3;i<5;i++){const q=cp[i],gq=ground(q.x,q.z);if(q.y<gq+.1&&!(P.gear&&rwHit(q.x,q.z)&&Math.abs(V(1,0,0).applyQuaternion(P.q).y)<.26))return crash(gq<.5&&sdAt(q.x,q.z)<=0?'Flügelspitze ins Wasser getaucht – die Maschine überschlägt sich.':'Die Flügelspitze hat den Boden berührt.')}}
     for(const b of boats){const l=b.o.worldToLocal(P.pos.clone());if(Math.abs(l.x)<b.B&&Math.abs(l.z)<b.L/2&&l.y<b.h)return crash('Du bist mit einem Schiff kollidiert.')}
     if(aptHit(P.pos))return crash('Zusammenstoß mit einem Verkehrsflugzeug.');if(gndContact())return;if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+.5)return crash('Du bist gegen eine Insel geflogen.');
     smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');gpwsUp(dt);

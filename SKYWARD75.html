@@ -7825,6 +7825,8 @@ function flight(dt,th,rho,sx,sy){const q=P.q,f=fwd(q),u=V(0,1,0).applyQuaternion
   const k1=Math.min(1,dt*(sim?4.5:6.5));P.w.x+=(wx-P.w.x)*k1;P.w.y+=(wy-P.w.y)*Math.min(1,dt*4);P.w.z+=(wz-P.w.z)*Math.min(1,dt*(sim?4:5.5));
   P.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(P.w.x*dt,P.w.y*dt,-P.w.z*dt,'XYZ'))).normalize();
   P.pos.addScaledVector(P.vel,dt);P.v=P.vel.length()}
+const _cp=[V(),V(),V(),V(),V()],_cpO=[[0,0,0],[0,0,-8.5],[0,.5,8.5],[-6.15,0,1.5],[6.15,0,1.5]];
+function colPts(){for(let i=0;i<5;i++)_cp[i].set(..._cpO[i]).applyQuaternion(P.q).add(P.pos);return _cp}
 function fly(dt){aptUp(dt);if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
   const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);const tl=opt.tilt&&TILT.on&&!I.st;let sx=clamp(I.x+(tl?TILT.x:0)+k('ArrowRight','ArrowLeft')+EX.x,-1,1),inv=opt.inv?-1:1,sy=clamp((G.ap?I.y:I.y*inv)+((tl?TILT.y:0)+k('ArrowDown','ArrowUp')+EX.y)*inv,-1,1);/* Stickrichtung nur für Spielereingaben umkehren, nicht für den Autopiloten (Fehler gemeldet von ChatGPT, 29.12.2026) */
   {const rz=clamp(k('d','a')+EX.rz,-1,1);P.rz=(P.rz||0)+(rz-(P.rz||0))*Math.min(1,dt*5)}G.sx=(G.sx||0)+(sx-(G.sx||0))*Math.min(1,dt*7);G.sy=(G.sy||0)+(sy-(G.sy||0))*Math.min(1,dt*7);sx=G.sx;sy=G.sy;
@@ -7862,7 +7864,9 @@ function fly(dt){aptUp(dt);if(G.ap)G.ap(dt);if(P&&P.st==='air')windUp(dt,P.pos);
         P.pos.y=DECK+2.5;
         if(Z>25&&P.v<112&&hookOn()&&G.t-(P.born||-9)>5){P.st='trap';noise(.5,600,1.2);say('Paddles','Nice trap, '+CS+'.',true);if(!G.home){G.mode='fly';P.st='gone';end(false,'Gelandet, bevor der Auftrag erfüllt war.');return}P.grade=Math.round(clamp(100-Math.abs(X)*2.5-Math.abs(Z-61)*.5-Math.max(0,-vs-6)*4-(100-P.hp)*.1,10,100));return}
         say('Paddles','Bolter, bolter, bolter!',true);radio(!hookOn()?'Fanghaken eingefahren (Taste H)! Durchstarten.':P.v>=112?'Zu schnell! Durchstarten.':'Haken verfehlt! Vollschub und durchstarten.',5);const h=Math.atan2(f.x,-f.z);P.q.setFromEuler(new T.Euler(.06,-h,0,'YXZ'));P.vel=null}}
-    {const bh=bridgeHit(P.pos);if(bh)return crash('Du bist mit der '+bh+' kollidiert.');const bb=buildingHit(P.pos);if(bb)return crash('Du bist in ein Gebäude geflogen.')}
+    {/* Kollision an fünf Punkten: Mitte, Nase, Heck, beide Flügelspitzen (Spannweite 12,3 m, Länge 17 m) */const cp=colPts();
+     for(let i=0;i<cp.length;i++){const q=cp[i],bh=bridgeHit(q);if(bh)return crash((i>2?'Mit der Flügelspitze an der ':i?'Mit '+(i===1?'der Nase':'dem Heck')+' an der ':'Du bist mit der ')+bh+(i?' hängen geblieben.':' kollidiert.'));if(buildingHit(q))return crash(i>2?'Die Flügelspitze hat ein Gebäude gestreift.':'Du bist in ein Gebäude geflogen.')}
+     if(P.pos.y-ground(P.pos.x,P.pos.z)<20)for(let i=3;i<5;i++){const q=cp[i],gq=ground(q.x,q.z);if(q.y<gq+.1&&!(P.gear&&rwHit(q.x,q.z)&&Math.abs(V(1,0,0).applyQuaternion(P.q).y)<.26))return crash(gq<.5&&sdAt(q.x,q.z)<=0?'Flügelspitze ins Wasser getaucht – die Maschine überschlägt sich.':'Die Flügelspitze hat den Boden berührt.')}}
     for(const b of boats){const l=b.o.worldToLocal(P.pos.clone());if(Math.abs(l.x)<b.B&&Math.abs(l.z)<b.L/2&&l.y<b.h)return crash('Du bist mit einem Schiff kollidiert.')}
     if(aptHit(P.pos))return crash('Zusammenstoß mit einem Verkehrsflugzeug.');if(gndContact())return;if(Y<3)return crash('Du bist ins Meer gestürzt.');if(Y<ground(X,Z)+.5)return crash('Du bist gegen eine Insel geflogen.');
     smokeDmg(dt);if(P.dmg.lost&&(G.t*2|0)%3===0)warn('Eject, eject');if(P.fuel<800&&P.fuel>0)warn('Bingo, bingo');gpwsUp(dt);
@@ -7999,6 +8003,59 @@ function vaporUp(dt){if(!P||P.st!=='air'||!(P.gl>4.8)||G.env==='nacht'&&Math.ran
   own.updateMatrixWorld();for(let i=0;i<4;i++){if(Math.random()>k)continue;const s=Math.random()<.5?-1:1,lp=V(s*rnd(.6,4.2),rnd(.45,.75),rnd(-2.6,1.6));
     fx(own.localToWorld(lp),{c:'#f4f7fa',tex:smokeTex,blend:T.NormalBlending,s:rnd(.7,1.4),life:rnd(.12,.3),a:.45*k,v:(P.vel||V()).clone().multiplyScalar(.92),grow:1.2,fo:1.4})}}
 
+
+/* ---------- Eigenes GPU-Partikelsystem ----------
+   Ersetzt die bisherigen Einzel-Sprites (je Teilchen ein Zeichenaufruf, höchstens 320) durch Ringpuffer mit Instanzen:
+   ein Zeichenaufruf je Textur und Mischart. Bahn, Größe, Farbe und Deckkraft rechnet der Vertex-Shader aus Startwerten
+   und Alter (Anfangsgeschwindigkeit mit Luftwiderstand, Schwerkraft, Auftrieb, Wind), die CPU schreibt nur neue Teilchen.
+   Gleiche Aufrufschnittstelle fx(p,o) wie bisher; Wasserringe (o.ring) laufen weiter über den alten Weg. */
+const PTS={t:0,pools:{},N:1600};
+function ptPool(tex,blend){const key=tex.uuid+'|'+blend;if(PTS.pools[key])return PTS.pools[key];const N=PTS.N;
+ const base=new T.PlaneGeometry(1,1),g=new T.InstancedBufferGeometry();g.index=base.index;g.setAttribute('position',base.attributes.position);g.setAttribute('uv',base.attributes.uv);g.instanceCount=N;
+ const A={aP:3,aV:3,aAc:3,aT:4,aC0:3,aC1:4,aA:4,aR:3};const arr={};for(const k in A){arr[k]=new Float32Array(N*A[k]);const at=new T.InstancedBufferAttribute(arr[k],A[k]);at.setUsage(T.DynamicDrawUsage);g.setAttribute(k,at)}
+ const add=blend===T.AdditiveBlending;
+ const m=new T.ShaderMaterial({uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{map:{value:tex},uT:{value:0}}]),transparent:true,depthWrite:false,blending:blend,fog:true,toneMapped:!add,
+  vertexShader:`#include <common>
+#include <fog_pars_vertex>
+#include <logdepthbuf_pars_vertex>
+uniform float uT;attribute vec3 aP,aV,aAc,aC0,aR;attribute vec4 aT,aC1,aA;varying vec2 vUv;varying vec4 vCol;
+void main(){float age=uT-aT.x,life=aT.y,k=age/max(life,1e-3);vUv=uv;
+ if(life<=0.||age<0.||k>1.){gl_Position=vec4(2.,2.,2.,1.);vCol=vec4(0.);return;}
+ float dr=aA.w;vec3 p=aP+(dr>.001?aV*(1.-exp(-dr*age))/dr:aV*age)+.5*aAc*age*age;
+ float a=aA.x*(aA.y>0.&&k<aA.y?k/aA.y:1.)*max(0.,1.-pow(k,aA.z));if(aR.z>.5&&p.y<0.)a=0.;
+ float s=aT.z*(1.+aT.w*sqrt(k));vec4 mvPosition=modelViewMatrix*vec4(p,1.);float r=aR.x+aR.y*age,cr=cos(r),sr=sin(r);
+ vec2 q=position.xy*s;mvPosition.xy+=vec2(q.x*cr-q.y*sr,q.x*sr+q.y*cr);gl_Position=projectionMatrix*mvPosition;
+ vCol=vec4(mix(aC0,aC1.rgb,min(1.,k*aC1.a)),a);
+ #include <logdepthbuf_vertex>
+ #include <fog_vertex>
+}`,
+  fragmentShader:`#include <common>
+#include <fog_pars_fragment>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D map;varying vec2 vUv;varying vec4 vCol;
+void main(){
+ #include <logdepthbuf_fragment>
+ vec4 t=texture2D(map,vUv);gl_FragColor=vec4(t.rgb*vCol.rgb,t.a*vCol.a);if(gl_FragColor.a<.003)discard;
+ #include <tonemapping_fragment>
+ #include <encodings_fragment>
+ #include <fog_fragment>
+}`});
+ const mesh_=new T.Mesh(g,m);mesh_.frustumCulled=false;mesh_.renderOrder=6;S.add(mesh_);
+ const P_={key,g,m,mesh:mesh_,arr,head:0,lo:1e9,hi:-1,N};PTS.pools[key]=P_;return P_}
+const _pc=new T.Color(),_pc1=new T.Color();
+const fxOld=fx;
+fx=function(p,o){if(o.ring)return fxOld(p,o);const tex=o.tex||glowTex,blend=o.blend??T.AdditiveBlending,P_=ptPool(tex,blend),i=P_.head;P_.head=(P_.head+1)%P_.N;
+ const A=P_.arr,v=o.v||V(),wv=(o.wind&&G.windV)?G.windV:null,acc=[(wv?wv.x*o.wind*.4:0),(o.g?-o.g:0)+(o.lift||0)+(wv?wv.y*o.wind*.4:0),(wv?wv.z*o.wind*.4:0)];
+ A.aP.set([p.x,p.y,p.z],i*3);A.aV.set([v.x,v.y,v.z],i*3);A.aAc.set(acc,i*3);A.aT.set([PTS.t+(o.dl||0),o.life||1,o.s||1,o.grow||0],i*4);
+ _pc.set(o.c||'#fff');A.aC0.set([_pc.r,_pc.g,_pc.b],i*3);if(o.c1){_pc1.set(o.c1);A.aC1.set([_pc1.r,_pc1.g,_pc1.b,o.cs||2],i*4)}else A.aC1.set([_pc.r,_pc.g,_pc.b,0],i*4);
+ A.aA.set([o.a??1,o.fin||0,o.fo||1,o.dr||0],i*4);A.aR.set([Math.random()*6.28,o.rs||0,o.sea?1:0],i*3);P_.lo=Math.min(P_.lo,i);P_.hi=Math.max(P_.hi,i)};
+const fxUpOld=fxUp;
+fxUp=function(dt){PTS.t+=dt;for(const k in PTS.pools){const P_=PTS.pools[k];P_.m.uniforms.uT.value=PTS.t;if(P_.hi>=0){const lo=P_.lo,n=P_.hi-lo+1;
+  for(const nm in P_.arr){const at=P_.g.attributes[nm],sz=at.itemSize;if(at.addUpdateRange){at.clearUpdateRanges();at.addUpdateRange(lo*sz,n*sz)}else{at.updateRange.offset=lo*sz;at.updateRange.count=n*sz}at.needsUpdate=true}P_.lo=1e9;P_.hi=-1}}
+ fxUpOld(dt)};
+function ptClear(){for(const k in PTS.pools){const P_=PTS.pools[k];P_.arr.aT.fill(0);const at=P_.g.attributes.aT;if(at.clearUpdateRanges)at.clearUpdateRanges();else{at.updateRange.offset=0;at.updateRange.count=-1}at.needsUpdate=true}}
+{const m0=menu;menu=function(){m0();ptClear()}}
+function ptCount(){let n=0;for(const k in PTS.pools){const A=PTS.pools[k].arr.aT;for(let i=0;i<PTS.N;i++){const b=A[i*4],l=A[i*4+1];if(l>0&&PTS.t>=b&&PTS.t-b<l)n++}}return n}
 
 /* ---------- Schleudersitz, Fallschirm, Überleben und Rettung ---------- */
 const ESC=ESC_;
@@ -8909,7 +8966,7 @@ function tick(t){
 }
 
 size();menu();
-window.nordwacht={GTX,get BMESH(){return BMESH},__life:(dt)=>{for(const A of AIRL)aptLife(A,dt)},AIRL,FL,LT,aptHit,APT,RWY,surfAt,rwHit,aptSet,aptBest,gndContact,TZ,FOGQ,sunCalc,sfParts,tzBuild,get ENVZ(){return ENV.zeit},PIP,missile,graphicLevel,get msls(){return msls},GP,WND,EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
+window.nordwacht={PTS,ptCount,bigBoom,puff,GTX,get BMESH(){return BMESH},__life:(dt)=>{for(const A of AIRL)aptLife(A,dt)},AIRL,FL,LT,aptHit,APT,RWY,surfAt,rwHit,aptSet,aptBest,gndContact,TZ,FOGQ,sunCalc,sfParts,tzBuild,get ENVZ(){return ENV.zeit},PIP,missile,graphicLevel,get msls(){return msls},GP,WND,EX,MS,keyhelp,gv,ground,height,AIRG,seahawk,heliModel,rhibModel,jeepModel,pilotModel,DL,CREW,SSL,get SSM(){return SSM},foe,CIWS,CATS,get CAT1(){return CAT1},get CWB(){return CWB},get trk(){return trkState},ship,DP,inPoly,PHASE,PHN,get G2(){return G},MIS,idx,kill,opt,get foes2(){return foes},clouds,cam,R,async musicTest(sec){const A=new OfflineAudioContext(2,44100*sec,44100),M=musicBus(A),l=A.createGain();l.gain.value=.55;M.sh.connect(l);l.connect(M.dry);l.connect(M.rv);M.out.gain.value=.5;M.out.connect(A.destination);M.next=.1;while(M.next<sec)barH(M,M.next,M.bar++),M.next+=HBAR;const b=await A.startRendering(),d=b.getChannelData(0);let q=0,pk=0,w=[];for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]))}for(let k=0;k<sec;k+=2){let z=0;for(let i=k*44100;i<(k+2)*44100;i++)z+=d[i]*d[i];w.push(+Math.sqrt(z/88200).toFixed(4))}return{rms:Math.sqrt(q/d.length),pk,w}},scene:S,movers,G,MIS,act,start,step,frame,get I(){return I},get P(){return P},get surv(){return surv},get I(){return I},PATH:z=>PATH(z),eject,dispatch,get ESC(){return ESC},act,get FX(){return FX},get foes(){return foes},get tgt(){return tgt},set tgt(v){tgt=v},stop(){loop=false},setView(v){view=v}};
 const h=window.claude?.hot;h?.snapshot(()=>({i:G.mode==='menu'?-1:G.i}));const boot=d=>{if(d&&d.i>=0)start(d.i);requestAnimationFrame(tick)};h?.ready?h.ready(boot):boot(h?.data);
 
 

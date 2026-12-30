@@ -474,3 +474,21 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - **Speicher:** Die Gebäudegeometrie gibt ihre Zahlenfelder nach dem Hochladen zur Grafikkarte frei, die Quelldaten werden verworfen. Gemessen nach der Speicherbereinigung (simuliert): 97 → 139 MB JS-Speicher, davon etwa 8 MB Texturen.
 - **Leistung** (simuliert, Mobil, Blick auf die Innenstadt): Zeichenaufrufe 130–148 → 120–135, Dreiecke 290 000 → 430 000. Ladezeit 3,3 → 3,6 s.
 - **Quellenangabe:** Im Menü erscheint „© OpenStreetMap-Mitwirkende, ODbL 1.0“, dazu die Angaben zu den Höhendaten.
+
+## Schritt 7: eigenes GPU-Partikelsystem
+
+- Neues Modul `js/game/31c-partikel.js`.
+- **Vorher:** Jedes Rauch-, Feuer- und Funkenteilchen war ein eigenes Sprite mit eigenem Zeichenaufruf, höchstens 320 gleichzeitig.
+- **Jetzt:** Ringpuffer mit 1 600 Instanzen je Textur und Mischart, ein Zeichenaufruf je Gruppe.
+  - Bahn (Anfangsgeschwindigkeit mit Luftwiderstand, Schwerkraft, Auftrieb, Wind), Wachstum, Farbverlauf, Ein- und Ausblenden, Drehung und das Verschwinden unter der Wasserlinie rechnet der Vertex-Shader aus dem Alter.
+  - Die CPU schreibt nur neue Teilchen, und hochgeladen wird nur der geänderte Bereich.
+- Gleiche Schnittstelle `fx(p,o)`: Alle Effekte (Explosionen, Rauch, Feuer, Kondensstreifen, Staub beim Rollen auf der Wiese) laufen unverändert darüber. Nur die Wasserringe nutzen den alten Weg.
+- Gemessen (simuliert, Mobil): drei große Explosionen mit 522 gleichzeitigen Teilchen kosten etwa 28 zusätzliche Zeichenaufrufe; früher war es einer je Teilchen.
+
+## Schritt 8: genauere Kollisionen
+
+- Geprüft wird jetzt an fünf Punkten statt nur in der Mitte: Mitte, Nase, Heck und beide Flügelspitzen (Spannweite 12,3 m, Länge 17 m).
+  - Prüfziele: Gebäude (auch OSM-Grundrisse), Brücken, Gelände und Wasser.
+- Eigene Meldungen, z. B. „Die Flügelspitze hat ein Gebäude gestreift“ oder „Flügelspitze ins Wasser getaucht“.
+- Bei einer Landung mit Fahrwerk auf einer Piste ist eine Schräglage bis 15° erlaubt.
+- Tests (simuliert): 4 m über dem Wasser mit 70° Schräglage gibt Absturz, 10 m gerade nicht, ein Vorbeiflug knapp neben dem Salesforce Tower gibt Absturz.
