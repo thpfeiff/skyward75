@@ -17,9 +17,9 @@ const OCEAN={wt:0};
    mirrorCoord = wp0;`)
   .replace('vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );','vec4 mvPosition = viewMatrix * wp0;');
  m.fragmentShader=m.fragmentShader.replace('uniform vec3 waterColor;','uniform vec3 waterColor;varying vec3 vWN;varying float vCrest;uniform float uFoamK;')
-  .replace('vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );','vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) + vec3(vWN.x,0.,vWN.z)*1.15 );')
-  .replace('float rf0 = 0.3;','float rf0 = 0.02;').replace('gl_FragColor = vec4( mix(outgoingLight,','fo=max(fo,smoothstep(.62,.95,vCrest)*uFoamK*.75*smoothstep(.1,.7,noise.y+noise.w*.5));gl_FragColor = vec4( mix(outgoingLight,');
- m.needsUpdate=true}
+  .replace('vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );','/* ruhigere Oberfläche: feine Riffel schwächer und mit der Entfernung flacher (gegen Flimmern und Muster), Wellennormale gedämpft */float fdN=1.-smoothstep(250.,3500.,distance(worldPosition.xyz,eye));float rip=.62*(.22+.78*fdN);vec3 surfaceNormal = normalize( vec3(noise.x*1.5*rip,noise.z,noise.y*1.5*rip) + vec3(vWN.x,0.,vWN.z)*.6*(.3+.7*fdN) );')
+  .replace('float rf0 = 0.3;','float rf0 = 0.02;').replace('( sunColor * diffuseLight * 0.3 + scatter )','( sunColor * diffuseLight * 0.07 + scatter*1.35 )').replace('( vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight ), reflectance);','( vec3( 0.02,0.04,0.05 ) + reflectionSample*vec3(.74,.84,.92) + reflectionSample * specularLight ), reflectance*.72);').replace('gl_FragColor = vec4( mix(outgoingLight,','fo=max(fo,smoothstep(.72,.98,vCrest)*uFoamK*.42*smoothstep(.2,.75,noise.y+noise.w*.5));gl_FragColor = vec4( mix(outgoingLight,');
+ m.needsUpdate=true;/* weniger verzerrte Spiegelung: das Himmelsbild zerfällt nicht mehr in helle Schlieren */if(u.distortionScale)u.distortionScale.value=.8}
 const WX_WAVE={morgen:.75,mittag:1,nebel:.55,abend:1.05,nacht:.9,regen:1.45,gewitter:1.9};
 function oceanUp(dt){OCEAN.wt+=dt;const u=water.material.uniforms,q=(typeof GQ==='function')?GQ():{waves:1},w=G.windV||V(5,0,0),ws=w.length();
   u.uWT.value=OCEAN.wt;u.uWDir.value=Math.atan2(w.z,w.x);u.uWaveK.value=(q.waves||0)*(WX_WAVE[G.env]??1)*clamp(.45+ws/8,.4,1.6);u.uWaveFar.value=q.waves?(GQI()>=4?9000:5500):1;u.uFoamK.value=clamp((ws-3)/6,0,1)*(WX_WAVE[G.env]??1);

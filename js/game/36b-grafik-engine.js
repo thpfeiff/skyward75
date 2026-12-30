@@ -247,7 +247,7 @@ const fastSea=(()=>{
   vec3 v=normalize(cameraPosition-vW);
   vec2 a=texture2D(normalSampler,mat2(.8,.6,-.6,.8)*vW.xz*.032+time*vec2(.068,.045)).xy-.5;
   vec2 b=texture2D(normalSampler,vW.zx*.00813-time*vec2(.029,.016)).yx-.5;
-  vec2 slope=mat2(.8,-.6,.6,.8)*a*.69+b*.63;
+  float fdN=1.-smoothstep(200.,3000.,distance(vW,cameraPosition));vec2 slope=(mat2(.8,-.6,.6,.8)*a*.69+b*.63)*.62*(.25+.75*fdN);
   vec3 n=normalize(vN+vec3(slope.x,0.,slope.y));
   vec3 dm=texture2D(depthMap,(vW.xz-dO)/dS).rgb;
   vec3 wc=mix(mix(waterColor,bayCol,dm.g*.7),shCol,(1.-smoothstep(0.,.35,dm.r))*.8);
@@ -263,7 +263,7 @@ const fastSea=(()=>{
   outSea*=.54+.46*smoothstep(0.,29.,length(max(hull-vec2(12.,130.),0.)));
   float coast=dm.b*(.52+.44*sin(vW.x*.05+vW.z*.04+time*1.7))*smoothstep(-.05,.25,a.x+b.y);
   vec2 hv=mat2(.9877,-.1564,.1564,.9877)*(vW.xz-vec2(15.5,-12.));float wk=smoothstep(130.,170.,hv.y)*(1.-smoothstep(500.,1500.,hv.y))*(1.-smoothstep(8.+hv.y*.035,16.+hv.y*.06,abs(hv.x)));wk*=.55+.45*smoothstep(-.2,.3,a.x+b.y);
-  float white=max(max(coast,wk*.8),smoothstep(.114,.175,foam)*uFoamK*.64*smoothstep(-.1,.26,a.y+b.x));
+  float white=max(max(coast*.8,wk*.8),smoothstep(.13,.2,foam)*uFoamK*.38*smoothstep(0.,.3,a.y+b.x));
   gl_FragColor=vec4(mix(outSea,sunColor*.55,clamp(white,0.,.92)),1.);
   #include <tonemapping_fragment>
   #include <encodings_fragment>

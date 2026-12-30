@@ -6381,9 +6381,9 @@ const OCEAN={wt:0};
    mirrorCoord = wp0;`)
   .replace('vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );','vec4 mvPosition = viewMatrix * wp0;');
  m.fragmentShader=m.fragmentShader.replace('uniform vec3 waterColor;','uniform vec3 waterColor;varying vec3 vWN;varying float vCrest;uniform float uFoamK;')
-  .replace('vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );','vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) + vec3(vWN.x,0.,vWN.z)*1.15 );')
-  .replace('float rf0 = 0.3;','float rf0 = 0.02;').replace('gl_FragColor = vec4( mix(outgoingLight,','fo=max(fo,smoothstep(.62,.95,vCrest)*uFoamK*.75*smoothstep(.1,.7,noise.y+noise.w*.5));gl_FragColor = vec4( mix(outgoingLight,');
- m.needsUpdate=true}
+  .replace('vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );','/* ruhigere Oberfläche: feine Riffel schwächer und mit der Entfernung flacher (gegen Flimmern und Muster), Wellennormale gedämpft */float fdN=1.-smoothstep(250.,3500.,distance(worldPosition.xyz,eye));float rip=.62*(.22+.78*fdN);vec3 surfaceNormal = normalize( vec3(noise.x*1.5*rip,noise.z,noise.y*1.5*rip) + vec3(vWN.x,0.,vWN.z)*.6*(.3+.7*fdN) );')
+  .replace('float rf0 = 0.3;','float rf0 = 0.02;').replace('( sunColor * diffuseLight * 0.3 + scatter )','( sunColor * diffuseLight * 0.07 + scatter*1.35 )').replace('( vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight ), reflectance);','( vec3( 0.02,0.04,0.05 ) + reflectionSample*vec3(.74,.84,.92) + reflectionSample * specularLight ), reflectance*.72);').replace('gl_FragColor = vec4( mix(outgoingLight,','fo=max(fo,smoothstep(.72,.98,vCrest)*uFoamK*.42*smoothstep(.2,.75,noise.y+noise.w*.5));gl_FragColor = vec4( mix(outgoingLight,');
+ m.needsUpdate=true;/* weniger verzerrte Spiegelung: das Himmelsbild zerfällt nicht mehr in helle Schlieren */if(u.distortionScale)u.distortionScale.value=.8}
 const WX_WAVE={morgen:.75,mittag:1,nebel:.55,abend:1.05,nacht:.9,regen:1.45,gewitter:1.9};
 function oceanUp(dt){OCEAN.wt+=dt;const u=water.material.uniforms,q=(typeof GQ==='function')?GQ():{waves:1},w=G.windV||V(5,0,0),ws=w.length();
   u.uWT.value=OCEAN.wt;u.uWDir.value=Math.atan2(w.z,w.x);u.uWaveK.value=(q.waves||0)*(WX_WAVE[G.env]??1)*clamp(.45+ws/8,.4,1.6);u.uWaveFar.value=q.waves?(GQI()>=4?9000:5500):1;u.uFoamK.value=clamp((ws-3)/6,0,1)*(WX_WAVE[G.env]??1);
@@ -9166,7 +9166,7 @@ const fastSea=(()=>{
   vec3 v=normalize(cameraPosition-vW);
   vec2 a=texture2D(normalSampler,mat2(.8,.6,-.6,.8)*vW.xz*.032+time*vec2(.068,.045)).xy-.5;
   vec2 b=texture2D(normalSampler,vW.zx*.00813-time*vec2(.029,.016)).yx-.5;
-  vec2 slope=mat2(.8,-.6,.6,.8)*a*.69+b*.63;
+  float fdN=1.-smoothstep(200.,3000.,distance(vW,cameraPosition));vec2 slope=(mat2(.8,-.6,.6,.8)*a*.69+b*.63)*.62*(.25+.75*fdN);
   vec3 n=normalize(vN+vec3(slope.x,0.,slope.y));
   vec3 dm=texture2D(depthMap,(vW.xz-dO)/dS).rgb;
   vec3 wc=mix(mix(waterColor,bayCol,dm.g*.7),shCol,(1.-smoothstep(0.,.35,dm.r))*.8);
@@ -9182,7 +9182,7 @@ const fastSea=(()=>{
   outSea*=.54+.46*smoothstep(0.,29.,length(max(hull-vec2(12.,130.),0.)));
   float coast=dm.b*(.52+.44*sin(vW.x*.05+vW.z*.04+time*1.7))*smoothstep(-.05,.25,a.x+b.y);
   vec2 hv=mat2(.9877,-.1564,.1564,.9877)*(vW.xz-vec2(15.5,-12.));float wk=smoothstep(130.,170.,hv.y)*(1.-smoothstep(500.,1500.,hv.y))*(1.-smoothstep(8.+hv.y*.035,16.+hv.y*.06,abs(hv.x)));wk*=.55+.45*smoothstep(-.2,.3,a.x+b.y);
-  float white=max(max(coast,wk*.8),smoothstep(.114,.175,foam)*uFoamK*.64*smoothstep(-.1,.26,a.y+b.x));
+  float white=max(max(coast*.8,wk*.8),smoothstep(.13,.2,foam)*uFoamK*.38*smoothstep(0.,.3,a.y+b.x));
   gl_FragColor=vec4(mix(outSea,sunColor*.55,clamp(white,0.,.92)),1.);
   #include <tonemapping_fragment>
   #include <encodings_fragment>

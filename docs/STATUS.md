@@ -638,3 +638,17 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Innenstadt 256 000 / 53, vorher 367 000 / 62.
   - SFO 339 000 / 60, vorher 261 000 / 57.
   - Der Rückgang an Deck und in der Stadt kommt vor allem daher, dass auf den Flughafengeländen keine Füllhäuser und Bäume mehr stehen. In SFO kosten Personen, Fahrzeuge und Brücken etwa 78 000 Dreiecke mehr.
+
+## Ruhigeres, natürlicheres Wasser
+
+- **Anlass:** Das Wasser lenkte beim Fliegen ab. Auf hoher Grafikstufe war es grauweiß und schlierig, auf allen Stufen flimmerten Riffelmuster bis zum Horizont.
+- **Ursachen:**
+  - Die Wasseroberfläche wurde auch wie eine matte Fläche von der Sonne beleuchtet und sah dadurch grau aus.
+  - Die Spiegelung des hellen Himmels war stark verzerrt.
+  - Die feinen Riffel waren auch in großer Entfernung voll sichtbar, dazu kamen zu viele Schaumkronen.
+- **Geändert:**
+  - Hohe Stufen (`07b`): Matte Sonnenbeleuchtung des Wassers stark gesenkt, Tiefenfarbe etwas kräftiger. Spiegelung schwächer, leicht blau getönt und kaum noch verzerrt (Verzerrung 0,8 statt 2,2).
+  - Mobil (`36b`): Riffel um etwa 40 % schwächer.
+  - Alle Stufen: Riffel und Wellennormalen werden mit der Entfernung flacher (ab 200–250 m, bis 3–3,5 km). Schaumkronen erst bei kräftigem Wind und schwächer.
+- **Geprüft** (simuliert, Bildschirmfotos in 60, 400 und 2 500 m auf „Mobil“ und „Hoch“): Das Wasser ist jetzt in allen Höhen blaugrün statt grauweiß, und der Sonnenglanz bleibt.
+- **Leistung:** unverändert, nur Shader-Rechnung.
