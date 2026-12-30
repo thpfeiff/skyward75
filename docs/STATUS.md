@@ -562,3 +562,12 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Mobil: 495 000, vorher 530 000. Verkehrsflugzeuge und OSM-Flughäfen werden erst unter 11 bzw. 10 bis 14 km gezeichnet, Instanzen nur so viele, wie belegt sind.
   - Hoch: 1,36 Mio., vorher 1,19 Mio.
   - Zeichenaufrufe wie vorher.
+
+## Flugdeck der Truman mit Kanten
+
+- Der Deckumriss (`DP` in 07c) ist jetzt nach dem Vorbild der Nimitz-Klasse aus geraden Kanten mit harten Ecken gebaut, statt einer runden Linie.
+  - Stumpfer, schmaler Bug.
+  - Backbord eine lange gerade Kante des Winkeldecks bis zur spitzen Ecke vorn links, von dort gerade und schräg zurück zum Bug.
+  - Aufzug 4 als Ausbuchtung hinten links, eckiges Heck, Steuerbord gerade mit den Ausbuchtungen der Aufzüge.
+- Prüfung (simuliert): Trägerlandungen fangen in Arcade (91) und Simulation (82); der Testpilot in „Einfach“ verfehlt zufällig wie vorher.
+- Unverändert: Der Rumpf unter dem Deck bleibt rund geformt, wie beim echten Schiff.
