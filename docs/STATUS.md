@@ -756,3 +756,10 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Funkrauschen nur noch, wenn tatsächlich eine Stimme spricht. Ohne Sprachausgabe oder bei laufender Ansage blieb vorher nur ein kurzes Knacken (Hintergrundfunk alle 16–50 s, ziviler Funk). Am Boden nach dem Ausstieg kein Hintergrundfunk mehr.
 - Rauschen, Piepton und Geräusche mit kurzem Einblenden statt hartem Einsatz (verhindert Klicks). Ungültige Lautstärkewerte werden abgefangen.
 - Ob das Knacken auf dem Samsung damit ganz weg ist, ist **nicht gemessen** – bitte auf dem Gerät prüfen.
+
+## Punkt 7: Tower-Funk selbst führen (30.12.2026)
+- Neue Einstellung „Tower-Funk: selbst / automatisch“ (Standard: selbst). Automatisch verhält sich wie bisher.
+- Funk-Schaltfläche rechts (Taste U = wichtigste Meldung). In der Luft: „Landung anfragen“ → Landefreigabe oder „Nummer zwei“ hinter zivilem Verkehr im Endanflug, Freigabe folgt, sonst „Durchstarten“ kurz vor der Schwelle. „Durchstarten melden“, nach dem Start „Abflug melden“ (Frequenzwechsel).
+- Am Boden: „Rollfreigabe anfordern“ → Ground wählt die Abflugbahn (Abflugbahnen des Flughafens, Gegenwind bevorzugt) und zeigt den Weg mit grünen Mittellinienfeuern über den OSM-Rollweggraphen bis zur Halteposition. „Startbereit melden“ → ggf. „Halten, Landeverkehr“ → „Aufrollen und warten“ → Startfreigabe.
+- Ohne Freigabe: Warnung des Towers beim Startversuch und Hinweis nach einer Landung ohne Freigabe (keine Punktabzüge).
+- Simuliert geprüft: kompletter Ablauf in SFO (Rollfreigabe 1L, Halteposition, Aufrollen, Startfreigabe), Landefreigabe 28R, Staffelung hinter zivilem Anflug, Warnung bei Start ohne Freigabe. Landeeinsätze f1, f4, l4 wie vorher. Zusatzlast: ein Zeichenaufruf nur während des Rollens.

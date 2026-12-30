@@ -94,7 +94,7 @@ function gndContact(){/* true = erledigt (gelandet oder abgestürzt) */
   noise(P.belly?.6:hard?.45:.25,P.belly?300:500,P.belly?1.5:.5);
   const where=sf.rw?`Piste ${sf.rw.id} in ${sf.rw.a.n}`:sf.k==='apt'?`dem Gelände von ${sf.ap.n}`:'einer Wiese';
   radio(P.belly?`Bauchlandung auf ${where}! Die Maschine rutscht aus.`:`${hard?'Harte Landung':'Aufgesetzt'} auf ${where}${sf.k==='feld'?' – Außenlandung':''}, ${Math.round(-vs*10)/10} m/s Sinken. Bremse (B) zum Anhalten, Stick seitlich lenkt.`,7);
-  if(sf.rw&&sf.rw.a.tw&&APT.rw===sf.rw)setTimeout(()=>P.st==='gnd'&&say(aptName(sf.rw),`Hornet ${CS}, welcome to ${sf.rw.a.n.replace(' International','')}, exit next taxiway, contact ground.`),2500);
+  if(sf.rw&&sf.rw.a.tw&&APT.rw===sf.rw)setTimeout(()=>P.st==='gnd'&&!G.twrNoClr&&say(aptName(sf.rw),`Hornet ${CS}, welcome to ${sf.rw.a.n.replace(' International','')}, exit next taxiway, contact ground.`),2500);
   P.thr=0;btns();return true}
 function gndUp(dt,sx,sy){const X=P.pos.x,Z=P.pos.z,sf=surfAt(X,Z,P.gH),S_=SURF[sf.k],hg=P.belly?1.1:2.5;
   if(!S_.ok&&P.v>6)return crash(sf.k==='wasser'?'Über das Ufer ins Wasser gerollt.':`Beim Rollen in ${S_.n} geraten.`);
