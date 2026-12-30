@@ -710,3 +710,8 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Zwei neue Posen im Baukasten: Gruß und Startzeichen. Der Shooter nutzt eine eigene Instanz, deren Form je Pose getauscht wird; das sind 3 Zeichenaufrufe mehr, nur in der Nähe des Trägers.
 - Der Strahlabweiser fährt wie bisher hoch.
 - Test (simuliert): alle vier Katapulte; der Ablauf Einwinken → Gruß → Startzeichen → Start → ausgeblendet stimmt.
+
+## Kennung „75“ am Bug
+
+- **Vorher:** Die Zahl war rund 30 m hoch, in vollem Weiß und als Letztes gemalt, sodass sie Katapultbahnen und Linien überdeckte.
+- **Jetzt:** etwa 18 m hoch, leicht abgetretene Farbe und vor den Katapultbahnen gemalt; Bahnen und gestrichelte Linien laufen sichtbar darüber.
