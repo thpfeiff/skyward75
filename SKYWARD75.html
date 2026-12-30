@@ -9435,20 +9435,27 @@ function chatUp(){if(opt.atc===false||G.mode!=='fly'||!P)return;for(const A of A
   if(t){CHATC.last=G.t;say(tw,t)}}}}
 {const f0=aptLife;aptLife=function(A,dt){f0(A,dt);for(const o of A.ac)if(o.ph==='fin'&&o.lastPh===undefined)o.lastPh='fin'}}
 /* ---------- Wiederholung ---------- */
-const RPL={buf:[],T:90,acc:0,on:false,t:0,cam:0,camT:0,camP:V(),last:null};
+const RPL={buf:[],T:90,acc:0,on:false,t:0,cam:0,camT:0,camP:V(),last:null,objs:new Map(),ev:[],evI:0,snap:null};
+/* Explosionen mitschreiben (nur im Flug, nicht beim Abspielen) */{const b0=bigBoom;bigBoom=function(p,sz,water){if(!RPL.on&&G.mode==='fly')RPL.ev.push({t:G.t,p:p.clone(),sz:sz??1,w:water});RPL.ev.length>200&&RPL.ev.shift();return b0(p,sz,water)};RPL.boom=b0}
 function rplRec(dt){if(G.mode!=='fly'||!P||surv)return;if((RPL.acc+=dt)<1/15)return;RPL.acc=0;if(!['air','gnd','cat','trap','deck','ejected'].includes(P.st))return;
- RPL.buf.push({t:G.t,p:P.pos.clone(),q:P.q.clone(),v:P.v,ab:!!P.ab});while(RPL.buf.length&&RPL.buf[0].t<G.t-RPL.T)RPL.buf.shift()}
-function rplStart(){const b=RPL.buf;if(b.length<30)return;RPL.on=true;RPL.t=b[0].t;RPL.cam=-1;RPL.camT=0;RPL.mode0=G.mode;G.mode='replay';$('panel').hidden=true;$('ui').hidden=true;$('rpl').hidden=false;own.visible=true;RPL.wasVis=own.visible}
-function rplStop(){if(!RPL.on)return;RPL.on=false;G.mode='end';$('rpl').hidden=true;$('panel').hidden=false;if(P&&(P.st==='gone'||P.st==='wreck'))own.visible=false}
+ const O=[];for(const f of foes){const m=f.mesh;if(!m||f.ship)continue;RPL.objs.set(m.id,m);O.push([m.id,m.position.clone(),m.quaternion.clone()])}
+ for(const ms of msls){const m=ms.m;if(!m)continue;RPL.objs.set(m.id,m);O.push([m.id,m.position.clone(),m.quaternion.clone()])}
+ RPL.buf.push({t:G.t,p:P.pos.clone(),q:P.q.clone(),v:P.v,ab:!!P.ab,o:O});while(RPL.buf.length&&RPL.buf[0].t<G.t-RPL.T)RPL.buf.shift();while(RPL.ev.length&&RPL.ev[0].t<G.t-RPL.T)RPL.ev.shift();if(RPL.buf.length%150===0){const live=new Set();for(const b of RPL.buf)for(const o of b.o)live.add(o[0]);for(const k of RPL.objs.keys())if(!live.has(k))RPL.objs.delete(k)}}
+function rplStart(){const b=RPL.buf;if(b.length<30)return;
+ /* Zustand aller mitgeschriebenen Objekte merken; zerstörte wieder in die Szene holen */RPL.snap=[];for(const[id,m]of RPL.objs){RPL.snap.push([m,m.parent,m.visible,m.position.clone(),m.quaternion.clone()]);if(!m.parent)S.add(m);m.visible=false}RPL.evI=0;
+ RPL.on=true;RPL.t=b[0].t;RPL.cam=-1;RPL.camT=0;RPL.mode0=G.mode;G.mode='replay';$('panel').hidden=true;$('ui').hidden=true;$('rpl').hidden=false;own.visible=true;RPL.wasVis=own.visible}
+function rplStop(){if(!RPL.on)return;RPL.on=false;if(RPL.snap){for(const[m,par,vis,p,q]of RPL.snap){m.position.copy(p);m.quaternion.copy(q);m.visible=vis;if(!par)S.remove(m)}RPL.snap=null}G.mode='end';$('rpl').hidden=true;$('panel').hidden=false;if(P&&(P.st==='gone'||P.st==='wreck'))own.visible=false}
 function rplUp(dt){const b=RPL.buf;RPL.t+=dt;if(RPL.t>=b[b.length-1].t){rplStop();return}let i=0;while(i<b.length-2&&b[i+1].t<RPL.t)i++;const a=b[i],c=b[i+1];RPL.cur=a;const f=clamp((RPL.t-a.t)/Math.max(c.t-a.t,1e-3),0,1);
- own.position.copy(a.p).lerp(c.p,f);own.quaternion.copy(a.q).slerp(c.q,f);P.ab=a.ab;$('rpl-t').textContent=`Wiederholung · ${Math.round(b[b.length-1].t-RPL.t)} s · antippen zum Beenden`}
+ own.position.copy(a.p).lerp(c.p,f);own.quaternion.copy(a.q).slerp(c.q,f);P.ab=a.ab;
+ /* andere Flugzeuge und Raketen: zwischen den Proben gleiten, sonst ausblenden */{const cm=new Map(c.o.map(o=>[o[0],o]));for(const[id,m]of RPL.objs)m.visible=false;for(const o of a.o){const m=RPL.objs.get(o[0]);if(!m)continue;const o2=cm.get(o[0]);m.visible=true;m.position.copy(o[1]);m.quaternion.copy(o[2]);if(o2){m.position.lerp(o2[1],f);m.quaternion.slerp(o2[2],f)}}}
+ /* Explosionen zur passenden Zeit erneut zünden */while(RPL.evI<RPL.ev.length&&RPL.ev[RPL.evI].t<=RPL.t){const e=RPL.ev[RPL.evI++];if(e.t>=b[0].t)RPL.boom(e.p.clone(),e.sz,e.w)}$('rpl-t').textContent=`Wiederholung · ${Math.round(b[b.length-1].t-RPL.t)} s · antippen zum Beenden`}
 function rplCam(dt){own.visible=true;{const u=own.userData;if(u.ck)u.ck.visible=false;for(const k of['canopy','seat','body'])if(u[k])u[k].visible=true}/* wechselnde Kameras: Verfolger, Vorbeiflug von einem festen Punkt, Seitenansicht */const p=own.position,fw=V(0,0,-1).applyQuaternion(own.quaternion);RPL.camT-=dt;
  if(RPL.camT<=0){RPL.cam=(RPL.cam+1)%3;RPL.camT=6;if(RPL.cam===1){const vv=Math.max(60,(RPL.cur&&RPL.cur.v)||100);RPL.camP.copy(p).addScaledVector(fw,clamp(vv*1.6,90,320)).add(V(rnd(-60,60),rnd(8,40),rnd(-60,60)));RPL.camP.y=Math.max(RPL.camP.y,ground(RPL.camP.x,RPL.camP.z)+6)}}
  if(RPL.cam===0)cam.position.copy(p).addScaledVector(fw,-38).add(V(0,9,0));else if(RPL.cam===1)cam.position.copy(RPL.camP);else{const r=V(1,0,0).applyQuaternion(own.quaternion);cam.position.copy(p).addScaledVector(r,45).add(V(0,6,0))}
  cam.position.y=Math.max(cam.position.y,ground(cam.position.x,cam.position.z)+2);cam.up.set(0,1,0);cam.lookAt(p);if(cam.near!==1.5||cam.fov!==60){cam.near=1.5;cam.fov=60;cam.updateProjectionMatrix()}cam.updateMatrixWorld()}
 {const e0=end;end=function(ok,text,grade){const was=G.mode;e0(ok,text,grade);if(was==='fly'&&G.mode==='end')$('p-r').hidden=RPL.buf.length<30}}
 $('p-r').onclick=rplStart;$('rpl').onclick=rplStop;
-{const s0=start;start=function(i){RPL.buf.length=0;$('p-r').hidden=true;s0(i)}}
+{const s0=start;start=function(i){RPL.buf.length=0;RPL.ev.length=0;RPL.objs.clear();$('p-r').hidden=true;s0(i)}}
 /* ---------- Freiflug fortsetzen ---------- */
 const RSK='skyward75_freiflug';
 function rsSave(){if(!P||G.mode==='menu'||!G.m||G.m.id!=='free'||!(P.st==='air'||P.st==='gnd'))return;try{localStorage.setItem(RSK,JSON.stringify({t:Date.now(),st:P.st,p:P.pos.toArray(),q:P.q.toArray(),v:P.v,thr:P.thr,gear:P.gear,fuel:P.fuel,gH:P.gH||0,flap:!!P.flapM}))}catch(e){}}

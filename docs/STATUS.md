@@ -715,3 +715,11 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 
 - **Vorher:** Die Zahl war rund 30 m hoch, in vollem Weiß und als Letztes gemalt, sodass sie Katapultbahnen und Linien überdeckte.
 - **Jetzt:** etwa 18 m hoch, leicht abgetretene Farbe und vor den Katapultbahnen gemalt; Bahnen und gestrichelte Linien laufen sichtbar darüber.
+
+## Wiederholung mit Gegnern, Raketen und Explosionen
+
+- Neben dem eigenen Jet werden jetzt alle Gegner und Ziele (auch Air Force One, Frachter, Drohnen, Marschflugkörper) und alle Raketen 15-mal pro Sekunde mitgeschrieben, ebenso jede Explosion mit Ort und Größe.
+- Beim Abspielen gleiten sie zwischen den Proben. Abgeschossene Flugzeuge erscheinen für die Wiederholung wieder, und die Explosionen zünden zur richtigen Zeit erneut.
+- Danach ist alles wie vorher: Zerstörte bleiben weg, lebende stehen an ihrem aktuellen Ort.
+- **Grenzen:** Rauchspuren, Leuchtspur der Kanone und Täuschkörper werden nicht nachgespielt.
+- Test (simuliert): Drohne abgeschossen, danach Wiederholung. Beide Drohnen waren zu sehen, die Explosion wurde abgespielt, danach war der Zustand korrekt wiederhergestellt.
