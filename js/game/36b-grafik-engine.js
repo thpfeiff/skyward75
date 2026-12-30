@@ -369,3 +369,6 @@ $('tourNext').onclick=()=>baySelect(bayIndex+1);
 $('tourPrev').onclick=()=>baySelect(bayIndex-1);
 $('tourQuit').onclick=()=>{bayIndex=-1;$('tourBar').hidden=true;$('menu').hidden=false;env('abend');$('tourButton').focus()};
 addEventListener('keydown',e=>{if(bayIndex<0||G.mode!=='menu')return;if(e.key==='Escape')$('tourQuit').onclick();if(e.key==='ArrowRight')baySelect(bayIndex+1);if(e.key==='ArrowLeft')baySelect(bayIndex-1)});
+/* Zählwerte (Zeichenaufrufe, Dreiecke) über alle Durchgänge eines Bildes sammeln: Mit Nachbearbeitung setzte jeder Durchgang
+   die Zähler zurück, der Messflug sah dann nur den letzten Vollbild-Durchgang (1 Aufruf, 0 Dreiecke). */
+{const r0=renderMain;renderMain=function(...a){R.info.autoReset=false;R.info.reset();return r0.apply(this,a)}}

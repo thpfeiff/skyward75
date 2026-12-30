@@ -22,11 +22,11 @@ MIS.push({id:'bench',sec:'A',n:'Messflug (Leistung)',env:'mittag',d:'Automatisch
 {const f0=frame;frame=function(dt){f0(dt);if(!BENCH.on||G.mode!=='fly')return;const now=performance.now();if(BENCH.last&&BENCH.t>3&&BENCH.seg>=0){const d=BENCH.data[BENCH.seg],ms=now-BENCH.last;if(ms<1000){d.dt.push(ms);if(d.dt.length%10===1){d.calls+=R.info.render.calls;d.tri+=R.info.render.triangles;d.n++}}}BENCH.last=now;
  const d=BENCH.data[Math.max(0,BENCH.seg)];if(d&&d.dt.length>5){const k=d.dt.slice(-30),avg=k.reduce((a,b)=>a+b,0)/k.length;goal(`Messflug · ${BSEG[Math.max(0,BENCH.seg)]} · ${Math.round(1000/avg)} FPS`)}}}
 function benchDone(){const rows=[],gl=R.getContext(),dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'unbekannt';
- for(let i=0;i<BSEG.length;i++){const d=BENCH.data[i],a=d.dt.slice().sort((x,y)=>x-y);if(!a.length){rows.push([BSEG[i],0,0,0,0,0]);continue}
-  const sum=a.reduce((x,y)=>x+y,0),avg=1000/(sum/a.length),med=1000/a[a.length>>1],low=1000/a[Math.min(a.length-1,Math.floor(a.length*.99))];rows.push([BSEG[i],avg,med,low,d.n?d.calls/d.n:0,d.n?d.tri/d.n:0])}
+ for(let i=0;i<BSEG.length;i++){const d=BENCH.data[i],a=d.dt.slice().sort((x,y)=>x-y);if(!a.length){rows.push([BSEG[i],0,0,0,0,0,0]);continue}
+  const sum=a.reduce((x,y)=>x+y,0),avg=1000/(sum/a.length),med=1000/a[a.length>>1],low=1000/a[Math.min(a.length-1,Math.floor(a.length*.99))];rows.push([BSEG[i],avg,med,low,d.n?d.calls/d.n:0,d.n?d.tri/d.n:0,a.filter(x=>x>50).length])}
  const f=x=>Math.round(x),k=x=>Math.round(x/1000)+' k';
  const txt=`Messflug ${new Date().toLocaleString('de-DE')}\nGrafikstufe: ${opt.gq} · Auflösung ${innerWidth}×${innerHeight} · Pixelfaktor ${R.getPixelRatio().toFixed(2)}\nGrafikchip: ${gpu}\n`+
-  rows.map(r=>`${r[0].padEnd(12)} Ø ${f(r[1])} FPS · Median ${f(r[2])} · langsamste 1 %: ${f(r[3])} · ${f(r[4])} Aufrufe · ${k(r[5])} Dreiecke`).join('\n');
+  rows.map(r=>`${r[0].padEnd(12)} Ø ${f(r[1])} FPS · Median ${f(r[2])} · langsamste 1 %: ${f(r[3])} · ${f(r[4])} Aufrufe · ${k(r[5])} Dreiecke · Ruckler über 50 ms: ${r[6]}`).join('\n');
  BENCH.res=txt;try{localStorage.setItem('skyward75_messflug',txt)}catch(e){}console.log(txt);
  const worst=Math.min(...rows.map(r=>r[1]||999)),ok=worst>=30;
  end(true,(ok?'Alle Abschnitte im Schnitt mit mindestens 30 Bildern pro Sekunde.':'Mindestens ein Abschnitt liegt im Schnitt unter 30 Bildern pro Sekunde.')+'\n\n'+rows.map(r=>`${r[0]}: Ø ${f(r[1])} FPS, langsamste 1 %: ${f(r[3])} FPS`).join('\n'));
