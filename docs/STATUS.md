@@ -731,3 +731,22 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - **Wasser bei Nacht:** Die Eigenfarbe des Wassers hing nicht am Licht und leuchtete nachts türkis. Jetzt folgt sie der Helligkeit der Sonne bzw. des Mondes, auf allen Stufen.
 - Schon vorher vorhanden: Fenster in der Stadt, Straßenlichter, Brückenbeleuchtung, Bahn- und Rollwegfeuer.
 - **Fehler behoben:** Wenn die Bodentexturen schneller geladen waren als das Grafikmodul, blieben die Fototexturen ausgeschaltet; die Konsole meldete „Bodentexturen fehlen“. Jetzt wird kurz gewartet.
+
+## Pilot und Bootsbesatzung mit mehr Details
+
+- Neues Modul `32b-pilot-details.js`. Es ergänzt das vorhandene, bewegliche Pilotenmodell; Gelenke und Animationen bleiben gleich.
+- Neu am Modell:
+  - Sauerstoffschlauch von der Maske über die Brust.
+  - Visierband und goldener Mittelstreifen am Helm.
+  - US-Flagge an der linken Schulter, Namensschild auf der Brust.
+  - Taschen der Anti-G-Hose, Kniebrett mit Band am rechten Oberschenkel.
+  - Handschuhe mit Daumen und Stulpe, Stiefel mit runder Spitze und Absatz.
+- Gilt auch für die Besatzung von Boot und Hubschrauber, die dasselbe Modell nutzt.
+- **Grenze:** Gesicht und Körperform bleiben wie bisher; den neuen Menschenbaukasten nutzt der Pilot nicht, damit die Animationen erhalten bleiben.
+
+## Bewegliche Fluggastbrücken
+
+- Rotunde fest; Tunnel, Kabine und Stützbein sind Instanzen. Das sind drei Zeichenaufrufe für alle Brücken, sichtbar unter 11 km.
+- Steht eine Maschine am Stand (abgestellt oder in Abfertigung), fährt die Brücke in etwa 9 s an die vordere linke Tür.
+- Beim Zurückschieben und an leeren Ständen zieht sie sich auf etwa 40 % ihrer Länge zurück.
+- Test (simuliert): 10 min Flughafenbetrieb in SFO. Brücken an belegten Ständen fahren aus, beim Pushback wieder ein.

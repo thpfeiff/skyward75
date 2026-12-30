@@ -53,7 +53,7 @@ function slot(name){const f=FL[name];if(!f.free.length)return -1;const i=f.free.
 function unslot(name,i){if(i<0)return;const f=FL[name];f.m.setMatrixAt(i,_m4.makeScale(0,0,0));f.m.instanceMatrix.needsUpdate=true;f.free.push(i);f.free.sort((a,b)=>b-a);f.used.delete(i);flCount(f)}
 function put(name,i,p,yaw,pitch=0,roll=0,sc=1){if(i<0)return;const f=FL[name];_e.set(pitch,yaw,roll,'YXZ');_q.setFromEuler(_e);_s.set(sc,sc,sc);f.m.setMatrixAt(i,_m4.compose(p,_q,_s));f.m.instanceMatrix.needsUpdate=true}
 /* ---------- Aufbau je Flughafen ---------- */
-const AIRL=[],OSMPOOL={};const POOLTEX=new T.CanvasTexture(cv(128,(c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,n,n)}));const glassN=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:true});
+const AIRL=[],OSMPOOL={},BRG={L:[],m:null};const POOLTEX=new T.CanvasTexture(cv(128,(c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,n,n)}));const glassN=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:true});
 for(const id in AL){const L=AL[id],a=AIRP.find(x=>x.id===id),el=a.el,F=[],WF=[],LP=[],LC=[],gates=[],rws=RWY.filter(r=>r.a===a);
  const dRw=(p)=>{let m=1e9;for(const r of rws){const dx=p.x-r.A.x,dz=p.z-r.A.z,s=dx*r.d.x+dz*r.d.z,c=Math.abs(dx*r.n.x+dz*r.n.z);if(s>-300&&s<r.L+300)m=Math.min(m,c)}return m};
  const addB=(x,z,yaw,parts,wparts)=>{const o=new T.Object3D();o.position.set(x,el,z);o.rotation.y=yaw;o.updateMatrixWorld();for(const f of parts)F.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())]);if(wparts)for(const f of wparts)WF.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())])};
@@ -150,8 +150,8 @@ function aptLife(A,dt){const L=A.L,el=A.el;
  for(const o of [...A.ac]){o.t+=dt;const r=o.r;
   if(o.ph==='fin'){o.s+=o.v*dt;const gp=el+Math.max(0,(350-o.s))*Math.tan(3*D);o.p.copy(r.A).addScaledVector(r.d,o.s);o.p.y=Math.max(el,gp);o.yaw=Math.atan2(-r.d.x,-r.d.z);o.pit=-.02;if(o.s>=350){o.ph='roll';o.pit=0}}
   else if(o.ph==='roll'){o.v=Math.max(17,o.v-2.6*dt);o.s+=o.v*dt;o.p.copy(r.A).addScaledVector(r.d,o.s);o.p.y=el;if(o.v<=17.5){o.ph='taxiIn';o.path=arrPath(A,o);o.pi=0;if(Math.random()<.4){const v=vehNew(A,'follow',o.path[1].clone(),o.yaw);if(v){v.lead=o;o.veh.push(v)}}}}
-  else if(o.ph==='taxiIn'){if(!o.msh&&o.gate&&o.gate.nd&&o.pi>=o.path.length-3){o.msh=1;const g=o.gate;pplAdd(A,o,'sg',g.pos.clone().addScaledVector(g.nd,LT[o.k].len*.5+14),Math.atan2(g.nd.x,g.nd.z))}if(follow(o,dt,o.pi<2?14:9)){o.ph='park';o.t=0;setTimeout(()=>pplFree(o,'sg'),6000);o.yaw=o.gate.yaw;o.v=0;o.p.copy(o.gate.pos);o.stay=rnd(80,170);serve(A,o)}}
-  else if(o.ph==='park'){if(o.t>o.stay-25)for(const v of o.veh)v.ret=1;if(o.t>o.stay){o.ph='push';o.t=0;pplFree(o);const v=vehNew(A,'push',o.p.clone(),o.yaw);if(v){v.att=o;o.veh.push(v)}}}
+  else if(o.ph==='taxiIn'){if(!o.msh&&o.gate&&o.gate.nd&&o.pi>=o.path.length-3){o.msh=1;const g=o.gate;pplAdd(A,o,'sg',g.pos.clone().addScaledVector(g.nd,LT[o.k].len*.5+14),Math.atan2(g.nd.x,g.nd.z))}if(follow(o,dt,o.pi<2?14:9)){o.ph='park';o.t=0;o.gate.occ=o;setTimeout(()=>pplFree(o,'sg'),6000);o.yaw=o.gate.yaw;o.v=0;o.p.copy(o.gate.pos);o.stay=rnd(80,170);serve(A,o)}}
+  else if(o.ph==='park'){if(o.t>o.stay-25)for(const v of o.veh)v.ret=1;if(o.t>o.stay){o.ph='push';o.t=0;if(o.gate)o.gate.occ=null;pplFree(o);const v=vehNew(A,'push',o.p.clone(),o.yaw);if(v){v.att=o;o.veh.push(v)}}}
   else if(o.ph==='push'){const ac=o.gate.out;o.p.addScaledVector(ac,1.6*dt);o.yaw+=dt*.02;if(o.t>32){o.ph='taxiOut';o.dr=rwOf(A,L.dep[(Math.random()*L.dep.length)|0]);o.path=depPath(A,o,o.dr);o.pi=0;o.gate.busy=0;o.gate=null;for(const v of o.veh)if(v.att===o){v.att=null;v.ret=1}}}
   else if(o.ph==='taxiOut'){if(follow(o,dt,10)){o.ph='hold';o.t=0;o.v=0}}
   else if(o.ph==='hold'){const r2=o.dr;const sd2=tside(A,r2),want=Math.atan2(r2.n.x*sd2,r2.n.z*sd2);o.yaw+=clamp(wrap(want-o.yaw),-dt*.4,dt*.4);
@@ -176,7 +176,7 @@ function aptLife(A,dt){const L=A.L,el=A.el;
  for(const v of A.bus)if(v.path&&v.pi>=v.path.length){v.li=1-v.li;v.path=[v.loop[v.li]];v.pi=0;v.w=8}
 }
 /* statische Belegung: einige Gates mit parkenden Flugzeugen und Fahrzeugen, Kleinflugzeuge auf den GA-Plätzen */
-function aptStatic(){const pr=JHI?.55:.3;for(const A of AIRL){for(const g of A.gates){if(Math.random()<pr){const o=acNew(A,g.k,'static');if(!o)continue;o.p.copy(g.pos);o.yaw=g.yaw;g.busy=2;o.gate=g;acPut(o);if(g.door&&Math.random()<.75){const sv=standVeh(A,o,g,1);if(sv)o.veh.push(...sv)}
+function aptStatic(){const pr=JHI?.55:.3;for(const A of AIRL){for(const g of A.gates){if(Math.random()<pr){const o=acNew(A,g.k,'static');if(!o)continue;o.p.copy(g.pos);o.yaw=g.yaw;g.busy=2;o.gate=g;g.occ=o;acPut(o);if(g.door&&Math.random()<.75){const sv=standVeh(A,o,g,1);if(sv)o.veh.push(...sv)}
    if(Math.random()<.6){/* Catering an der hinteren rechten Tür bzw. Schlepper mit Gepäckwagen hinter dem Flügel, nicht unter Flügel und Triebwerk */const ln_=LT[g.k].len,R_={n:1.98,w:2.95,r:1.5}[g.k],rt=V(g.out.z,0,-g.out.x),ct=Math.random()<.5,vp=ct?g.pos.clone().addScaledVector(g.out,ln_*.36).addScaledVector(rt,R_+2.4):g.pos.clone().addScaledVector(g.out,ln_*.3).addScaledVector(rt,R_+9);const v=vehNew(A,ct?'cater':'tug',vp,ct?Math.atan2(rt.x,rt.z):g.yaw+Math.PI/2);if(v){v.static=1;_p.copy(v.p);_p.y=A.el+.05;put(v.k,v.i,_p,v.yaw)}}}}
   for(const[la0,lo0,la1,lo1]of A.L.ga){const p0=gv(la0,lo0,A.el),p1=gv(la1,lo1,A.el),d=p1.clone().sub(p0),n=Math.max(1,d.length()/16|0);for(let k=0;k<n;k++){if(Math.random()<.25)continue;const i=slot('ga');put('ga',i,p0.clone().lerp(p1,k/n).setY(A.el),Math.atan2(-d.z,d.x)+Math.PI/2)}}}
  /* kleine Plätze: Reihen von Kleinflugzeugen am Vorfeld des ersten Rollwegs */
@@ -190,7 +190,7 @@ function aptEmergency(p){for(const A of AIRL){if(A.c.distanceTo(p)>4500)continue
 {const c0=crash;crash=function(t){const p=P&&P.pos.clone();c0(t);if(p)aptEmergency(p)}}
 /* Positionslichter der Verkehrsflugzeuge: ein Punktwolken-Aufruf für alle */
 const ACL=(()=>{const n=3*72,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const m=new T.Points(g,new T.PointsMaterial({size:2.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));m.frustumCulled=false;S.add(m);return m})();
-function aptLifeUp(dt){const c=cam.position,dk=DK[G.env]||0;let any=false;const ap=ACL.geometry.attributes.position,ac=ACL.geometry.attributes.color;let li=0;const bl=(performance.now()/1000)%1.2<.1;
+function aptLifeUp(dt){brgUp(Math.min(dt,.1));if(BRG.m){const v=AIRL.some(A=>cam.position.distanceTo(A.c)<11000);BRG.m.tun.visible=BRG.m.cab.visible=BRG.m.leg.visible=v}const c=cam.position,dk=DK[G.env]||0;let any=false;const ap=ACL.geometry.attributes.position,ac=ACL.geometry.attributes.color;let li=0;const bl=(performance.now()/1000)%1.2<.1;
  for(const A of AIRL){const d=c.distanceTo(A.c),near=d<25000;A.grp.visible=d<34000;if(A.lights)A.lights.visible=A.grp.visible&&dk>.25;if(A.pools){A.pools.visible=A.grp.visible&&dk>.2;A.pools.material.opacity=clamp((dk-.2)/.5,0,1)*.55}
   if(A.wm){A.wm.material.color.copy(A.wm.material.userData.day).lerp(A.wm.material.userData.night,clamp((dk-.15)/.5,0,1))}
   if(near){any=true;if(G.mode!=='pause')aptLife(A,Math.min(dt,.1))}
@@ -207,11 +207,10 @@ function termEdges(OS){const E=[];for(const b of OS.bld){if(!(b.k==='t'||(b.h>=9
  for(let i=0;i<pts.length;i++){const[a,c]=pts[i],[d,e]=pts[(i+1)%pts.length];if(Math.hypot(d-a,e-c)>.5)E.push([a,c,d,e])}}return E}
 function nearEdge(E,p){let best=null,bd=1e9;for(const[a,c,d,e]of E){const ex=d-a,ez=e-c,L2=ex*ex+ez*ez,t=clamp(((p.x-a)*ex+(p.z-c)*ez)/L2,0,1),x=a+ex*t,z=c+ez*t,dd=Math.hypot(p.x-x,p.z-z);if(dd<bd){bd=dd;best=V(x,0,z)}}return best&&{p:best,d:bd}}
 /* Fluggastbrücke: Rotunde am Terminal, Tunnel, Kabine an der vorderen linken Tür, Stützbein mit Rädern */
-function jetBridge(F,el,root,door,dh){const d=door.clone().sub(root);d.y=0;const L=d.length();if(L<6)return;d.normalize();const yaw=Math.atan2(d.x,d.z),put_=(p,parts)=>{const o=new T.Object3D();o.position.set(p.x,el,p.z);o.rotation.y=yaw;o.updateMatrixWorld();for(const f of parts)F.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())])};
- put_(root,[...box('#aeb4b8',0,0,0,4.6,dh+3.4,4.6,'#8e9599'),...box('#5d646a',0,dh-.3,0,4.8,.3,4.8)]);
- const tl=L-3.2,mid=root.clone().addScaledVector(d,tl/2+1.2);put_(mid,[...box('#c3c8cb',0,dh-.1,0,3,3,tl,'#a9afb3'),...box('#3a4650',1.52,dh+.9,0,.04,.9,tl*.94),...box('#3a4650',-1.52,dh+.9,0,.04,.9,tl*.94)]);
- const cab=root.clone().addScaledVector(d,L-1.6);put_(cab,[...box('#6e757b',0,dh-.3,0,4.2,3.3,3.2,'#5a6166'),...box('#2b2f33',0,dh-.3,1.65,3.6,3,.3)]);
- const leg=root.clone().addScaledVector(d,L*.72);put_(leg,[...box('#5d6368',0,.9,0,.5,dh-1.1,.5),...box('#5d6368',0,.5,0,2.8,.5,1),...box('#1d1f21',-1.1,0,0,.6,.9,.9),...box('#1d1f21',1.1,0,0,.6,.9,.9)])}
+/* Fluggastbrücke: Rotunde fest im Flughafen-Mesh; Tunnel, Kabine und Stützbein beweglich (BRG, Instanzen) */
+function jetBridge(F,el,root,door,dh,gate){const d=door.clone().sub(root);d.y=0;const L=d.length();if(L<6)return;d.normalize();const yaw=Math.atan2(d.x,d.z),o=new T.Object3D();o.position.set(root.x,el,root.z);o.rotation.y=yaw;o.updateMatrixWorld();
+ for(const f of[...box('#aeb4b8',0,0,0,4.6,dh+3.4,4.6,'#8e9599'),...box('#5d646a',0,dh-.3,0,4.8,.3,4.8)])F.push([f[0],...f.slice(1).map(v=>V(...v).applyMatrix4(o.matrixWorld).toArray())]);
+ BRG.L.push({root:root.clone().setY(el),d,yaw,L,dh,gate,e:0,i:BRG.L.length})}
 function osmGates(id,OS,el,gates,LP,LC,F){const S=[];const TE=termEdges(OS);for(const q of OS.pp){const p=gv(q[0],q[1],el);if(rwyZone(p.x,p.z,30))continue;S.push({q,p})}
  for(const s of S){let d=1e9;for(const t of S)if(t!==s)d=Math.min(d,s.p.distanceTo(t.p));s.sp=d}
  for(const s of S){if(s.sp<30)continue;let out;if(s.q[3]==='l'&&s.q.length>5){/* Abstelllinie: Ende näher am Rollweg = Einfahrt, anderes Ende = Halteposition der Bugnase */const b=gv(s.q[4],s.q[5],el),na=txNear(id,s.p,300),nb=txNear(id,b,300);
@@ -222,7 +221,7 @@ function osmGates(id,OS,el,gates,LP,LC,F){const S=[];const TE=termEdges(OS);for(
   const gate={g:s.p.clone().addScaledVector(out,-8),out,pos,E,en:en2,k,yaw:Math.atan2(out.x,out.z),busy:0,pier:s.q[2]||''};gates.push(gate);
   /* Tür vorn links; Brücke nur, wenn ein Terminal links der Maschine in Reichweite ist */{const nd=out.clone().negate(),left=V(-out.z,0,out.x),R={n:1.98,w:2.95,r:1.5}[k],dh=LT[k].gh-.6;
    const door=pos.clone().addScaledVector(nd,ln*.5-(k==='w'?9:5.8)).addScaledVector(left,R+.15);gate.door=door;gate.left=left;gate.nd=nd;gate.dh=dh;
-   const ne=TE.length?nearEdge(TE,door):null;if(ne&&ne.d>6&&ne.d<52&&ne.p.clone().sub(pos).dot(left)>1.5&&ne.p.clone().sub(door).dot(nd)>-4){const root=ne.p.clone().addScaledVector(ne.p.clone().sub(door).setY(0).normalize(),-2);jetBridge(F,el,root,door.clone().addScaledVector(left,1.2),dh);gate.bridge=1}}
+   const ne=TE.length?nearEdge(TE,door):null;if(ne&&ne.d>6&&ne.d<52&&ne.p.clone().sub(pos).dot(left)>1.5&&ne.p.clone().sub(door).dot(nd)>-4){const root=ne.p.clone().addScaledVector(ne.p.clone().sub(door).setY(0).normalize(),-2);jetBridge(F,el,root,door.clone().addScaledVector(left,1.2),dh,gate);gate.bridge=1}}
   /* Betonfläche unter der Abstellposition */{const sd=V(out.z,0,-out.x),hl=ln*.6+6,hw=LT[k].span*.5+5,c=pos.clone();const q=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_));F.push(['#808286',...q.map(v=>[v.x,el+.09,v.z])]);F.push(['#d9b23a',...[[-.2,-hl],[.2,-hl],[.2,hl],[-.2,hl]].map(([a_,b_])=>c.clone().addScaledVector(sd,a_).addScaledVector(out,b_)).map(v=>[v.x,el+.11,v.z])])}
   if(gates.length%3===0){const mp=s.p.clone().addScaledVector(V(out.z,0,-out.x),s.sp*.5).addScaledVector(out,-6);LP.push(mp.x,el+22.5,mp.z);LC.push(1,.86,.62);
    /* Vorfeldmast mit Strahlerkopf und Lichtkegel am Boden (nachts) */F.push(...box('#8d9399',mp.x,el,mp.z,.6,22,.6).map(f=>[f[0],...f.slice(1)]),...box('#cfd3d6',mp.x,el+22,mp.z,3,.8,1.4).map(f=>[f[0],...f.slice(1)]));(OSMPOOL[id]=OSMPOOL[id]||[]).push(mp.clone().addScaledVector(out,14))}}
@@ -238,3 +237,13 @@ function osmDep(A,o,r){const id=A.id,g=o.gate;if(!g)return null;const sd=tside(A
  const hold=txNear(id,r.A.clone().addScaledVector(r.d,70).addScaledVector(r.n,sd*(r.w/2+75)),400,v=>{const dx=v.x-r.A.x,dz=v.z-r.A.z,c=Math.abs(dx*r.n.x+dz*r.n.z),s_=dx*r.d.x+dz*r.d.z;return c>r.w/2+30&&c<220&&s_>-60&&s_<500&&!rwHit(v.x,v.z)});
  const ge=g.en!=null?g.en:txNear(id,g.E,200);if(hold==null||ge==null)return null;const P_=txPath(id,ge,hold);if(!P_)return null;
  const h=TXG[id].nodes.get(hold),dx=h.x-r.A.x,dz=h.z-r.A.z,s_=dx*r.d.x+dz*r.d.z;o.lineS=Math.max(60,s_+40);return P_.map(p=>p.setY(A.el))}
+
+/* Bewegliche Brückenteile: ausgefahren, solange eine Maschine am Stand steht (abgestellt oder in Abfertigung), sonst eingezogen.
+   Tunnel als Einheitsquader in der Länge skaliert, Kabine und Stützbein folgen. Drei Zeichenaufrufe für alle Brücken. */
+{const n=BRG.L.length;if(n){const tun=mesh([...box('#c3c8cb',0,0,.5,3,3,1,'#a9afb3'),...box('#3a4650',1.52,1,.5,.04,.9,.94),...box('#3a4650',-1.52,1,.5,.04,.9,.94)]).geometry,
+  cab=mesh([...box('#6e757b',0,0,0,4.2,3.3,3.2,'#5a6166'),...box('#2b2f33',0,0,1.65,3.6,3,.3)]).geometry,leg=mesh([...box('#5d6368',0,.9,0,.5,1,.5),...box('#5d6368',0,.5,0,2.8,.5,1),...box('#1d1f21',-1.1,0,0,.6,.9,.9),...box('#1d1f21',1.1,0,0,.6,.9,.9)]).geometry;
+  const mk=g=>{const m=new T.InstancedMesh(g,instMat,n);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(m);return m};BRG.m={tun:mk(tun),cab:mk(cab),leg:mk(leg)};for(const b of BRG.L){b.e=b.gate.occ?1:0;brgPut(b)}}}
+function brgPut(b){const M=BRG.m,f=.42+.58*b.e,tl=(b.L-3.2)*f,yq=new T.Quaternion().setFromAxisAngle(V(0,1,0),b.yaw),p=b.root.clone().addScaledVector(b.d,1.2);p.y+=b.dh-.1;
+ M.tun.setMatrixAt(b.i,_m4.compose(p,yq,V(1,1,tl)));const c=b.root.clone().addScaledVector(b.d,1.2+tl+1.6);c.y+=b.dh-.3;M.cab.setMatrixAt(b.i,_m4.compose(c,yq,V(1,1,1)));
+ const l=b.root.clone().addScaledVector(b.d,1.2+tl*.72);M.leg.setMatrixAt(b.i,_m4.compose(l,yq,V(1,(b.dh-.2)/1.9,1)));M.tun.instanceMatrix.needsUpdate=M.cab.instanceMatrix.needsUpdate=M.leg.instanceMatrix.needsUpdate=true}
+function brgUp(dt){if(!BRG.m)return;for(const b of BRG.L){const o=b.gate.occ,want=o&&(o.ph==='park'||o.ph==='static')?1:0;if(Math.abs(b.e-want)<.001)continue;b.e+=clamp(want-b.e,-dt/9,dt/9);brgPut(b)}}
