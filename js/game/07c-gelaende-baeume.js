@@ -230,6 +230,18 @@ const CREW=[];let crewIM=null,crewIM2=null;
  const spots=[[20,-140],[22,-124],[20,-106],[-1,-150],[17,-150],[-1,-70],[16,-77],[30,60],[28,64],[24,90],[24,108],[22,128],[-44,-50],[-44,-12],[-34,24],[-36,50],[-20,96],[-30,108],[33,-40],[30,-44],[34,-80],[16,-60],[-1,-112],[18,-116],[-44,6],[-22,130],[20,140],[22,40]];
  /* eine Figur, Weste und Helm (cranial) weiß, über Instanzfarbe eingefärbt: alle Figuren in einem Zeichenaufruf */
  /* Figur in zwei Teilen: Trikot, Schwimmweste, Ärmel und Helm (cranial) in Westenfarbe; Hose, Stiefel, Gesicht, Brille, Reflexstreifen neutral */
+ /* Sicherheitsabstand: keine Figur auf den Katapultbahnen (±12 m, dazu 25 m hinter dem Startpunkt für Strahlabweiser und Abgas),
+    im Landebereich des Winkeldecks (±16 m) oder auf den Bahnen der Läufer dorthin; zu nahe Plätze werden seitlich an den Rand verschoben */
+ const segD=(x,z,ax,az,bx,bz)=>{const ex=bx-ax,ez=bz-az,L2=ex*ex+ez*ez,t=Math.max(0,Math.min(1,((x-ax)*ex+(z-az)*ez)/L2));return Math.hypot(x-ax-ex*t,z-az-ez*t)};
+ const LANES=[[7,-80,0,84],[-9,-80,0,84],[-17,6,.09,95],[-29,1,.09,95]].map(([x,z,a,L])=>[x,z+25,x-Math.sin(a)*L,z-Math.cos(a)*L,12]);
+ LANES.push([RW0.x,RW0.z+10,RW0.x+RWD.x*262,RW0.z+RWD.z*262,16]);
+ const deckSafe=(x,z)=>inPoly(x,z,DP)&&inPoly(x+2.5,z,DP)&&inPoly(x-2.5,z,DP)&&inPoly(x,z+2.5,DP)&&inPoly(x,z-2.5,DP)&&LANES.every(([ax,az,bx,bz,w])=>segD(x,z,ax,az,bx,bz)>w);
+ const fixSpot=([x,z])=>{if(deckSafe(x,z))return[x,z];for(let k=2;k<=26;k+=2)for(const sx of(x>0?[1,-1]:[-1,1])){const nx=x+sx*k;if(deckSafe(nx,z)&&deckSafe(nx*.97,z))return[nx,z]}return null};
+ {/* sonst nächster sicherer Platz im 2-m-Raster, nicht in der Insel und mit 3 m Abstand zu anderen Figuren */const taken=[];const isl=(x,z)=>x>24&&x<40&&z>5&&z<56;
+  for(let i=0;i<spots.length;i++){let f=fixSpot(spots[i]);if(f&&(isl(f[0],f[1])||taken.some(t=>Math.hypot(t[0]-f[0],t[1]-f[1])<3)))f=null;
+   if(!f){const[x0,z0]=spots[i];let bd=1e9;for(let x=-46;x<=38;x+=2)for(let z=-160;z<=160;z+=2){if(!deckSafe(x,z)||isl(x,z)||taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<3))continue;const d=Math.hypot(x-x0,z-z0);if(d<bd){bd=d;f=[x,z]}}}
+   spots[i]=f||spots[i];taken.push(spots[i])}}
+ window.__deckSafe=deckSafe;
  /* Figuren aus dem Menschenbaukasten (06b): stehen, gehen (im Wechsel gespiegelt), einweisen (gelbe Westen) */
  const N=spots.length,WK={7:[24,90],13:[-44,-50],20:[33,-40],25:[-30,108],2:[22,-124]},isSig=k=>!WK[k]&&k%7===0;
  /* nur so viele Instanzen je Pose wie Figuren sie brauchen: Stehen (alle außer Einweisern), Gehen (nur Läufer), Einweisen */
@@ -237,7 +249,7 @@ const CREW=[];let crewIM=null,crewIM2=null;
  const HS=[humanIM('stand','deck',n0),humanIM('walk','deck',n1),humanIM('signal','deck',n2)];HS.IX=IX;
  HS[1].a.material.side=HS[1].b.material.side=HS[1].c.material.side=T.DoubleSide;crewIM=new T.Group();for(const h of HS)crewIM.add(h.a,h.b,h.c);window.__crewHS=HS;
  spots.forEach(([x,z],k)=>{const dx=(sr()-.5)*2,dz=(sr()-.5)*2,col=new T.Color(C[k%C.length]).convertSRGBToLinear(),sk=SKINS[(k*7+3)%SKINS.length];for(let i=0;i<3;i++)if(IX[i][k]!==undefined)HS[i].color(IX[i][k],col,sk);
-  const p=V(x+dx,DECK,z+dz);CREW.push({p,a:p.clone(),b:WK[k]?V(WK[k][0],DECK,WK[k][1]):null,h:Math.random()*6.28,t:Math.random()*6,ph:Math.random()*6.28,go:0,sig:isSig(k)})});
+  const jx=deckSafe(x+dx,z+dz)?dx:0,jz=deckSafe(x+dx,z+dz)?dz:0;const p=V(x+jx,DECK,z+jz);let wb=WK[k]?fixSpot(WK[k]):null;if(wb)for(let t=0;t<=1;t+=.05)if(!deckSafe(p.x+(wb[0]-p.x)*t,p.z+(wb[1]-p.z)*t)){wb=null;break}CREW.push({p,a:p.clone(),b:wb?V(wb[0],DECK,wb[1]):null,h:Math.random()*6.28,t:Math.random()*6,ph:Math.random()*6.28,go:0,sig:isSig(k)})});
  const m=new T.Matrix4(),q=new T.Quaternion();CREW.forEach((c,k)=>{q.setFromAxisAngle(V(0,1,0),c.h);m.compose(c.p,q,V(1,1,1));crewPut(k,m,false,0)});crewFlush();ship.add(crewIM)}
 /* Pose je Figur wählen: die anderen beiden Instanzen bleiben unsichtbar (Maßstab 0) */
 function crewPut(k,m,moving,ph){const HS=window.__crewHS,IX=HS.IX,c=CREW[k],w=c.sig?2:moving?1:0;for(let i=0;i<3;i++){const j=IX[i][k];if(j===undefined)continue;HS[i].set(j,i===w?(i===1&&Math.sin(ph)<0?_cmM.copy(m).multiply(_csM.makeScale(-1,1,1)):m):_czM)}}

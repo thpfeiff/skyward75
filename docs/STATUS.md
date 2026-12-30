@@ -660,3 +660,12 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Beispiel: „429 km/h · 1.800 m (+66 m)“.
   - Die Werte kommen aus der Bewegung des Ziels und sind leicht geglättet. Sie erscheinen auch beim Pfeil am Bildrand, wenn das Ziel nicht im Bild ist.
 - Test (simuliert): Air Force One fliegt im Einsatz „Geleitschutz“ 120 m/s; angezeigt werden 429 km/h.
+
+## Deck-Crew mit Sicherheitsabstand
+
+- **Anlass:** Beim Start standen Leute der Deck-Crew dicht am Jet oder direkt auf der Katapultbahn.
+- **Neu** (`07c`):
+  - **Sperrflächen:** jede Katapultbahn ±12 m auf ganzer Länge, dazu 25 m hinter dem Startpunkt (Strahlabweiser, Abgas), und der Landebereich des Winkeldecks ±16 m.
+  - Liegt ein Platz in einer Sperrfläche, rückt die Figur seitlich heraus. Geht das nicht, nimmt sie den nächsten sicheren Platz im 2-m-Raster, mit 2,5 m Abstand zur Deckkante, nicht in der Insel und mindestens 3 m neben anderen.
+  - **Läufer:** Kreuzt ihr Weg eine Sperrfläche, bleiben sie stehen.
+- **Test** (simuliert): In 40 s Spielzeit mit Messung alle 0,5 s stand keine der 28 Figuren in einer Sperrfläche oder außerhalb des Decks. Vorher lagen 9 Plätze auf oder an den Bahnen.
