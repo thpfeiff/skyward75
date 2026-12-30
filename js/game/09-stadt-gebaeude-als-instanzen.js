@@ -5,7 +5,7 @@ const roofMat=new T.MeshStandardMaterial({color:0x5a5a58,roughness:.9});
 const bMats={};for(const k in FAC){bMats[k]=new T.MeshStandardMaterial({map:FAC[k][0],emissiveMap:FAC[k][1],emissive:0xffffff,emissiveIntensity:0,roughness:k==='tow'?.35:.85,metalness:k==='tow'?.45:.05})}
 const unitBox=new T.BoxGeometry(1,1,1).translate(0,.5,0);
 {const i=unitBox.index.array;unitBox.setIndex([...i.slice(0,12),...i.slice(24),...i.slice(12,24)]);unitBox.clearGroups();unitBox.addGroup(0,24,0);unitBox.addGroup(24,12,1)}
-const BCH={};function addB(kind,x,z,w,d,h,rot,col){if(OSMB&&OSMB.covered(x,z))return;const k=kind+'|'+Math.floor((x+20000)/3000)+'|'+Math.floor((z+30000)/3000);(BCH[k]=BCH[k]||{kind,L:[]}).L.push([x,z,w,d,h,rot,col])}
+const BCH={};function addB(kind,x,z,w,d,h,rot,col){if(OSMB&&OSMB.covered(x,z))return;if(rwyZone(x,z,Math.hypot(w,d)/2))return;const k=kind+'|'+Math.floor((x+20000)/3000)+'|'+Math.floor((z+30000)/3000);(BCH[k]=BCH[k]||{kind,L:[]}).L.push([x,z,w,d,h,rot,col])}
 const SOMA=(x,z)=>{const[la,lo]=ll(x,z);return la<37.792&&la>37.755&&lo>-122.425&&lo<-122.385&&(la-37.7955)<(lo+122.3935)*.79};
 /* Markante Hochhäuser von San Francisco: Lage nach Kartenkenntnis (auf etwa 50 m genau, nicht vermessen), Höhe bis Dach/Spitze in m.
    [Name, Breite, Länge, Höhe, Drehung, Art, Farbe, Breitengrad, Längengrad]; Sonderformen (Pyramide, Zylinder, Spitzen) baut 10-wahrzeichen. */

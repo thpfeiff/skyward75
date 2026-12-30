@@ -5,6 +5,7 @@
    Rollwege, Vorfeld und Gebäude sind schematisch (Lage geschätzt), nicht vermessen. */
 const rwTex=(()=>{const t=new T.CanvasTexture(cv(256,(c,n)=>{c.fillStyle='#3e4042';c.fillRect(0,0,n,n);c.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<30;k++)c.fillRect(n*.3+Math.random()*n*.4,Math.random()*n,3,30);c.fillStyle='#e8e8e2';c.fillRect(n/2-2,0,4,n*.55)}));t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;return t})();
 const AIRG=[];
+const OSMA=(DATA.airports&&DATA.airports.ap)||{};/* echte Flughafendaten (13c); dann keine geschätzten Rollwege und Gebäude */
 {const CW=128,CH=512,CAP=360,SEG=61;
  for(const a of AIRP){const ends=[];for(const r of a.rw)ends.push([r,0],[r,1]);const nc=2+ends.length,cvs=document.createElement('canvas');cvs.width=CW*nc;cvs.height=CH;const c=cvs.getContext('2d');
   const asph=(x0,shade)=>{c.fillStyle=shade;c.fillRect(x0,0,CW,CH);for(let k=0;k<900;k++){const v=50+Math.random()*30|0;c.fillStyle=`rgba(${v},${v},${v+2},.35)`;c.fillRect(x0+Math.random()*CW,Math.random()*CH,1+Math.random()*2,1+Math.random()*2)}for(let k=0;k<14;k++){c.fillStyle='rgba(15,15,16,.18)';c.fillRect(x0+CW*.35+Math.random()*CW*.3,Math.random()*CH,2+Math.random()*4,20+Math.random()*60)}};
@@ -28,7 +29,7 @@ const AIRG=[];
    const at=(s,o=0)=>A.clone().addScaledVector(d,s).addScaledVector(n,o);
    /* Enden */for(const k of[0,1]){const[u0,u1]=cu(2+ei++);if(!k)quad(at(0,-w/2),at(0,w/2),at(CAP,w/2),at(CAP,-w/2),u0,u1,0,1);else quad(at(L,w/2),at(L,-w/2),at(L-CAP,-w/2),at(L-CAP,w/2),u0,u1,0,1)}
    /* Belag in 61-m-Stücken */{const[u0,u1]=cu(0);for(let s=CAP;s<L-CAP;s+=SEG){const s1=Math.min(s+SEG,L-CAP),f=(s1-s)/SEG;quad(at(s,-w/2),at(s,w/2),at(s1,w/2),at(s1,-w/2),u0,u1,1,1-f)}}
-   /* Rollweg parallel, Verbindungen an Enden und Mitte */if(!a.closed){const side=a.rw.length>2?(r===a.rw[0]?-1:1):1,off=side*(w/2+(a.big?190:110)),tw=a.big?23:15,[t0,t1]=cu(1);
+   /* Rollweg parallel, Verbindungen an Enden und Mitte */if(!a.closed&&!OSMA[a.id]){const side=a.rw.length>2?(r===a.rw[0]?-1:1):1,off=side*(w/2+(a.big?190:110)),tw=a.big?23:15,[t0,t1]=cu(1);
     for(let s=-40;s<L+40;s+=SEG){const s1=Math.min(s+SEG,L+40);quad(at(s,off-tw/2),at(s,off+tw/2),at(s1,off+tw/2),at(s1,off-tw/2),t0,t1,0,(s1-s)/SEG)}
     for(const s of[20,L/2,L-20]){const o0=side*w/2,o1=off;const p0=at(s-tw/2,Math.min(o0,o1)),p1=at(s+tw/2,Math.min(o0,o1)),p2=at(s+tw/2,Math.max(o0,o1)),p3=at(s-tw/2,Math.max(o0,o1));for(const p of[p0,p1,p2,p3])p.y-=.03;quad(p0,p1,p2,p3,t0,t0+(t1-t0)*.25,0,1)}
     /* Vorfeld und Gebäude am ersten Rollweg der Hauptpiste */if(r===a.rw[0]&&a.id!=='SFO'){const ao=off+side*(tw/2+90),ap0=at(L*.3,ao-side*80),ap1=at(L*.7,ao-side*80),ap2=at(L*.7,ao+side*80),ap3=at(L*.3,ao+side*80);for(const p of[ap0,ap1,ap2,ap3])p.y-=.02;quad(ap0,ap1,ap2,ap3,t0,t0+(t1-t0)*.25,0,1);
@@ -48,6 +49,6 @@ const AIRG=[];
    lights=new T.Points(lg,new T.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));lights.visible=false;grp.add(lights)}
   S.add(grp);AIRG.push({a,grp,lights,c:ctr.multiplyScalar(1/(2*a.rw.length))})}}
 /* Sichtbarkeit nach Entfernung, Befeuerung bei Dämmerung und Nacht */
-function airUp(){const dk=DK[G.env]||0;for(const g of AIRG){const d2=cam.position.distanceToSquared(g.c);g.grp.visible=d2<1.2e9;if(g.lights)g.lights.visible=g.grp.visible&&dk>.25&&d2<6.4e8}}
+function airUp(){const dk=DK[G.env]||0;for(const id in OSMA){const o=OSMA[id];if(o.grp)o.grp.visible=cam.position.distanceToSquared(o.c)<(o.bld.length>600?1.0e8:2.0e8)}for(const g of AIRG){const d2=cam.position.distanceToSquared(g.c);g.grp.visible=d2<1.2e9;if(g.lights)g.lights.visible=g.grp.visible&&dk>.25&&d2<6.4e8}}
 LM.r28r={A:gv(37.61353362,-122.35714112),B:gv(37.62873872,-122.39339187)};
 /* Terminals und Tower von SFO jetzt im Flughafenbetrieb (16b) */

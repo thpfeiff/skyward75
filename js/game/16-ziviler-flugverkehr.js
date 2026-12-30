@@ -1,7 +1,5 @@
 /* ---------- Ziviler Flugverkehr ---------- */
-function airliner(tail='#1f4f8a'){const o=new T.Group(),W='#f2f2ef',B='#c9ccd0';o.add(part([...ell(W,B,[[-19,.1,.1],[-18,1.4,1.4],[-14,2,2],[12,2,2],[17,1.1,1.4,.6],[19.5,.2,.3,1.3]],16),
-   ...sym(W,[1.8,-.8,-3],[17,-.2,5],[17,-.2,6.6],[1.8,-.8,4]),...sym(W,[.8,1.1,14],[6.5,1.4,17.6],[6.5,1.4,19],[.8,1.1,19]),[tail,[0,1.6,11.5],[0,9,17.2],[0,9,19.6],[0,1.8,19.4]],...sym(tail,[0,1.92,-12],[0,1.92,12],[0,1.4,12],[0,1.4,-12])],mat));
-  for(const x of[-6,6])o.add(part(ell('#d8dadd','#c1c4c8',[[-2.6,.9,.9],[-2,1.25,1.25],[1.8,1.1,1.1],[2.4,.6,.6]],12),mat,x,-1.8,-1.5));const gr=mesh([...box('#d8dcdc',0,-3.6,-13,.3,1.6,.3),...box('#d8dcdc',3,-3.6,2,.4,1.8,.4),...box('#d8dcdc',-3,-3.6,2,.4,1.8,.4),...box('#1a1a1a',0,-4,-13,.6,.7,.9),...box('#1a1a1a',3,-4,2,.9,.9,1.6),...box('#1a1a1a',-3,-4,2,.9,.9,1.6)]);o.add(gr);o.userData.gear=gr;
+function airliner(tail='#1f4f8a'){const o=new T.Group(),g=jetGeos('n',{gear:false}),bm=new T.Mesh(g.body,jetMat('n'));o.add(bm);o.add(new T.Mesh(g.tail,new T.MeshStandardMaterial({color:new T.Color(tail).convertSRGBToLinear(),roughness:.4})));const gr=new T.Group();o.add(gr);o.userData.gear=gr;
   navLights(o,3,40);const s=glow('#ffffff',3,{blink:[1.2,.08],min:.006});s.position.set(0,-2,0);o.add(s);const ll=glow('#fff6e0',3,{min:.008,night:1});ll.position.set(0,-2,-17);o.add(ll);o.userData.ll=ll;shade(o);S.add(o);return o}
 /* Landungen und Starts an SFO und Oakland laufen jetzt im Flughafenbetrieb (16b); hier bleiben Reiseflug und Kleinflugzeug */
 const PLANES=[];{

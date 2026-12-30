@@ -110,6 +110,6 @@ In den Einstellungen „Tageszeit“ wählen: wie Einsatz, jetzt (echte Uhrzeit 
 ## Fremde Daten und Texturen
 
 - **Bodentexturen:** Fotos von [Poly Haven](https://polyhaven.com), Lizenz CC0. Autoren: Rob Tuytel, Greg Zaal, Dario Barresi. Liste in `assets/textures/quellen.json`.
-- **Gebäude:** © OpenStreetMap-Mitwirkende, Lizenz ODbL (`data/buildings.json`).
+- **Gebäude und Flughäfen (Rollwege, Vorfelder, Abstellplätze, Flughafengebäude):** © OpenStreetMap-Mitwirkende, Lizenz ODbL (`data/buildings.json`, `data/airports.json`).
 - **Höhenmodell:** frei verfügbare Daten (siehe `LICENSES.md`).
 - Alle Flugzeug-, Schiffs-, Brücken- und Wahrzeichenmodelle sind im Code selbst gebaut. Aus anderen Flugsimulatoren wurde nichts übernommen.

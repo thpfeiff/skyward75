@@ -31,7 +31,7 @@ if(surv&&G.mode!=='menu'&&surv.ph!=='dead'){survHud();return}if(G.mode==='menu'|
   /* Ziel */
   const T0=tgt||(G.home?{pos:V(0,DECK+10,P.pos.z>300?60:2600),vel:V(),kind:'home'}:null);
   if(T0&&P.st==='air'){const s=prj(T0.pos),d=T0.pos.distanceTo(P.pos),hot=lock===1&&foes.includes(T0),c=hot?'#ff8a6c':'#fff1de',lo=land?Hh-70:Hh-250;H.strokeStyle=c;H.lineWidth=2;
-    const name={gate:'Tor',raft:'Rettungsinsel',cargo:T0.vip?'Regierungsmaschine':'Frachter',drone:'Bogey',fighter:T0.calm?'Unbekannt':'Jäger',hornet:'F/A-18',cruise:'Marschflugkörper',csub:'Tauchträger',lead:'Ausbilder',home:P.pos.z>300?'Träger':'Anflugpunkt'}[T0.kind];
+    const name={gate:'Tor',raft:'Rettungsinsel',cargo:T0.vip?'Air Force One':'Frachter',drone:'Bogey',fighter:T0.calm?'Unbekannt':'Jäger',hornet:'F/A-18',cruise:'Marschflugkörper',csub:'Tauchträger',lead:'Ausbilder',home:P.pos.z>300?'Träger':'Anflugpunkt'}[T0.kind];
     if(s.ok&&s.x>20&&s.x<W-20&&s.y>70&&s.y<lo){const r=14+lock*4;H.strokeRect(s.x-r,s.y-r,r*2,r*2);if(hot){H.save();H.translate(s.x,s.y);H.rotate(Math.PI/4);H.strokeRect(-r,-r,r*2,r*2);H.restore()}txt(`${name} ${(d/1000).toFixed(1)} km`,s.x,s.y+r+18,'center',13,c);
       if(foes.includes(T0)&&!T0.calm&&d<1500){const q=prj(T0.pos.clone().addScaledVector(T0.vel,d/(900+P.v)));H.beginPath();H.arc(q.x,q.y,10,0,7);H.stroke();line([q.x-3,q.y],[q.x+3,q.y])}}
     else{const l=T0.pos.clone().applyMatrix4(cam.matrixWorldInverse),a=Math.atan2(-l.y,l.x),rx=W*.3,ry=Math.min(Hh*.2,130),x=cx+Math.cos(a)*rx,y=my+Math.sin(a)*ry;H.save();H.translate(x,y);H.rotate(a);H.fillStyle=c;H.beginPath();H.moveTo(16,0);H.lineTo(-8,-10);H.lineTo(-8,10);H.fill();H.restore();txt(`${name} ${(d/1000).toFixed(1)} km`,clamp(x,70,W-80),y+28,'center',13,c)}}

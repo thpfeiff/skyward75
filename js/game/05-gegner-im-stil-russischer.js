@@ -19,7 +19,7 @@ function felon(){const g=new T.Group(),S={},A='#4c535b',B='#3d434a',U='#5d646c';
 function okhotnik(){const g=new T.Group(),A='#34393f',B='#2a2e33';g.add(mesh([[A,[0,.9,-7],[10,0,3.5],[4.6,0,5.2]],[A,[0,.9,-7],[4.6,0,5.2],[0,.6,3.4]],[A,[0,.9,-7],[-10,0,3.5],[-4.6,0,5.2]],[A,[0,.9,-7],[-4.6,0,5.2],[0,.6,3.4]],
   [B,[0,-.4,-7],[10,0,3.5],[4.6,0,5.2]],[B,[0,-.4,-7],[4.6,0,5.2],[0,-.3,3.4]],[B,[0,-.4,-7],[-10,0,3.5],[-4.6,0,5.2]],[B,[0,-.4,-7],[-4.6,0,5.2],[0,-.3,3.4]],...box('#202326',0,.5,-3.5,1.6,.8,3),...box('#1a1c1e',0,-.1,3.2,1.6,.6,1)],matP,.2));abGlow(g,[[0,0,4]]);shade(g);g.rotation.order='YXZ';return g}
 
-function aircraft(kind){let F;if(kind==='own')return jet(true);if(kind==='fighter'){const r=Math.random();return r<.45?flanker(0):r<.75?felon():flanker(1)}if(kind==='drone')return okhotnik();if(kind==='hornet')return jet(false);if(kind==='csub')return csubModel();if(kind==='cruise')return cruiseModel();
+function aircraft(kind){let F;if(kind==='cargo'||kind==='af1'){const o=kind==='af1'?af1Group():jetGroup('w','#3d8f8a',{gear:false});o.rotation.order='YXZ';o.traverse(q=>{if(q.isMesh)q.castShadow=true});return o}if(kind==='own')return jet(true);if(kind==='fighter'){const r=Math.random();return r<.45?flanker(0):r<.75?felon():flanker(1)}if(kind==='drone')return okhotnik();if(kind==='hornet')return jet(false);if(kind==='csub')return csubModel();if(kind==='cruise')return cruiseModel();
   if(kind==='own')F=[...loft('#e9dcc6','#b8a98f',[[-10,.1,.1,-.2],[-6.5,.8,.7],[-2,1.2,1.1,.1],[4,1.7,1],[8.5,1.1,.8]]),
     ...loft('#26505c','#26505c',[[-6.4,.1,.1,.7],[-4.6,.6,.8,.8],[-2,.2,.2,1.1]]),
     ...sym('#d9c8ac',[1.3,.1,1.5],[8.2,.2,-2.6],[8.2,.2,-.6],[1.5,.1,6.6]),      /* nach vorn gepfeilt */

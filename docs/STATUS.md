@@ -536,3 +536,29 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
     - Trägerlandungen: Arcade 78 und Simulation 87 Punkte. Der Testpilot in „Einfach“ verfehlt zufällig wie schon vorher.
     - Flughafentests, Notlandung 77, Nebel-ILS 59, Kurze Bahn 75.
   - Leistung (simuliert, Stufe „mobil“): Deck 140 Zeichenaufrufe, Stadt 62, wie vorher.
+
+## Flughäfen nach OpenStreetMap, freie Anflugzonen, neue Verkehrsflugzeuge, Air Force One
+
+- **Freie Bahnen:** Jede Bahn hat jetzt eine hindernisfreie Zone (`rwyZone` in 07). Sie umfasst die Bahn mit ±160 m Streifen und vor jedem Bahnende 1 200 m Anflug- bzw. Abflugtrichter, der sich auf ±300 m aufweitet. Dort entstehen keine Füllgebäude, OSM-Gebäude, Flughafengebäude oder Bäume.
+  - Anlass: In SFO standen Stadt-Füllgebäude vor 28L, und eine geschätzte Halle stand auf 10L.
+  - Geprüft (simuliert): Senkrechte Strahlen entlang aller SFO-Bahnen treffen kein Gebäude mehr.
+- **Echte Flughafendaten:** Neues Werkzeug `tools/import_osm_airports.py`, Workflow „Flughafendaten laden“, Daten in `data/airports.json` (© OpenStreetMap-Mitwirkende, ODbL).
+  - Inhalt für SFO, OAK, Hayward, San Carlos, Half Moon Bay und Concord: Rollwege mit Breite, Vorfelder, Gebäude, Abstellplätze, Halteplätze.
+  - Neues Modul `13c-flughafen-osm.js` zeichnet Rollwege (Belag, gelbe Mittel- und Randlinien), Vorfelder und Gebäude: Terminals mit Glasband, Hallen mit Tor. Die geschätzten Rollwege und Gebäude entfallen, wenn die Daten da sind.
+  - Der zivile Verkehr rollt auf dem echten Rollweg-Netz: kürzester Weg von der Abrollstelle zum Abstellplatz und vom Abstellplatz zum Rollhalt vor der Startbahn. Gezählt (simuliert) in SFO: 202 Abstellplätze aus OSM; in 15 min liefen 4 komplette Abläufe vom Abstellplatz bis zum Start.
+  - **Grenzen:**
+    - Fluggastbrücken sind bei den OSM-Abstellplätzen nicht gebaut.
+    - SFO hat in OSM nur 18 Vorfeldflächen. Unter jedem Abstellplatz liegt deshalb eine eigene Betonfläche.
+    - Die Ein-Datei-Fassung enthält die OSM-Flughäfen nicht und nutzt weiter die geschätzte Anlage.
+- **Verkehrsflugzeuge neu** (`04b-verkehrsflugzeuge.js`, selbst gebaut):
+  - Glatter Rumpf mit Bugform und hochgezogenem Heck.
+  - Gepfeilte Flügel mit Profildicke, V-Stellung und Winglets.
+  - Triebwerksgondeln mit Einlauf, Fan und Spinner; Fahrwerk.
+  - Bemalung als gezeichnete Textur: Fenster, Türen, Cockpitscheiben, Blechstöße, Kennzeichen.
+  - Drei Größen, angelehnt an A320, 787 und E175. Keine echten Airline-Logos. Ehrlich gesagt: gut erkennbare, ordentliche Modelle, aber nicht fotorealistisch wie ein Simulator mit fotogrammetrischen Modellen.
+  - Auf „Mobil“ und „Lite“ werden sie mit weniger Dreiecken gebaut. Die Detailstufe gilt ab dem nächsten Laden.
+- **Air Force One** (Einsatz „Geleitschutz“): Boeing 747-200 / VC-25A mit Oberdeck-Höcker und vier Triebwerken. Bemalung: weiß, hellblaue Unterseite, dunkelblaues Fensterband mit Goldlinie, Schriftzug „UNITED STATES OF AMERICA“, Flagge am Leitwerk, Kennung 28000, vereinfachtes Siegel. Alle Texte im Einsatz nennen jetzt die Air Force One.
+- **Leistung** (simuliert, gezählte Dreiecke, Innenstadt):
+  - Mobil: 495 000, vorher 530 000. Verkehrsflugzeuge und OSM-Flughäfen werden erst unter 11 bzw. 10 bis 14 km gezeichnet, Instanzen nur so viele, wie belegt sind.
+  - Hoch: 1,36 Mio., vorher 1,19 Mio.
+  - Zeichenaufrufe wie vorher.
