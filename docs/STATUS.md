@@ -460,3 +460,17 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - **Ehrlich:** Die Texturen sind **selbst erzeugt** (`tools/make_ground_textures.py`, prozedural). Keine Fototexturen, weil Poly Haven und ambientCG aus der Arbeitsumgebung nicht erreichbar sind. Austausch gegen CC0-Fototexturen gleicher Größe ist vorbereitet (`assets/textures/LIESMICH.txt`).
 - **Leistung:** Zeichenaufrufe unverändert. Die Bildzeit in SwiftShader schwankt zu stark für eine Aussage; **auf dem Handy nicht gemessen.**
 - Download: +1 MB (acht JPG-Dateien). Die Einzeldatei enthält sie eingebettet.
+
+## Freie Daten: CC0-Fototexturen und OpenStreetMap-Gebäude
+
+- Ablauf „Freie Daten laden“ (`.github/workflows/daten.yml`), einmal gestartet.
+  - `tools/import_polyhaven.py` lädt die Bodentexturen von Poly Haven (CC0): Aerial Grass Rock, Dry Ground 01, Rock Face, Coast Sand 01. Autoren: Rob Tuytel, Greg Zaal, Dario Barresi. Quellen stehen in `assets/textures/quellen.json`.
+  - `tools/import_osm_buildings.py` lädt 13 686 Gebäudegrundrisse der Innenstadt (37,768–37,812° N, 122,430–122,385° W) mit Höhen aus OpenStreetMap. Grundrisse unter 80 m² werden weggelassen, Linien leicht vereinfacht; 3,7 MB.
+- Die Fototexturen liefern vor allem Helligkeitsstruktur. Die Farben der Bay Area bleiben aus der Bodenfarbe, sonst wirkten die grauen Steine der Grastextur bläulich.
+- **OSM-Gebäude:**
+  - Echte Straßenzüge und Grundrisse, je Gebäude eine Farbe aus einer Palette passend zur Höhe. Außerhalb des Gebiets bleibt die erzeugte Bebauung.
+  - Die eigenen Wahrzeichen-Modelle (Salesforce Tower, Transamerica, 101 California, Ferry Building, Coit Tower, City Hall, Oracle Park) ersetzen dort die OSM-Klötze. Die eigenen Pier- und Transit-Center-Modelle entfallen, weil OSM sie genauer hat.
+  - Ein Datenfehler (160-m-„Gebäude“ im Wasser) wird abgefangen.
+- **Speicher:** Die Gebäudegeometrie gibt ihre Zahlenfelder nach dem Hochladen zur Grafikkarte frei, die Quelldaten werden verworfen. Gemessen nach der Speicherbereinigung (simuliert): 97 → 139 MB JS-Speicher, davon etwa 8 MB Texturen.
+- **Leistung** (simuliert, Mobil, Blick auf die Innenstadt): Zeichenaufrufe 130–148 → 120–135, Dreiecke 290 000 → 430 000. Ladezeit 3,3 → 3,6 s.
+- **Quellenangabe:** Im Menü erscheint „© OpenStreetMap-Mitwirkende, ODbL 1.0“, dazu die Angaben zu den Höhendaten.

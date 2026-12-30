@@ -32,7 +32,7 @@ float gW[4];float gNear;`).replace('#include <roughnessmap_fragment>',`
    float green=clamp((c.g-max(c.r*.95,c.b))*9.+.35,0.,1.);float rest=1.-wR-wS;gW[0]=rest*green;gW[1]=rest*(1.-green);gW[2]=wR;gW[3]=wS;
    float urban=1.-smoothstep(.02,.07,sat);/* Stadt/Asphalt: nur schwache Struktur */
    vec2 p1=vGW.xz/7.,p2=vGW.xz/41.;gNear=(1.-smoothstep(120.,1100.,dist))*step(1.5,uTexQ);
-   vec3 det=vec3(0.);for(int i=0;i<4;i++){if(gW[i]>.01){vec3 t=gtxA(p2,float(i));if(gNear>0.)t=mix(t,gtxA(p1,float(i)),gNear*.65);else if(uTexQ<1.5)t=mix(t,gtxA(p1,float(i)),.5*(1.-smoothstep(150.,700.,dist)));det+=gW[i]*pow(t/max(uTM[i],vec3(.02)),vec3(1.4))*1.04;}}
+   vec3 det=vec3(0.);for(int i=0;i<4;i++){if(gW[i]>.01){vec3 t=gtxA(p2,float(i));if(gNear>0.)t=mix(t,gtxA(p1,float(i)),gNear*.65);else if(uTexQ<1.5)t=mix(t,gtxA(p1,float(i)),.5*(1.-smoothstep(150.,700.,dist)));vec3 rt=t/max(uTM[i],vec3(.02));float lt=dot(t,vec3(.3,.59,.11))/max(dot(uTM[i],vec3(.3,.59,.11)),.02);/* vor allem Helligkeitsstruktur, nur wenig Eigenfarbe der Textur */det+=gW[i]*pow(mix(vec3(lt),rt,.22),vec3(1.3))*1.03;}}
    det=mix(vec3(1.),det,kF*(1.-urban*.75));
    /* Fels und Sand übernehmen auch die Farbe, Gras/Erde nur die Struktur */
    vec3 rk=gW[2]>.01?gtxA(p2,2.)*mix(vec3(.9),c/max(lum,.05)*.35+.65,.3):c;vec3 sd=gW[3]>.01?gtxA(p2,3.):c;
