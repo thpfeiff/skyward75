@@ -652,3 +652,11 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
   - Alle Stufen: Riffel und Wellennormalen werden mit der Entfernung flacher (ab 200–250 m, bis 3–3,5 km). Schaumkronen erst bei kräftigem Wind und schwächer.
 - **Geprüft** (simuliert, Bildschirmfotos in 60, 400 und 2 500 m auf „Mobil“ und „Hoch“): Das Wasser ist jetzt in allen Höhen blaugrün statt grauweiß, und der Sonnenglanz bleibt.
 - **Leistung:** unverändert, nur Shader-Rechnung.
+
+## Fahrt und Höhe des Ziels im HUD
+
+- Bei Luftzielen (Jäger, Drohnen, Marschflugkörper, Frachter, Air Force One, eigene F/A-18, Ausbilder) steht unter Name und Entfernung eine zweite Zeile.
+  - Inhalt: Geschwindigkeit in km/h, Höhe über Meer in m, Pfeil ▲/▼ beim Steigen oder Sinken (ab 2 m/s), in Klammern der Höhenunterschied zur eigenen Maschine.
+  - Beispiel: „429 km/h · 1.800 m (+66 m)“.
+  - Die Werte kommen aus der Bewegung des Ziels und sind leicht geglättet. Sie erscheinen auch beim Pfeil am Bildrand, wenn das Ziel nicht im Bild ist.
+- Test (simuliert): Air Force One fliegt im Einsatz „Geleitschutz“ 120 m/s; angezeigt werden 429 km/h.
