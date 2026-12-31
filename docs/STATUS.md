@@ -795,3 +795,10 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Ursache gefunden: Ab „mittel“ ist das Wasser ein Spiegel und zeichnet die **ganze Szene ein zweites Mal** – mit allen Menschen, Fahrzeugen, Bäumen, Flugzeugen, Fluggastbrücken.
 - Änderung: In die Spiegelung kommen nur noch große Dinge (Himmel, Wolken, Gelände, Brücken, Wahrzeichen, große Gebäude, Träger, eigenes Flugzeug). Auf „mittel“ und „hoch“ wird das Spiegelbild jedes zweite Bild erneuert (Ultra/Foto weiter jedes Bild). „mobil“ ist nicht betroffen (anderes Wasser ohne Spiegel).
 - Simuliert, Stufe hoch, gleiche Messpunkte: Träger 325 k → 265 k Dreiecke, Golden Gate 1171 k → 866 k, SFO 766 k → 541 k; Zeichenaufrufe −20 bis −27 %. Die 2,75 Mio. vom Gerät ließen sich in der Simulation nicht nachstellen (dort höchstens 0,8 Mio.); ob SFO auf dem Gerät jetzt flüssig ist, zeigt erst ein neuer Messflug.
+
+## Messflug „hoch“ quer (echte Messung, Samsung, 31.12.2026 20:34) und SFO-Entlastung
+- Echte Messung nach der Spiegel-Änderung: Träger und Golden Gate jetzt **60 FPS** (langsamste 1 %: 38/40, 1–2 Ruckler), Innenstadt/Bucht 54 FPS (14 Ruckler), **SFO 39 FPS, 243 Ruckler, 1812 k Dreiecke**.
+- Die Simulation zeichnete bisher weniger als das Handy, weil die Handy-Ausgabe (mobileEdition) auf „hoch“ feinere Personen und Flugzeuge baut. Mit dieser Einstellung nachgestellt: SFO 2758 k (alt) – passt zu den 2750 k vom Gerät.
+- Hauptursache über SFO: **110 Vorfeld-Mitarbeiter** in hoher Auflösung (je ~3500 Dreiecke) plus Schattenpass = ~1,45 Mio. Dreiecke, obwohl sie aus der Luft nur Pixel groß sind. Jetzt einfache Figuren, Schatten nur unter 700 m Abstand, sichtbar bis 3 km.
+- Verkehrsflugzeuge der Flughafen-Pools: Rumpf 16×30 statt 28×56 Segmente (9,7 k statt 16,3 k Punkte je Modell). Instanzen (Flugzeuge, Menschen, Fahrzeuge, Deck-Crew) werden nicht mehr im Wasser gespiegelt.
+- Simuliert wie auf dem Handy (hoch, quer): Träger 959 k → 668 k Dreiecke, Golden Gate 1660 k → 1192 k, SFO 2758 k → 627 k. Wie viele Ruckler auf dem Gerät bleiben, zeigt der nächste Messflug.

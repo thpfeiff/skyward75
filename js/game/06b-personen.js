@@ -4,7 +4,7 @@
    Ausstattung: Flugdeck-Crew der US Navy (Trikot und Schwimmweste in Funktionsfarbe, „Cranial“-Helm mit Gehörschutz und Brille,
    Reflexstreifen), Vorfeldpersonal (Warnweste, Gehörschutz) und Pilot. Zwei Teile je Figur:
    „col“ wird über die Instanzfarbe eingefärbt (Trikot, Weste, Helm), „neu“ (nur Haut) über die Hautfarbe, „fix“ (Hose, Stiefel, Handschuhe, Brille, Reflexstreifen) in festen Farben. Keine fremden Modelle. */
-const PHI=typeof JHI!=='undefined'?JHI:false;
+let PHI=typeof JHI!=='undefined'?JHI:false;/* let: 16b baut das Vorfeldpersonal bewusst in einfacher Auflösung */
 function hmerge(list){let n=0;const P=[],N=[],C=[];for(const[g0,col]of list){const g=g0.index?g0.toNonIndexed():g0;if(!g.attributes.normal)g.computeVertexNormals();const p=g.attributes.position,nn=g.attributes.normal,c=new T.Color(col).convertSRGBToLinear();
   for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(nn.getX(i),nn.getY(i),nn.getZ(i));C.push(c.r,c.g,c.b)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeBoundingSphere();return g}

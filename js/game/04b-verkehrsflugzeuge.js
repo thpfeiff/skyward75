@@ -60,7 +60,7 @@ function jbGrid(B,gi,pts,uvs,out,wrapJ){const ni=pts.length,nj=pts[0].length,nrm
   const fn=pts[i+1][j].clone().sub(pts[i][j]).cross(pts[i][j+1].clone().sub(pts[i][j])),o=out(i,j);const flip=fn.dot(o)<0;
   if(!flip){jbTri(B,gi,a,b,c,uvs[i][j],uvs[i+1][j],uvs[i+1][j+1]);jbTri(B,gi,a,c,d,uvs[i][j],uvs[i+1][j+1],uvs[i][j+1])}else{jbTri(B,gi,a,c,b,uvs[i][j],uvs[i+1][j+1],uvs[i+1][j]);jbTri(B,gi,a,d,c,uvs[i][j],uvs[i][j+1],uvs[i+1][j+1])}}}
 /* Rumpf */
-function jFus(B,sp){const L=sp.L,R=sp.R,nr=JHI?28:12,nz=JHI?56:20,pts=[],uvs=[],C=2*Math.PI*R;
+function jFus(B,sp,op={}){const L=sp.L,R=sp.R,nr=JHI?(op.lo?16:28):12,nz=JHI?(op.lo?30:56):20,pts=[],uvs=[],C=2*Math.PI*R;
  const prof=t=>{/* Halbmesser-Faktor, Mittenhöhe, Höcker */const zn=t*L;let r,cy=0;const nose=sp.hump?7.5:R*2.6;
   if(zn<nose){const s=zn/nose;r=Math.pow(Math.sin(s*Math.PI/2),.62);cy=-(1-s)*(1-s)*R*.28}else if(t<.76)r=1;else{const s=(t-.76)/.24;r=1-.9*Math.pow(s,1.25);cy=R*.62*Math.pow(s,1.4)}
   let hu=0;if(sp.hump){const a=clamp((t-.004)/.09,0,1),b=clamp((t-.27)/.1,0,1);hu=(a*a*(3-2*a))*(1-b*b*(3-2*b))*R*.62}return{r:Math.max(r,.02),cy,hu}};
@@ -86,7 +86,7 @@ function jDisk(B,gi,cx,cy,cz,r,sw,nz=-1){const nr=JHI?20:10,uv=juv(...JSW[sw]),n
 function jBox(B,gi,x,y,z,w,h,d,sw){const g=new T.BoxGeometry(w,h,d).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,uv=juv(...JSW[sw]);for(let i=0;i<p.count;i+=3){const t=[0,1,2].map(k=>({p:[p.getX(i+k)+x,p.getY(i+k)+y,p.getZ(i+k)+z],n:[n.getX(i+k),n.getY(i+k),n.getZ(i+k)]}));jbTri(B,gi,t[0],t[1],t[2],uv,uv,uv)}}
 function jWheel(B,gi,x,y,z,r,w){const g=new T.CylinderGeometry(r,r,w,JHI?12:8).rotateZ(Math.PI/2).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,uv=juv(...JSW.dark);for(let i=0;i<p.count;i+=3){const t=[0,1,2].map(k=>({p:[p.getX(i+k)+x,p.getY(i+k)+y,p.getZ(i+k)+z],n:[n.getX(i+k),n.getY(i+k),n.getZ(i+k)]}));jbTri(B,gi,t[0],t[1],t[2],uv,uv,uv)}}
 /* Ganzes Flugzeug: Gruppe 0 = Rumpf, Flügel, Triebwerke (Atlas), Gruppe 1 = Seitenleitwerk (bei Instanzen einfärbbar) */
-function jetGeos(k,opts={}){const sp=JSPEC[k],L=sp.L,R=sp.R,B=JB(),T1=JB();jFus(B,sp);
+function jetGeos(k,opts={}){const sp=JSPEC[k],L=sp.L,R=sp.R,B=JB(),T1=JB();jFus(B,sp,opts);
  const wsw=juv(...JSW.wing);const half=sp.span/2-R*.8,tanS=Math.tan(sp.sweep*Math.PI/180),tanD=Math.tan(sp.dih*Math.PI/180);
  for(const s of[1,-1]){/* Flügel: Wurzel im Rumpf, Knick bei 35 %, Spitze */const st=[];const n=JHI?7:3;for(let i=0;i<=n;i++){const f=i/n,kink=f<.33?f/.33:1,c=sp.wc*(f<.33?1-.32*kink:(1-.32)-(1-.32-sp.taper)*(f-.33)/.67);
    const le=V(s*(R*.55+f*half),sp.wy+f*half*tanD,sp.wz+f*half*tanS);st.push({le,c,cd:V(0,0,1),up:V(-s*tanD,1,0).normalize(),t:.13-.05*f})}

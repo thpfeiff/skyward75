@@ -22,7 +22,8 @@ function geoMerge(list){/* [[geometry, matrix]] → eine Geometrie (Position, No
 const M4=(x=0,y=0,z=0,sx=1,sy=1,sz=1,ry=0)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromAxisAngle(V(0,1,0),ry),V(sx,sy,sz));
 /* Verkehrsflugzeug: Rumpf weiß, Leitwerk und Zierstreifen getrennt (Farbe je Instanz = Airline) */
 /* Verkehrsflugzeuge jetzt aus 04b (glatte Formen, Bemalungstextur); Seitenleitwerk je Instanz eingefärbt */
-function linerGeo(k){return jetGeos(k)}
+/* Flughafen-Pools (viele Instanzen): Rumpf mit halber Rundung, auf „hoch“ 16×30 statt 28×56 Segmente */
+function linerGeo(k){return jetGeos(k,{lo:1})}
 function gaGeo(){const g=mesh([...loft('#f2f2ee','#c9ccd0',[[-3.5,.2,.2],[-2.8,.6,.6],[0,.7,.8],[4,.25,.35]]),...sym('#f2f2ee',[.3,1,-1.2],[5.5,1,-1.1],[5.5,1,.2],[.3,1,.3]),['#c8352b',[0,.6,3],[0,2,4],[0,2,4.6],[0,.6,4.4]],...sym('#f2f2ee',[0,.3,3.4],[1.8,.3,3.8],[1.8,.3,4.5],[0,.3,4.5]),
   ...box('#222',0,-1.3,-2.4,.3,.5,.3),...box('#222',1.1,-1.3,0,.3,.5,.4),...box('#222',-1.1,-1.3,0,.3,.5,.4),...box('#bbb',1.1,-.8,0,.12,.6,.12),...box('#bbb',-1.1,-.8,0,.12,.6,.12)]).geometry;return geoMerge([[g,M4(0,1.3,0)]])}
 /* Bodenfahrzeuge (Nase −z) */
@@ -122,8 +123,10 @@ function depPath(A,o,r){const gp=TXG[A.id]&&osmDep(A,o,r);if(gp)return gp;const 
 function vehNew(A,k,p,yaw){const i=slot(k);if(i<0)return null;const v={k,i,p:p.clone(),yaw,v:0,path:null,pi:0,w:0,ret:0,home:p.clone()};A.veh.push(v);return v}
 function vehDel(A,v){unslot(v.k,v.i);A.veh.splice(A.veh.indexOf(v),1)}
 /* ---------- Vorfeldpersonal: Warnwesten, Gehörschutz; Einweiser mit erhobenen Armen ---------- */
-const PPL=(()=>{const st=humanIM('stand','apron',PHI?110:60),sg=humanIM('signal','apron',16),g=new T.Group();for(const h of[st,sg]){g.add(h.a,h.b,h.c);for(const m of[h.a,h.b,h.c])m.count=0}S.add(g);
- return{g,st,sg,fs:[...Array(PHI?110:60).keys()].reverse(),fg:[...Array(16).keys()].reverse(),us:new Set(),ug:new Set()}})();
+/* Vorfeldpersonal: aus der Luft nur wenige Pixel groß. Deshalb einfache Figuren (wie Stufe „mobil“) auch auf „hoch“:
+   vorher 110 Figuren × ~3500 Dreiecke, dazu Schattenpass = 1,45 Mio. Dreiecke über SFO (Messflug Samsung). Schatten nur in der Nähe. */
+const PPL=(()=>{const ph=PHI;PHI=false;const st=humanIM('stand','apron',ph?110:60),sg=humanIM('signal','apron',16);PHI=ph;const g=new T.Group();for(const h of[st,sg]){g.add(h.a,h.b,h.c);for(const m of[h.a,h.b,h.c]){m.count=0;m.castShadow=false}}S.add(g);
+ return{g,st,sg,sh:false,fs:[...Array(PHI?110:60).keys()].reverse(),fg:[...Array(16).keys()].reverse(),us:new Set(),ug:new Set()}})();
 const VESTC=['#ff7a1a','#d8ff2a','#ffb000'].map(c=>new T.Color(c).convertSRGBToLinear());
 function pplCnt(H,U){let m=-1;for(const i of U)if(i>m)m=i;for(const x of[H.a,H.b,H.c])x.count=m+1}
 function pplAdd(A,o,kind,p,yaw){const sg=kind==='sg',H=sg?PPL.sg:PPL.st,F=sg?PPL.fg:PPL.fs,U=sg?PPL.ug:PPL.us;if(!F.length)return;const i=F.pop();U.add(i);
@@ -197,7 +200,7 @@ function aptLifeUp(dt){brgUp(Math.min(dt,.1));if(BRG.m){const v=AIRL.some(A=>cam
   for(const o of A.ac){if(li>=72)break;if(o.ph==='static'&&dk<.25)continue;const y=o.p.y+LT[o.k].gh,s=LT[o.k].span/2,cy=Math.cos(o.yaw),sy=Math.sin(o.yaw);
    for(const[x,z,r,g,b]of[[-s,0,1,.1,.08],[s,0,.15,1,.3],[0,LT[o.k].len*.5,bl?1:0,bl?1:0,bl?1:0]]){ap.setXYZ(li*3+(x<0?0:x>0?1:2),o.p.x+x*cy+z*sy,y+.5,o.p.z-x*sy+z*cy);ac.setXYZ(li*3+(x<0?0:x>0?1:2),r,g,b)}li++}}
  for(let k=li*3;k<216;k++){ap.setXYZ(k,0,-999,0)}ap.needsUpdate=ac.needsUpdate=true;ACL.visible=any;
- const dmin=Math.min(...AIRL.map(A=>c.distanceTo(A.c)));PPL.g.visible=any&&dmin<4500;for(const k in FL){FL[k].m.visible=any&&(k[0]==='b'||k[0]==='t'||k==='ga'?dmin<11000:dmin<6500)}}
+ const dmin=Math.min(...AIRL.map(A=>c.distanceTo(A.c)));PPL.g.visible=any&&dmin<3000;{const sh=dmin<700;if(PPL.sh!==sh){PPL.sh=sh;for(const h of[PPL.st,PPL.sg])for(const m of[h.a,h.b,h.c])m.castShadow=sh}}for(const k in FL){FL[k].m.visible=any&&(k[0]==='b'||k[0]==='t'||k==='ga'?dmin<11000:dmin<6500)}}
 /* Zusammenstoß mit Verkehrsflugzeugen */
 function aptHit(p){for(const A of AIRL){if(A.c.distanceTo(p)>20000)continue;for(const o of A.ac){const r=LT[o.k].span*.45,dx=p.x-o.p.x,dz=p.z-o.p.z,dy=p.y-(o.p.y+LT[o.k].gh);if(dx*dx+dz*dz<r*r&&Math.abs(dy)<6)return true}}return false}
 

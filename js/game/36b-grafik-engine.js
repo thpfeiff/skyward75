@@ -380,8 +380,8 @@ const RFL={L:1,t:0};
 function rflOk(o){if(o.isLight)return true;if(!(o.isMesh||o.isPoints||o.isSprite||o.isLine))return false;if(o===water)return false;
  const g=o.geometry;if(!g)return false;if(!g.boundingSphere)g.computeBoundingSphere();const gr=g.boundingSphere?g.boundingSphere.radius:0;
  const s=o.matrixWorld?Math.max(...o.matrixWorld.elements.slice(0,3).map(Math.abs),Math.abs(o.matrixWorld.elements[5]),Math.abs(o.matrixWorld.elements[10])):1;
- if(o.isInstancedMesh)return gr*s>=9;return gr*s>=14}
-function rflMark(all){let n=0;const sub=(root)=>root&&root.traverse(o=>{o.layers.enable(RFL.L)});
+ /* Instanzen (Verkehrsflugzeuge, Menschen, Fahrzeuge, Stadtblöcke) nicht spiegeln, außer sehr großen (Wolken) */if(o.isInstancedMesh)return gr*s>=40;return gr*s>=14}
+function rflMark(all){let n=0;const sub=(root)=>root&&root.traverse(o=>{if(o.isInstancedMesh)o.layers.disable(RFL.L);else o.layers.enable(RFL.L)});/* Träger und eigenes Flugzeug spiegeln, Deck-Crew (Instanzen) nicht */
  S.traverse(o=>{if(o.userData._rf!==undefined&&!all)return;o.userData._rf=rflOk(o);if(o.userData._rf){o.layers.enable(RFL.L);n++}else o.layers.disable(RFL.L)});
  sub(own);sub(typeof ship!=='undefined'?ship:null);return n}
 function rflSetup(){if(!water.mirrorCamera)return;const lv=GQI_??2;water.mirrorCamera.layers.set(RFL.L);water.reflEvery=lv>=4?1:2;rflMark(false)}

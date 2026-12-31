@@ -6036,7 +6036,7 @@ function jbGrid(B,gi,pts,uvs,out,wrapJ){const ni=pts.length,nj=pts[0].length,nrm
   const fn=pts[i+1][j].clone().sub(pts[i][j]).cross(pts[i][j+1].clone().sub(pts[i][j])),o=out(i,j);const flip=fn.dot(o)<0;
   if(!flip){jbTri(B,gi,a,b,c,uvs[i][j],uvs[i+1][j],uvs[i+1][j+1]);jbTri(B,gi,a,c,d,uvs[i][j],uvs[i+1][j+1],uvs[i][j+1])}else{jbTri(B,gi,a,c,b,uvs[i][j],uvs[i+1][j+1],uvs[i+1][j]);jbTri(B,gi,a,d,c,uvs[i][j],uvs[i][j+1],uvs[i+1][j+1])}}}
 /* Rumpf */
-function jFus(B,sp){const L=sp.L,R=sp.R,nr=JHI?28:12,nz=JHI?56:20,pts=[],uvs=[],C=2*Math.PI*R;
+function jFus(B,sp,op={}){const L=sp.L,R=sp.R,nr=JHI?(op.lo?16:28):12,nz=JHI?(op.lo?30:56):20,pts=[],uvs=[],C=2*Math.PI*R;
  const prof=t=>{/* Halbmesser-Faktor, Mittenhöhe, Höcker */const zn=t*L;let r,cy=0;const nose=sp.hump?7.5:R*2.6;
   if(zn<nose){const s=zn/nose;r=Math.pow(Math.sin(s*Math.PI/2),.62);cy=-(1-s)*(1-s)*R*.28}else if(t<.76)r=1;else{const s=(t-.76)/.24;r=1-.9*Math.pow(s,1.25);cy=R*.62*Math.pow(s,1.4)}
   let hu=0;if(sp.hump){const a=clamp((t-.004)/.09,0,1),b=clamp((t-.27)/.1,0,1);hu=(a*a*(3-2*a))*(1-b*b*(3-2*b))*R*.62}return{r:Math.max(r,.02),cy,hu}};
@@ -6062,7 +6062,7 @@ function jDisk(B,gi,cx,cy,cz,r,sw,nz=-1){const nr=JHI?20:10,uv=juv(...JSW[sw]),n
 function jBox(B,gi,x,y,z,w,h,d,sw){const g=new T.BoxGeometry(w,h,d).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,uv=juv(...JSW[sw]);for(let i=0;i<p.count;i+=3){const t=[0,1,2].map(k=>({p:[p.getX(i+k)+x,p.getY(i+k)+y,p.getZ(i+k)+z],n:[n.getX(i+k),n.getY(i+k),n.getZ(i+k)]}));jbTri(B,gi,t[0],t[1],t[2],uv,uv,uv)}}
 function jWheel(B,gi,x,y,z,r,w){const g=new T.CylinderGeometry(r,r,w,JHI?12:8).rotateZ(Math.PI/2).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,uv=juv(...JSW.dark);for(let i=0;i<p.count;i+=3){const t=[0,1,2].map(k=>({p:[p.getX(i+k)+x,p.getY(i+k)+y,p.getZ(i+k)+z],n:[n.getX(i+k),n.getY(i+k),n.getZ(i+k)]}));jbTri(B,gi,t[0],t[1],t[2],uv,uv,uv)}}
 /* Ganzes Flugzeug: Gruppe 0 = Rumpf, Flügel, Triebwerke (Atlas), Gruppe 1 = Seitenleitwerk (bei Instanzen einfärbbar) */
-function jetGeos(k,opts={}){const sp=JSPEC[k],L=sp.L,R=sp.R,B=JB(),T1=JB();jFus(B,sp);
+function jetGeos(k,opts={}){const sp=JSPEC[k],L=sp.L,R=sp.R,B=JB(),T1=JB();jFus(B,sp,opts);
  const wsw=juv(...JSW.wing);const half=sp.span/2-R*.8,tanS=Math.tan(sp.sweep*Math.PI/180),tanD=Math.tan(sp.dih*Math.PI/180);
  for(const s of[1,-1]){/* Flügel: Wurzel im Rumpf, Knick bei 35 %, Spitze */const st=[];const n=JHI?7:3;for(let i=0;i<=n;i++){const f=i/n,kink=f<.33?f/.33:1,c=sp.wc*(f<.33?1-.32*kink:(1-.32)-(1-.32-sp.taper)*(f-.33)/.67);
    const le=V(s*(R*.55+f*half),sp.wy+f*half*tanD,sp.wz+f*half*tanS);st.push({le,c,cd:V(0,0,1),up:V(-s*tanD,1,0).normalize(),t:.13-.05*f})}
@@ -6164,7 +6164,7 @@ const detail=(()=>{const t=new T.CanvasTexture(cv(256,(c,n)=>{const im=c.createI
    Ausstattung: Flugdeck-Crew der US Navy (Trikot und Schwimmweste in Funktionsfarbe, „Cranial“-Helm mit Gehörschutz und Brille,
    Reflexstreifen), Vorfeldpersonal (Warnweste, Gehörschutz) und Pilot. Zwei Teile je Figur:
    „col“ wird über die Instanzfarbe eingefärbt (Trikot, Weste, Helm), „neu“ (nur Haut) über die Hautfarbe, „fix“ (Hose, Stiefel, Handschuhe, Brille, Reflexstreifen) in festen Farben. Keine fremden Modelle. */
-const PHI=typeof JHI!=='undefined'?JHI:false;
+let PHI=typeof JHI!=='undefined'?JHI:false;/* let: 16b baut das Vorfeldpersonal bewusst in einfacher Auflösung */
 function hmerge(list){let n=0;const P=[],N=[],C=[];for(const[g0,col]of list){const g=g0.index?g0.toNonIndexed():g0;if(!g.attributes.normal)g.computeVertexNormals();const p=g.attributes.position,nn=g.attributes.normal,c=new T.Color(col).convertSRGBToLinear();
   for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(nn.getX(i),nn.getY(i),nn.getZ(i));C.push(c.r,c.g,c.b)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeBoundingSphere();return g}
@@ -7208,7 +7208,8 @@ function geoMerge(list){/* [[geometry, matrix]] → eine Geometrie (Position, No
 const M4=(x=0,y=0,z=0,sx=1,sy=1,sz=1,ry=0)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromAxisAngle(V(0,1,0),ry),V(sx,sy,sz));
 /* Verkehrsflugzeug: Rumpf weiß, Leitwerk und Zierstreifen getrennt (Farbe je Instanz = Airline) */
 /* Verkehrsflugzeuge jetzt aus 04b (glatte Formen, Bemalungstextur); Seitenleitwerk je Instanz eingefärbt */
-function linerGeo(k){return jetGeos(k)}
+/* Flughafen-Pools (viele Instanzen): Rumpf mit halber Rundung, auf „hoch“ 16×30 statt 28×56 Segmente */
+function linerGeo(k){return jetGeos(k,{lo:1})}
 function gaGeo(){const g=mesh([...loft('#f2f2ee','#c9ccd0',[[-3.5,.2,.2],[-2.8,.6,.6],[0,.7,.8],[4,.25,.35]]),...sym('#f2f2ee',[.3,1,-1.2],[5.5,1,-1.1],[5.5,1,.2],[.3,1,.3]),['#c8352b',[0,.6,3],[0,2,4],[0,2,4.6],[0,.6,4.4]],...sym('#f2f2ee',[0,.3,3.4],[1.8,.3,3.8],[1.8,.3,4.5],[0,.3,4.5]),
   ...box('#222',0,-1.3,-2.4,.3,.5,.3),...box('#222',1.1,-1.3,0,.3,.5,.4),...box('#222',-1.1,-1.3,0,.3,.5,.4),...box('#bbb',1.1,-.8,0,.12,.6,.12),...box('#bbb',-1.1,-.8,0,.12,.6,.12)]).geometry;return geoMerge([[g,M4(0,1.3,0)]])}
 /* Bodenfahrzeuge (Nase −z) */
@@ -7308,8 +7309,10 @@ function depPath(A,o,r){const gp=TXG[A.id]&&osmDep(A,o,r);if(gp)return gp;const 
 function vehNew(A,k,p,yaw){const i=slot(k);if(i<0)return null;const v={k,i,p:p.clone(),yaw,v:0,path:null,pi:0,w:0,ret:0,home:p.clone()};A.veh.push(v);return v}
 function vehDel(A,v){unslot(v.k,v.i);A.veh.splice(A.veh.indexOf(v),1)}
 /* ---------- Vorfeldpersonal: Warnwesten, Gehörschutz; Einweiser mit erhobenen Armen ---------- */
-const PPL=(()=>{const st=humanIM('stand','apron',PHI?110:60),sg=humanIM('signal','apron',16),g=new T.Group();for(const h of[st,sg]){g.add(h.a,h.b,h.c);for(const m of[h.a,h.b,h.c])m.count=0}S.add(g);
- return{g,st,sg,fs:[...Array(PHI?110:60).keys()].reverse(),fg:[...Array(16).keys()].reverse(),us:new Set(),ug:new Set()}})();
+/* Vorfeldpersonal: aus der Luft nur wenige Pixel groß. Deshalb einfache Figuren (wie Stufe „mobil“) auch auf „hoch“:
+   vorher 110 Figuren × ~3500 Dreiecke, dazu Schattenpass = 1,45 Mio. Dreiecke über SFO (Messflug Samsung). Schatten nur in der Nähe. */
+const PPL=(()=>{const ph=PHI;PHI=false;const st=humanIM('stand','apron',ph?110:60),sg=humanIM('signal','apron',16);PHI=ph;const g=new T.Group();for(const h of[st,sg]){g.add(h.a,h.b,h.c);for(const m of[h.a,h.b,h.c]){m.count=0;m.castShadow=false}}S.add(g);
+ return{g,st,sg,sh:false,fs:[...Array(PHI?110:60).keys()].reverse(),fg:[...Array(16).keys()].reverse(),us:new Set(),ug:new Set()}})();
 const VESTC=['#ff7a1a','#d8ff2a','#ffb000'].map(c=>new T.Color(c).convertSRGBToLinear());
 function pplCnt(H,U){let m=-1;for(const i of U)if(i>m)m=i;for(const x of[H.a,H.b,H.c])x.count=m+1}
 function pplAdd(A,o,kind,p,yaw){const sg=kind==='sg',H=sg?PPL.sg:PPL.st,F=sg?PPL.fg:PPL.fs,U=sg?PPL.ug:PPL.us;if(!F.length)return;const i=F.pop();U.add(i);
@@ -7383,7 +7386,7 @@ function aptLifeUp(dt){brgUp(Math.min(dt,.1));if(BRG.m){const v=AIRL.some(A=>cam
   for(const o of A.ac){if(li>=72)break;if(o.ph==='static'&&dk<.25)continue;const y=o.p.y+LT[o.k].gh,s=LT[o.k].span/2,cy=Math.cos(o.yaw),sy=Math.sin(o.yaw);
    for(const[x,z,r,g,b]of[[-s,0,1,.1,.08],[s,0,.15,1,.3],[0,LT[o.k].len*.5,bl?1:0,bl?1:0,bl?1:0]]){ap.setXYZ(li*3+(x<0?0:x>0?1:2),o.p.x+x*cy+z*sy,y+.5,o.p.z-x*sy+z*cy);ac.setXYZ(li*3+(x<0?0:x>0?1:2),r,g,b)}li++}}
  for(let k=li*3;k<216;k++){ap.setXYZ(k,0,-999,0)}ap.needsUpdate=ac.needsUpdate=true;ACL.visible=any;
- const dmin=Math.min(...AIRL.map(A=>c.distanceTo(A.c)));PPL.g.visible=any&&dmin<4500;for(const k in FL){FL[k].m.visible=any&&(k[0]==='b'||k[0]==='t'||k==='ga'?dmin<11000:dmin<6500)}}
+ const dmin=Math.min(...AIRL.map(A=>c.distanceTo(A.c)));PPL.g.visible=any&&dmin<3000;{const sh=dmin<700;if(PPL.sh!==sh){PPL.sh=sh;for(const h of[PPL.st,PPL.sg])for(const m of[h.a,h.b,h.c])m.castShadow=sh}}for(const k in FL){FL[k].m.visible=any&&(k[0]==='b'||k[0]==='t'||k==='ga'?dmin<11000:dmin<6500)}}
 /* Zusammenstoß mit Verkehrsflugzeugen */
 function aptHit(p){for(const A of AIRL){if(A.c.distanceTo(p)>20000)continue;for(const o of A.ac){const r=LT[o.k].span*.45,dx=p.x-o.p.x,dz=p.z-o.p.z,dy=p.y-(o.p.y+LT[o.k].gh);if(dx*dx+dz*dz<r*r&&Math.abs(dy)<6)return true}}return false}
 
@@ -9565,8 +9568,8 @@ const RFL={L:1,t:0};
 function rflOk(o){if(o.isLight)return true;if(!(o.isMesh||o.isPoints||o.isSprite||o.isLine))return false;if(o===water)return false;
  const g=o.geometry;if(!g)return false;if(!g.boundingSphere)g.computeBoundingSphere();const gr=g.boundingSphere?g.boundingSphere.radius:0;
  const s=o.matrixWorld?Math.max(...o.matrixWorld.elements.slice(0,3).map(Math.abs),Math.abs(o.matrixWorld.elements[5]),Math.abs(o.matrixWorld.elements[10])):1;
- if(o.isInstancedMesh)return gr*s>=9;return gr*s>=14}
-function rflMark(all){let n=0;const sub=(root)=>root&&root.traverse(o=>{o.layers.enable(RFL.L)});
+ /* Instanzen (Verkehrsflugzeuge, Menschen, Fahrzeuge, Stadtblöcke) nicht spiegeln, außer sehr großen (Wolken) */if(o.isInstancedMesh)return gr*s>=40;return gr*s>=14}
+function rflMark(all){let n=0;const sub=(root)=>root&&root.traverse(o=>{if(o.isInstancedMesh)o.layers.disable(RFL.L);else o.layers.enable(RFL.L)});/* Träger und eigenes Flugzeug spiegeln, Deck-Crew (Instanzen) nicht */
  S.traverse(o=>{if(o.userData._rf!==undefined&&!all)return;o.userData._rf=rflOk(o);if(o.userData._rf){o.layers.enable(RFL.L);n++}else o.layers.disable(RFL.L)});
  sub(own);sub(typeof ship!=='undefined'?ship:null);return n}
 function rflSetup(){if(!water.mirrorCamera)return;const lv=GQI_??2;water.mirrorCamera.layers.set(RFL.L);water.reflEvery=lv>=4?1:2;rflMark(false)}
