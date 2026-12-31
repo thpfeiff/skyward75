@@ -162,6 +162,8 @@ body.loading{background:radial-gradient(ellipse at 40% 40%,#1b4e56,#061b24)}
 #rpl span{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;border-radius:6px;background:#0c2830c0;color:#fff1de;font:600 13px system-ui,sans-serif;white-space:nowrap}
 
 #p-t{white-space:pre-line}
+
+#gl{touch-action:none}
 </style>
 </head>
 <body class="loading">
@@ -9017,7 +9019,13 @@ function camera(dt){
   else if(surv)survCam(dt);
   else{const f=fwd(P.q),u=V(0,1,0).applyQuaternion(P.q);own.visible=P.st!=='gone'&&P.st!=='wreck';const ck=own.userData.ck,c0=view===0;ck.visible=c0;own.userData.canopy.visible=own.userData.seat.visible=own.userData.body.visible=!c0;own.userData.ab.visible=own.userData.ab.visible&&!c0;{const nn=c0?.05:1.5,fv=c0?(W<Hh?80:74):60;if(cam.near!==nn||cam.fov!==fv){cam.near=nn;cam.fov=fv;cam.updateProjectionMatrix()}}
     if(view===0){const gl=P.gl??1,hm=V(clamp(-(P.w?P.w.z:0)*.012,-.03,.03),clamp(-(gl-1)*.006,-.05,.02),0);G.hm=(G.hm||V()).lerp(hm,Math.min(1,dt*5));cam.position.copy(ck.userData.eye).add(G.hm).applyQuaternion(P.q).add(P.pos);cam.quaternion.copy(P.q).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),(G.tlt=(G.tlt??-.24)+(((G.ILS&&G.ILS.on)?(W<Hh?-.2:-.13):(W<Hh?-.3:-.24))-(G.tlt??-.24))*Math.min(1,dt*2)))).multiply(new T.Quaternion().setFromEuler(new T.Euler(G.lkX||0,G.lkY||0,0,'YXZ')))}
-    else if(view===1){const ap=G.ILS&&G.ILS.on,vh=P.vel&&P.v>20?P.vel.clone().normalize():f;G.apk=(G.apk||0)+((ap?1:0)-(G.apk||0))*Math.min(1,dt*1.5);const k=G.apk,w=P.pos.clone().addScaledVector(f,-34*(1-k)).addScaledVector(vh,-42*k).addScaledVector(u,4*(1-k)).add(V(0,5+9*k,0));camP.lerp(w,G.snapCam?1:1-Math.exp(-dt*7));const d=camP.clone().sub(P.pos);if(d.length()>75)camP.copy(P.pos).add(d.setLength(75));cam.position.copy(camP);cam.up.set(0,1,0).lerp(u,.35*(1-k)).normalize();cam.lookAt(P.pos.clone().addScaledVector(f,60*(1-k)).addScaledVector(vh,260*k))}
+    else if(view===1){const ap=G.ILS&&G.ILS.on,vh=P.vel&&P.v>20?P.vel.clone().normalize():f;G.apk=(G.apk||0)+((ap?1:0)-(G.apk||0))*Math.min(1,dt*1.5);const k=G.apk,w=P.pos.clone().addScaledVector(f,-34*(1-k)).addScaledVector(vh,-42*k).addScaledVector(u,4*(1-k)).add(V(0,5+9*k,0));camP.lerp(w,G.snapCam?1:1-Math.exp(-dt*7));const d=camP.clone().sub(P.pos);if(d.length()>75)camP.copy(P.pos).add(d.setLength(75));const look=P.pos.clone().addScaledVector(f,60*(1-k)).addScaledVector(vh,260*k);
+      /* Blickwinkel mit dem Finger: Kamera um das Flugzeug drehen (orbY waagerecht, orbX senkrecht) und mit zwei Fingern näher/weiter (orbD) */
+      const oy=G.orbY||0,ox=G.orbX||0,od=G.orbD||1,ok=Math.min(1,Math.abs(oy)*3+Math.abs(ox)*3+Math.abs(od-1)*2);
+      if(ok>.001){const d=camP.clone().sub(P.pos);d.applyAxisAngle(V(0,1,0),oy);const rt=V().crossVectors(d,V(0,1,0));if(rt.lengthSq()>1e-6){rt.normalize();d.applyAxisAngle(rt,ox)}d.multiplyScalar(od);
+        const cp=P.pos.clone().add(d);if(P.st!=='air'){const gy=(P.st==='deck'||P.st==='cat'||P.st==='trap')?DECK+1.5:ground(cp.x,cp.z)+1.5;if(cp.y<gy)cp.y=gy}cam.position.copy(cp);look.lerp(P.pos,ok)}
+      else cam.position.copy(camP);
+      cam.up.set(0,1,0).lerp(u,.35*(1-k)*(1-ok)).normalize();cam.lookAt(look)}
     else{cam.position.set(34,DECK+42,70);cam.up.set(0,1,0);cam.lookAt(P.pos)}
     {let a=0;if(G.shake>0){G.shake-=dt;a=Math.min(1,G.shake*2)}const M=G.mach||0;if(P.st==='air')a=Math.max(a,Math.exp(-Math.pow((M-.985)/.025,2))*.45,(G.turb||0)*2.5);const sk=a*(opt.shk??20)/100;if(sk>.002){const t=G.t*21,o=V(Math.sin(t)*Math.sin(t*.37+1),Math.sin(t*1.31+2)*Math.cos(t*.71),0);if(view===0){cam.position.add(o.clone().applyQuaternion(cam.quaternion).multiplyScalar(sk*.02));cam.rotateZ(o.x*sk*.004);cam.rotateX(o.y*sk*.004)}else cam.position.add(o.applyQuaternion(cam.quaternion).multiplyScalar(sk*1.2))}}}
   if(bayIndex>=0&&G.mode==="menu")bayCamera();if(G.dbg){cam.position.copy(G.dbg[0]);cam.up.set(0,1,0);cam.lookAt(G.dbg[1])}
@@ -9145,6 +9153,15 @@ function tiltOn(){const go=()=>{if(!TILT.on){addEventListener('deviceorientation
 $('b-gun').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);I.gun=true};$('b-gun').onpointerup=$('b-gun').onpointercancel=()=>I.gun=false;
 for(const b of['cat','msl','flr','gear','tgt','view','jump','brk','hook','flap'])$('b-'+b).onpointerdown=()=>G.mode==='fly'&&act[b]();
 $('b-ej').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);I.ej=true};$('b-ej').onpointerup=$('b-ej').onpointercancel=()=>I.ej=false;
+/* Außenansicht: mit einem Finger (oder gedrückter Maus) um das Flugzeug drehen, mit zwei Fingern oder dem Mausrad näher/weiter, Doppeltippen = zurück hinter das Flugzeug */
+{const gc=$('gl'),pts=new Map();let pinch=0,lastTap=0;const ext=()=>G.mode==='fly'&&view===1&&!surv;
+ gc.addEventListener('pointerdown',e=>{if(!ext()||(e.pointerType==='mouse'&&typeof mouseWanted==='function'&&mouseWanted()))return;pts.set(e.pointerId,[e.clientX,e.clientY]);try{gc.setPointerCapture(e.pointerId)}catch(_){}if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}
+  const t=performance.now();if(pts.size===1){if(t-lastTap<300){G.orbX=G.orbY=0;G.orbD=1;lastTap=0}else lastTap=t}});
+ gc.addEventListener('pointermove',e=>{if(!ext()||!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  if(pts.size===1){G.orbY=((G.orbY||0)-(e.clientX-p[0])*.008)%(Math.PI*2);G.orbX=clamp((G.orbX||0)+(e.clientY-p[1])*.006,-.6,1.2)}
+  p[0]=e.clientX;p[1]=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>10)G.orbD=clamp((G.orbD||1)*pinch/d,.35,4);pinch=d}});
+ const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0};gc.addEventListener('pointerup',end);gc.addEventListener('pointercancel',end);
+ gc.addEventListener('wheel',e=>{if(!ext())return;e.preventDefault();G.orbD=clamp((G.orbD||1)*Math.exp(e.deltaY*.0012),.35,4)},{passive:false})}
 {const gc=$('gl');let lp=null;gc.addEventListener('pointerdown',e=>{if(G.mode!=='fly'||view!==0)return;lp=[e.clientX,e.clientY,e.pointerId];gc.setPointerCapture(e.pointerId)});gc.addEventListener('pointermove',e=>{if(!lp||e.pointerId!==lp[2])return;G.lkY=clamp((G.lkY||0)-(e.clientX-lp[0])*.006,-2.7,2.7);G.lkX=clamp((G.lkX||0)-(e.clientY-lp[1])*.006,-.7,1.3);lp[0]=e.clientX;lp[1]=e.clientY});let pd=null;gc.addEventListener('pointerdown',e=>pd=[e.clientX,e.clientY],true);const up=e=>{lp=null;if(pd&&e&&e.type==='pointerup'&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<6&&view===0&&G.mode==='fly'&&!surv){const rc=new T.Raycaster();rc.setFromCamera({x:e.clientX/W*2-1,y:-e.clientY/Hh*2+1},cam);const sc=own.userData.ck.userData.scr,h=rc.intersectObjects(sc.map(x=>x.m))[0];if(h){const i=sc.findIndex(x=>x.m===h.object);if(i<2)act['pg'+i]()}}pd=null};gc.addEventListener('pointerup',up);gc.addEventListener('pointercancel',up);gc.addEventListener('dblclick',()=>{G.lkX=G.lkY=0})}
 $('b-pause').onclick=pause;$('b-mus').onclick=()=>{opt.mus=!opt.mus;save();opts();musGain()};
 $('o-cat').onclick=()=>{opt.cat=(opt.cat||1)%4+1;save();opts()};$('o-fm').onclick=()=>{opt.fm={easy:'arcade',arcade:'sim',sim:'easy'}[opt.fm]||'easy';save();opts()};$('o-tilt').onclick=()=>{opt.tilt=!opt.tilt;save();opts();if(opt.tilt)tiltOn()};$('o-shk').oninput=e=>{opt.shk=+e.target.value;save();opts()};$('o-ckl').oninput=e=>{opt.ckl=+e.target.value;save();opts()};

@@ -784,3 +784,8 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Fehler in der Messung gefunden: Mit Nachbearbeitung (ab „hoch“) setzte jeder Zeichendurchgang die Zähler zurück, angezeigt wurde nur der letzte (1 Aufruf, 0 Dreiecke). Jetzt werden alle Durchgänge eines Bildes gezählt (simuliert: hoch ≈ 500 Aufrufe, 600 k Dreiecke am Träger).
 - Der Messflug zeigt jetzt zusätzlich je Abschnitt die Zahl der Ruckler über 50 ms.
 - Versuch, Shader vorab zu übersetzen: brachte simuliert keine messbare Verbesserung (andere Shader-Fassungen als im Flug), deshalb wieder entfernt.
+
+## Außenansicht mit dem Finger drehen (31.12.2026)
+- In der Außenansicht (Sicht hinter dem Flugzeug): mit einem Finger über den freien Bildbereich wischen = Kamera um das Flugzeug drehen (waagerecht ganz herum, senkrecht von unten bis schräg oben); zwei Finger auseinander/zusammen = näher/weiter (0,35- bis 4-fach); Doppeltippen = zurück hinter das Flugzeug. Am PC: Maus ziehen und Mausrad (nicht im Maus-Steuermodus).
+- Gedrehte Kamera schaut auf das Flugzeug, bleibt über Deck bzw. Boden. Der Steuerknüppel unten links und alle Schaltflächen bleiben unverändert; gewischt wird auf dem übrigen Bild.
+- Simuliert geprüft (Touch-Ereignisse im Handyformat): Drehung um 90° zur Seite, Bild korrekt, keine Fehler.
