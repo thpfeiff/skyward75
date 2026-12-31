@@ -372,3 +372,21 @@ addEventListener('keydown',e=>{if(bayIndex<0||G.mode!=='menu')return;if(e.key===
 /* Zählwerte (Zeichenaufrufe, Dreiecke) über alle Durchgänge eines Bildes sammeln: Mit Nachbearbeitung setzte jeder Durchgang
    die Zähler zurück, der Messflug sah dann nur den letzten Vollbild-Durchgang (1 Aufruf, 0 Dreiecke). */
 {const r0=renderMain;renderMain=function(...a){R.info.autoReset=false;R.info.reset();return r0.apply(this,a)}}
+/* Wasserspiegelung entlasten (ab „mittel“): Das spiegelnde Wasser zeichnet die ganze Szene ein zweites Mal von unten.
+   Messflug „hoch“ auf dem Samsung über SFO: 2,75 Mio. Dreiecke, Median 31 FPS. Jetzt spiegeln nur noch große Dinge
+   (Himmel, Wolken, Gelände, Brücken, Wahrzeichen, große Gebäude, Träger, eigenes Flugzeug); Menschen, Fahrzeuge, Bäume,
+   Fluggastbrücken, kleine Instanzen und Schatten-Hilfsobjekte nicht. Auf „mittel“ und „hoch“ wird das Spiegelbild jedes 2. Bild erneuert. */
+const RFL={L:1,t:0};
+function rflOk(o){if(o.isLight)return true;if(!(o.isMesh||o.isPoints||o.isSprite||o.isLine))return false;if(o===water)return false;
+ const g=o.geometry;if(!g)return false;if(!g.boundingSphere)g.computeBoundingSphere();const gr=g.boundingSphere?g.boundingSphere.radius:0;
+ const s=o.matrixWorld?Math.max(...o.matrixWorld.elements.slice(0,3).map(Math.abs),Math.abs(o.matrixWorld.elements[5]),Math.abs(o.matrixWorld.elements[10])):1;
+ if(o.isInstancedMesh)return gr*s>=9;return gr*s>=14}
+function rflMark(all){let n=0;const sub=(root)=>root&&root.traverse(o=>{o.layers.enable(RFL.L)});
+ S.traverse(o=>{if(o.userData._rf!==undefined&&!all)return;o.userData._rf=rflOk(o);if(o.userData._rf){o.layers.enable(RFL.L);n++}else o.layers.disable(RFL.L)});
+ sub(own);sub(typeof ship!=='undefined'?ship:null);return n}
+function rflSetup(){if(!water.mirrorCamera)return;const lv=GQI_??2;water.mirrorCamera.layers.set(RFL.L);water.reflEvery=lv>=4?1:2;rflMark(false)}
+{const g0=applyGQ;applyGQ=function(...a){const r=g0.apply(this,a);try{rflSetup()}catch(e){}return r}}
+{const s0=start;start=function(...a){const r=s0.apply(this,a);try{rflSetup()}catch(e){}return r}}
+setTimeout(()=>{try{rflSetup()}catch(e){}},500);
+/* später nachgeladene Teile (OSM, Flughäfen, Stadtteile) alle 3 s einordnen */setInterval(()=>{try{if(water.visible)rflMark(false)}catch(e){}},3000);
+window.__water=water;

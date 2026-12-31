@@ -210,7 +210,12 @@
 			material.uniforms[ 'eye' ].value = eye;
 			scope.material = material;
 
+			scope.mirrorCamera = mirrorCamera;
+			scope.reflEvery = 1;
+			let reflFrame = 0;
 			scope.onBeforeRender = function ( renderer, scene, camera ) {
+				/* SKYWARD 75: Spiegelbild nur jedes n-te Bild neu zeichnen (Textur und Matrix bleiben dazwischen zusammenpassend) */
+				if ( scope.reflEvery > 1 && ( reflFrame ++ % scope.reflEvery ) !== 0 ) return;
 
 				mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
 				cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );

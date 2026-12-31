@@ -789,3 +789,9 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - In der Außenansicht (Sicht hinter dem Flugzeug): mit einem Finger über den freien Bildbereich wischen = Kamera um das Flugzeug drehen (waagerecht ganz herum, senkrecht von unten bis schräg oben); zwei Finger auseinander/zusammen = näher/weiter (0,35- bis 4-fach); Doppeltippen = zurück hinter das Flugzeug. Am PC: Maus ziehen und Mausrad (nicht im Maus-Steuermodus).
 - Gedrehte Kamera schaut auf das Flugzeug, bleibt über Deck bzw. Boden. Der Steuerknüppel unten links und alle Schaltflächen bleiben unverändert; gewischt wird auf dem übrigen Bild.
 - Simuliert geprüft (Touch-Ereignisse im Handyformat): Drehung um 90° zur Seite, Bild korrekt, keine Fehler.
+
+## Messflug „hoch“ hochkant (echte Messung, Samsung, 31.12.2026 18:26)
+- Mit korrekten Zählern: Träger 312 Aufrufe / 724 k Dreiecke, Golden Gate 588 / 1073 k, Innenstadt 292 / 622 k, Bucht 238 / 1216 k, SFO 244 / **2750 k** (Median nur 31 FPS, 27 Ruckler). Pixelfaktor war von der automatischen Auflösung schon auf 0,72 gesenkt: Die Grafikkarte war überlastet.
+- Ursache gefunden: Ab „mittel“ ist das Wasser ein Spiegel und zeichnet die **ganze Szene ein zweites Mal** – mit allen Menschen, Fahrzeugen, Bäumen, Flugzeugen, Fluggastbrücken.
+- Änderung: In die Spiegelung kommen nur noch große Dinge (Himmel, Wolken, Gelände, Brücken, Wahrzeichen, große Gebäude, Träger, eigenes Flugzeug). Auf „mittel“ und „hoch“ wird das Spiegelbild jedes zweite Bild erneuert (Ultra/Foto weiter jedes Bild). „mobil“ ist nicht betroffen (anderes Wasser ohne Spiegel).
+- Simuliert, Stufe hoch, gleiche Messpunkte: Träger 325 k → 265 k Dreiecke, Golden Gate 1171 k → 866 k, SFO 766 k → 541 k; Zeichenaufrufe −20 bis −27 %. Die 2,75 Mio. vom Gerät ließen sich in der Simulation nicht nachstellen (dort höchstens 0,8 Mio.); ob SFO auf dem Gerät jetzt flüssig ist, zeigt erst ein neuer Messflug.
