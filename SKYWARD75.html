@@ -9896,16 +9896,19 @@ function performanceWindow(dt){
   rate.mode=key;rate.t=rate.n=rate.good=0;rate.wait=.55;FPS.v=0;return
  }
  if(rate.wait>0){rate.wait-=dt;return}
- rate.n++;rate.t+=dt;
+ rate.n++;rate.t+=dt;if(dt>.04)rate.sp=(rate.sp||0)+1;
  if(rate.t<.8)return;
- const hz=rate.n/rate.t;
+ const hz=rate.n/rate.t,sp=rate.sp||0;rate.sp=0;
  FPS.v=hz;rate.t=rate.n=0;
+ /* Ruckler zählen mit: Der Durchschnitt allein war trotz vieler Bilder über 40 ms oft noch „gut“, die Auflösung stieg dann bis 1,35 (Messflug Golden Gate: 96 Ruckler) */
+ rate.calm=sp?0:(rate.calm||0)+1;
  const q=GQ(),limit=mobileRatio(),cur=R.getPixelRatio(),floor=Math.min(limit,opt.gq==='niedrig'?.56:q.fast?.68:.72);
  let target=cur;
- if(hz<32){
+ if(sp>=3&&hz>=32){rate.good=0;target=Math.max(floor,cur*.9)}
+ else if(hz<32){
   rate.good=0;target=Math.max(floor,cur*(hz<23?.76:.87));
   if(q.fast&&hz<27)leanMode=true
- }else if(hz>52){
+ }else if(hz>52&&rate.calm>=4){
    if(++rate.good>=3){
     if(leanMode&&q.fast&&opt.gq!=='niedrig')leanMode=false;
     else if(opt.gq!=='niedrig')target=Math.min(limit,cur+.09);

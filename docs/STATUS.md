@@ -802,3 +802,8 @@ Keine APK-Datei: Android-Werkzeuge sind in der Arbeitsumgebung gesperrt. Chrome 
 - Hauptursache über SFO: **110 Vorfeld-Mitarbeiter** in hoher Auflösung (je ~3500 Dreiecke) plus Schattenpass = ~1,45 Mio. Dreiecke, obwohl sie aus der Luft nur Pixel groß sind. Jetzt einfache Figuren, Schatten nur unter 700 m Abstand, sichtbar bis 3 km.
 - Verkehrsflugzeuge der Flughafen-Pools: Rumpf 16×30 statt 28×56 Segmente (9,7 k statt 16,3 k Punkte je Modell). Instanzen (Flugzeuge, Menschen, Fahrzeuge, Deck-Crew) werden nicht mehr im Wasser gespiegelt.
 - Simuliert wie auf dem Handy (hoch, quer): Träger 959 k → 668 k Dreiecke, Golden Gate 1660 k → 1192 k, SFO 2758 k → 627 k. Wie viele Ruckler auf dem Gerät bleiben, zeigt der nächste Messflug.
+
+## Messflug „hoch“ quer (echte Messung, Samsung, 1.1.2027 02:38)
+- SFO deutlich besser: 847 k statt 1812 k Dreiecke, Ø 50 statt 39 FPS, 33 statt 243 Ruckler. Träger 59 FPS / 3 Ruckler, Bucht 56 / 0, Innenstadt 55 / 9.
+- Golden Gate diesmal 96 Ruckler bei fast gleicher Last wie vorher (819 k statt 778 k; damals 2 Ruckler). Unterschied: Pixelfaktor 1,35 statt 0,89. Die automatische Auflösung schaute nur auf den Durchschnitt und stellte trotz vieler Bilder über 40 ms die volle Auflösung ein.
+- Änderung: Die automatische Auflösung zählt jetzt Ruckler mit. Ab 3 Bildern über 40 ms in 0,8 s geht sie um 10 % herunter, und sie erhöht erst wieder nach etwa 3 ruckelfreien Sekunden. Nicht simulierbar (hängt an der echten Grafikkarte) – der nächste Messflug zeigt die Wirkung.
